@@ -135,6 +135,28 @@ function parseCd(desc){
   let m=desc.match(/КД:\s*(\d+)/); if(m) return parseInt(m[1]);
   return 3;
 }
+// Баг 4: отраженный урон тоже должен идти через щит атакующего, а не напрямую в HP.
+// Если у атакующего есть Костяной Щит, отраж сначала съедает щит, если щит ломается - взрыв бьет по защитнику.
+function applyReflectDamage(attacker, defender, reflect, reflectLabel){
+  if(reflect<=0) return 0;
+  if(attacker.shield>0){
+    let absorbed=Math.min(attacker.shield, reflect);
+    attacker.shield-=absorbed;
+    reflect-=absorbed;
+    addLog(`🛡️ ${T('Щит','Shield')} ${attacker.name} ${T('поглотил','absorbed')} ${absorbed} ${reflectLabel} (${T('осталось','left')} ${attacker.shield})`, 'skill');
+    if(attacker.shield<=0){
+      attacker.shield=0;
+      if(attacker.shieldExplode>0){
+        let expl=attacker.shieldExplode; attacker.shieldExplode=0;
+        if(defender.invulnTurns>0){ addLog(`💥 ${T('Щит','Shield')} ${attacker.name} ${T('взорвался','exploded')} ${expl} [300%]! - ${defender.name} ${T('неуязвим, взрыв не прошёл','invulnerable, explosion blocked')}`, 'skill'); }
+        else { addLog(`💥 ${T('Щит','Shield')} ${attacker.name} ${T('взорвался','exploded')} ${expl} [300%]!`, 'skill'); defender.hp=Math.max(0, defender.hp-expl); }
+      }
+    }
+    if(reflect<=0){ updateBars(); return 0; }
+  }
+  attacker.hp=Math.max(0, attacker.hp-reflect);
+  return reflect;
+}
 function dealDamage(attacker, defender, rawDmg, opts={}){
   if(isOver) return 0;
   if(defender.invulnTurns>0){ addLog(`👑 ${defender.name} ${T('неуязвим!','invulnerable!')} (${defender.invulnTurns}${T('р',' rounds')})${opts.skillName ? ' - '+opts.skillName+' '+T('не прошёл','blocked') : ''}`, 'skill'); return 0; }
@@ -151,7 +173,7 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
       if(defender.id==='warrior-f'){
         let counter=Math.floor(effDmg(defender)*3.5);
         addLog(`🐺 Контратака Волка ${counter} [350%]!`, 'skill');
-        attacker.hp=Math.max(0, attacker.hp-counter);
+        applyReflectDamage(attacker, defender, counter, T('контратаки','counter'));
         updateBars();
       }
       return 0;
@@ -182,7 +204,7 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
     let reflect=Math.floor(orig*0.25);
     finalDmg=blocked;
     if(attacker.invulnTurns>0){ addLog(`🛡️ ${T('Бастион: блок 50%','Bastion: block 50%')} ${blocked} (${T('из','of')} ${orig}) ${T('отраж','reflect')} ${reflect} - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); }
-    else { addLog(`🛡️ ${T('Бастион: блок 50%','Bastion: block 50%')} ${blocked} (${T('из','of')} ${orig}) ${T('отраж','reflect')} ${reflect}`, 'skill'); attacker.hp=Math.max(0, attacker.hp-reflect); }
+    else { addLog(`🛡️ ${T('Бастион: блок 50%','Bastion: block 50%')} ${blocked} (${T('из','of')} ${orig}) ${T('отраж','reflect')} ${reflect}`, 'skill'); applyReflectDamage(attacker, defender, reflect, T('отражения','reflect')); }
   }
   let shieldAbsorbed=0;
   if(defender.shield>0){
@@ -209,10 +231,10 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
   if(defender.linkTurns>0){
     let refl=Math.floor(finalDmg*0.30); let heal=Math.floor(finalDmg*0.30);
     if(attacker.invulnTurns>0){ addLog(`💜 ${T('Похищение Жизни: отраж','Life Steal: reflect')} ${refl} + ${T('хил','heal')} ${heal} [30%] - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); defender.hp=Math.min(defender.maxHp, defender.hp+heal); }
-    else { attacker.hp=Math.max(0, attacker.hp-refl); defender.hp=Math.min(defender.maxHp, defender.hp+heal); addLog(`💜 ${T('Похищение Жизни: отраж','Life Steal: reflect')} ${refl} + ${T('хил','heal')} ${heal} [30%]`, 'skill'); }
+    else { applyReflectDamage(attacker, defender, refl, T('отражения','reflect')); defender.hp=Math.min(defender.maxHp, defender.hp+heal); addLog(`💜 ${T('Похищение Жизни: отраж','Life Steal: reflect')} ${refl} + ${T('хил','heal')} ${heal} [30%]`, 'skill'); }
   }
   if(defender.reflectPct>0 && defender.reflectTurns>0){
-    let refl=Math.floor(finalDmg*defender.reflectPct/100); if(attacker.invulnTurns>0){ addLog(`🪞 ${T('Отражение','Reflect')} ${refl} - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); } else { attacker.hp=Math.max(0, attacker.hp-refl); addLog(`🪞 ${T('Отражение','Reflect')} ${refl}`, 'skill'); }
+    let refl=Math.floor(finalDmg*defender.reflectPct/100); if(attacker.invulnTurns>0){ addLog(`🪞 ${T('Отражение','Reflect')} ${refl} - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); } else { applyReflectDamage(attacker, defender, refl, T('отражения','reflect')); addLog(`🪞 ${T('Отражение','Reflect')} ${refl}`, 'skill'); }
   }
   updateBars();
   return finalDmg;
@@ -269,7 +291,7 @@ function executeSkill(attacker, defender, idx){
         attacker.skeletons.push({dmg:Math.floor(dmgBase*3.0), turns:2, type:'bomber', explodeIn:2});
         addLog(`👥 Поднять Мертвых: 2 подрывника - взрыв 200% в 1р и 300% во 2р`, 'skill');
       } else if(info.name.includes('Армия')){
-        for(let i=0;i<5;i++) attacker.skeletons.push({dmg:Math.floor(dmgBase*1.0), turns:3, type:'normal'});
+        for(let i=0;i<5;i++) attacker.skeletons.push({dmg:Math.floor(dmgBase*1.0), turns:3, type:'army'});
         addLog(`💀 ${T('Армия Погибели: 5 скелетов на 3р по 100% урона каждый!','Army of Doom: 5 skeletons for 3 rounds, 100% damage each!')}`, 'skill');
       }
       break;
@@ -367,37 +389,56 @@ function endRoundEffects(){
     if(f.burnTurns>0){ let d=f.burnDmg; if(isInvuln){ addLog(`🔥 ${T('Горение','Burning')} ${f.name} -${d} [${f.burnTurns}${T('р',' rounds')}] - ${T('неуязвим, не прошёл','invulnerable, blocked')}`, 'skill'); } else { f.hp=Math.max(0,f.hp-d); addLog(`🔥 ${T('Горение','Burning')} ${f.name} -${d} [${f.burnTurns}${T('р',' rounds')}]`, 'skill'); } }
     if(f.lavaTurns>0){ let d=f.lavaDmg; if(isInvuln){ addLog(`🌋 ${T('Лава','Lava')} ${f.name} -${d} [${f.lavaTurns}${T('р',' rounds')}] - ${T('неуязвим, не прошёл','invulnerable, blocked')}`, 'skill'); } else { f.hp=Math.max(0,f.hp-d); addLog(`🌋 ${T('Лава','Lava')} ${f.name} -${d} [${f.lavaTurns}${T('р',' rounds')}]`, 'skill'); } }
   });
+  // Баг 1-3: Легион создается ДО урона, как в PvE, чтобы скелет, добавленный в этом раунде, бил в этом же раунде.
+  // Легион считается только по типу legion, Армия не мешает. Лог показывает счет Легиона, а не всего.
+  [player, bot].forEach(f=>{
+    if(f.id==='necro-m'){
+      let legionCount = f.skeletons.filter(s=>s.type==='legion').length;
+      if(legionCount<3){
+        f.skeletons.push({dmg:Math.floor(effDmg(f)*1.0), turns:99, type:'legion'});
+        addLog(`🦴 ${T('Костяной Легион','Bone Legion')}: +1 ${T('скелет','skeleton')} (${T('Легион','Legion')} ${legionCount+1}/3)`, 'skill');
+      }
+    }
+  });
   // P2 + P4: все саммоны и эффекты конца раунда - по отдельности через dealDamage, а не суммой и не прямым hp-=
   // Каждый скелет / дух / сфера / стрела бури / метеор - отдельный удар: свой DEF, крит, dodge, щит, блок, неуязвимость. Стоп если враг умер.
   [player, bot].forEach(f=>{
     let opp = f===player ? bot : player;
     if(opp.hp<=0) return;
-    // Скелеты: обычные + подрывники
+    // Скелеты: Легион, Армия и подрывники - нумерация отдельно по типам, чтобы не было Скелет 2 без Скелет 1
     if(f.skeletons.length>0){
       let remaining=[];
-      // Копируем массив, чтобы безопасно фильтровать
       let list = [...f.skeletons];
+      let legionIdx=0, armyIdx=0, bomberIdx=0;
       for(let si=0; si<list.length; si++){
         let s = list[si];
+        // Совместимость: старый тип normal - это Легион если turns 99, иначе Армия
+        if(s.type==='normal'){ s = {...s, type: s.turns>=99 ? 'legion' : 'army'}; }
         if(opp.hp<=0) { // враг умер - остальные скелеты не бьют, но не теряются если у них остались раунды
           if(s.type!=='bomber' && s.turns>1) remaining.push({...s, turns:s.turns-1});
           else if(s.type==='bomber' && s.explodeIn>1) remaining.push({...s, explodeIn:s.explodeIn});
           continue;
         }
         if(s.type==='bomber'){
+          bomberIdx++;
           s.explodeIn--;
           if(s.explodeIn<=0){
-            // P2: подрывник - отдельный удар через dealDamage
-            dealDamage(f, opp, s.dmg, {skillName: T('Подрывник','Bomber')+' '+(si+1)+' [200%/300%]', canDodge:true});
+            dealDamage(f, opp, s.dmg, {skillName: T('Подрывник','Bomber')+' '+bomberIdx+' [200%/300%]', canDodge:true});
           } else {
             remaining.push(s);
-            addLog(`💣 ${T('Подрывник','Bomber')} ${f.name} ${T('тик...','tick...')} ${T('взрыв через','explosion in')} ${s.explodeIn}${T('р',' rounds')}`, 'skill');
+            addLog(`💣 ${T('Подрывник','Bomber')} ${bomberIdx} ${f.name} ${T('тик...','tick...')} ${T('взрыв через','explosion in')} ${s.explodeIn}${T('р',' rounds')}`, 'skill');
           }
-        } else {
+        } else if(s.type==='legion'){
+          legionIdx++;
           let bonus = f._summonBonusTurns>0 ? 1.25 : 1;
           let d = Math.floor(s.dmg*bonus);
-          // P2: каждый скелет отдельно
-          dealDamage(f, opp, d, {skillName: T('Скелет','Skeleton')+' '+(si+1)+' [100%]'+(bonus>1 ? ' +25%' : ''), defMult:0.75}); // PvE: скелеты бьют по DEF/3
+          dealDamage(f, opp, d, {skillName: T('Скелет Легиона','Legion Skeleton')+' '+legionIdx+' [100%]'+(bonus>1 ? ' +25%' : ''), defMult:0.75});
+          if(s.turns>1) remaining.push({...s, turns:s.turns-1});
+        } else if(s.type==='army'){
+          armyIdx++;
+          let bonus = f._summonBonusTurns>0 ? 1.25 : 1;
+          let d = Math.floor(s.dmg*bonus);
+          dealDamage(f, opp, d, {skillName: T('Скелет Армии','Army Skeleton')+' '+armyIdx+' [100%]'+(bonus>1 ? ' +25%' : ''), defMult:0.75});
           if(s.turns>1) remaining.push({...s, turns:s.turns-1});
         }
         if(opp.hp<=0) break;
@@ -453,12 +494,7 @@ function endRoundEffects(){
     }
     if(f._summonBonusTurns>0) f._summonBonusTurns--;
   });
-  [player, bot].forEach(f=>{
-    if(f.id==='necro-m'){
-      let normal = f.skeletons.filter(s=>s.type==='normal').length;
-      if(normal<3){ f.skeletons.push({dmg:Math.floor(effDmg(f)*1.0), turns:99, type:'normal'}); addLog(`🦴 ${T('Костяной Легион','Bone Legion')}: +1 ${T('скелет','skeleton')} (${T('всего','total')} ${f.skeletons.length})`, 'skill'); }
-    }
-  });
+  // Легион уже добавлен до урона, выше, повторное добавление не нужно.
   [player, bot].forEach(f=>{
     if(f.poisonTurns>0) f.poisonTurns--; if(f.bleedTurns>0) f.bleedTurns--; if(f.burnTurns>0) f.burnTurns--; if(f.lavaTurns>0) f.lavaTurns--;
     if(f.sphereTurns>0) f.sphereTurns--; if(f.stormTurns>0) f.stormTurns--; if(f.doomsdayTurns>0){ f.doomsdayTurns--; f.doomsdayLeft--; }
