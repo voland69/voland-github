@@ -225,13 +225,14 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
     let critCh=effCrit(attacker);
     if(attacker.nextCrit || Math.random()*100 < critCh){ isCrit=true; finalDmg=Math.floor(finalDmg*1.4); if(attacker.nextCrit){ attacker.nextCrit=false; } }
   }
+  let bastionInfo=null;
+  let emitBastion=()=>{ if(!bastionInfo) return; let {orig, blocked, reflect}=bastionInfo; if(attacker.invulnTurns>0){ addLog(`🛡️ ${T('Бастион: блок 50%','Bastion: block 50%')} ${blocked} (${T('из','of')} ${orig}) ${T('отраж','reflect')} ${reflect} - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); } else { addLog(`🛡️ ${T('Бастион: блок 50%','Bastion: block 50%')} ${blocked} (${T('из','of')} ${orig}) ${T('отраж','reflect')} ${reflect}`, 'skill'); applyReflectDamage(attacker, defender, reflect, T('отражения','reflect')); } bastionInfo=null; };
   if(isBastion){
     let orig=finalDmg;
     let blocked=Math.floor(orig*0.5);
     let reflect=Math.floor(orig*0.25);
     finalDmg=blocked;
-    if(attacker.invulnTurns>0){ addLog(`🛡️ ${T('Бастион: блок 50%','Bastion: block 50%')} ${blocked} (${T('из','of')} ${orig}) ${T('отраж','reflect')} ${reflect} - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); }
-    else { addLog(`🛡️ ${T('Бастион: блок 50%','Bastion: block 50%')} ${blocked} (${T('из','of')} ${orig}) ${T('отраж','reflect')} ${reflect}`, 'skill'); applyReflectDamage(attacker, defender, reflect, T('отражения','reflect')); }
+    bastionInfo={orig, blocked, reflect};
   }
   let shieldAbsorbed=0;
   let pendingShieldExplosion=null;
@@ -240,6 +241,7 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
     defender.shield-=absorbed; finalDmg-=absorbed; shieldAbsorbed=absorbed;
     if(finalDmg<=0){
       addLog(`${opts.skillName? '🔥 '+attacker.name+' '+opts.skillName+' → '+defender.name+' '+T('на','for')+' '+finalDmg : '⚔️ '+attacker.name+' → '+defender.name+' '+finalDmg}${shieldAbsorbed>0 ? ' ('+T('щит поглотил','shield absorbed')+' '+shieldAbsorbed+')' : ''}${isCrit?' CRIT!':''}`, isCrit?'crit':'hit');
+      emitBastion();
       addLog(`🛡️ ${T('Щит','Shield')} ${defender.name} ${T('поглотил','absorbed')} ${absorbed} (${T('осталось','left')} ${defender.shield})${opts.skillName ? ' ['+opts.skillName+']' : ''}`, 'skill');
     }
     if(defender.shield<=0){
@@ -256,6 +258,7 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
   }
   defender.hp=Math.max(0, defender.hp-finalDmg);
   addLog(`${opts.skillName? '🔥 '+attacker.name+' '+opts.skillName+' → '+defender.name+' '+T('на','for')+' '+finalDmg : '⚔️ '+attacker.name+' → '+defender.name+' '+finalDmg}${shieldAbsorbed>0 ? ' ('+T('щит поглотил','shield absorbed')+' '+shieldAbsorbed+')' : ''}${isCrit?' CRIT!':''}`, isCrit?'crit':'hit');
+  emitBastion();
   if(attacker.id==='warrior-f' && attacker.hp/attacker.maxHp<0.30){
     let heal=Math.floor(finalDmg*0.30); attacker.hp=Math.min(attacker.maxHp, attacker.hp+heal); addLog(`🐺 Клятва Стаи: +${heal} HP лайфстил 30%`, 'skill');
   }
