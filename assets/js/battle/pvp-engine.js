@@ -45,7 +45,7 @@ function makeFighter(heroId, mult, isPlayer){
     sphereTurns:0, sphereDmg:0,
     meteorDelay:0, meteorDmg:0,
     doomsdayTurns:0, doomsdayLeft:0,
-    wolfTurns:0, avatarTurns:0, avatarDmgTurns:0, bastionTurns:0, linkTurns:0,
+    wolfTurns:0, avatarTurns:0, avatarDmgTurns:0, bastionTurns:0, linkTurns:0, prisonTurns:0, prisonDmg:0, prisonCaster:null,
     attackCount:0, spellCount:0, nextCrit:false, passiveShieldUsed:false,
     skeletons:[], spirits:[],
     timeWarpStacks:0,
@@ -140,22 +140,32 @@ function parseCd(desc){
 // Если у атакующего есть Костяной Щит, отраж сначала съедает щит, если щит ломается - взрыв бьет по защитнику.
 function applyReflectDamage(attacker, defender, reflect, reflectLabel){
   if(reflect<=0) return 0;
+  let totalReflect=reflect;
+  let absorbed=0;
+  let shieldBroke=false;
+  let expl=0;
   if(attacker.shield>0){
-    let absorbed=Math.min(attacker.shield, reflect);
+    absorbed=Math.min(attacker.shield, reflect);
     attacker.shield-=absorbed;
     reflect-=absorbed;
     addLog(`🛡️ ${T('Щит','Shield')} ${attacker.name} ${T('поглотил','absorbed')} ${absorbed} ${reflectLabel} (${T('осталось','left')} ${attacker.shield})`, 'skill');
     if(attacker.shield<=0){
       attacker.shield=0;
       if(attacker.shieldExplode>0){
-        let expl=attacker.shieldExplode; attacker.shieldExplode=0;
-        if(defender.invulnTurns>0){ addLog(`💥 ${T('Щит','Shield')} ${attacker.name} ${T('взорвался','exploded')} ${expl} [300%]! - ${defender.name} ${T('неуязвим, взрыв не прошёл','invulnerable, explosion blocked')}`, 'skill'); }
-        else { addLog(`💥 ${T('Щит','Shield')} ${attacker.name} ${T('взорвался','exploded')} ${expl} [300%]!`, 'skill'); defender.hp=Math.max(0, defender.hp-expl); }
+        expl=attacker.shieldExplode; attacker.shieldExplode=0; shieldBroke=true;
       }
     }
-    if(reflect<=0){ updateBars(); return 0; }
   }
-  attacker.hp=Math.max(0, attacker.hp-reflect);
+  if(reflect>0){
+    attacker.hp=Math.max(0, attacker.hp-reflect);
+    if(absorbed>0){
+      addLog(`💜 ${T('Отражение','Reflect')}: ${reflect} ${T('урона по','damage to')} ${attacker.name}`, 'skill');
+    }
+  }
+  if(shieldBroke && expl>0){
+    dealDamage(attacker, defender, expl, {skillName: T('Взрыв Щита','Shield Explosion')+' [300%]', canDodge:true, isAOE:true});
+  }
+  updateBars();
   return reflect;
 }
 function dealDamage(attacker, defender, rawDmg, opts={}){
@@ -224,18 +234,24 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
     else { addLog(`🛡️ ${T('Бастион: блок 50%','Bastion: block 50%')} ${blocked} (${T('из','of')} ${orig}) ${T('отраж','reflect')} ${reflect}`, 'skill'); applyReflectDamage(attacker, defender, reflect, T('отражения','reflect')); }
   }
   let shieldAbsorbed=0;
+  let pendingShieldExplosion=null;
   if(defender.shield>0){
     let absorbed=Math.min(defender.shield, finalDmg);
     defender.shield-=absorbed; finalDmg-=absorbed; shieldAbsorbed=absorbed;
-    // P3 FIX: если щит поглотил частично, не логируем отдельной строкой, а покажем в итоговой строке урона, иначе одна стрела выглядит как 2 удара (щит + HP)
     if(finalDmg<=0){
       addLog(`🛡️ ${T('Щит','Shield')} ${defender.name} ${T('поглотил','absorbed')} ${absorbed} (${T('осталось','left')} ${defender.shield})${opts.skillName ? ' ['+opts.skillName+']' : ''}`, 'skill');
     }
     if(defender.shield<=0){
       defender.shield=0;
-      if(defender.shieldExplode>0){ let expl=defender.shieldExplode; defender.shieldExplode=0; if(attacker.invulnTurns>0){ addLog(`💥 ${T('Щит','Shield')} ${defender.name} ${T('взорвался','exploded')} ${expl} [300%]! - ${attacker.name} ${T('неуязвим, взрыв не прошёл','invulnerable, explosion blocked')}`, 'skill'); } else { addLog(`💥 ${T('Щит','Shield')} ${defender.name} ${T('взорвался','exploded')} ${expl} [300%]!`, 'skill'); attacker.hp=Math.max(0, attacker.hp-expl); } }
+      if(defender.shieldExplode>0){ pendingShieldExplosion={owner:defender, target:attacker, expl:defender.shieldExplode}; defender.shieldExplode=0; }
     }
-    if(finalDmg<=0){ updateBars(); return 0; }
+    if(finalDmg<=0){
+      if(pendingShieldExplosion){
+        let pe=pendingShieldExplosion; pendingShieldExplosion=null;
+        dealDamage(pe.owner, pe.target, pe.expl, {skillName: T('Взрыв Щита','Shield Explosion')+' [300%]', canDodge:true, isAOE:true});
+      }
+      updateBars(); return 0;
+    }
   }
   defender.hp=Math.max(0, defender.hp-finalDmg);
   addLog(`${opts.skillName? '🔥 '+attacker.name+' '+opts.skillName+' → '+defender.name+' '+T('на','for')+' '+finalDmg : '⚔️ '+attacker.name+' → '+defender.name+' '+finalDmg}${shieldAbsorbed>0 ? ' ('+T('щит поглотил','shield absorbed')+' '+shieldAbsorbed+')' : ''}${isCrit?' CRIT!':''}`, isCrit?'crit':'hit');
@@ -248,10 +264,16 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
   if(defender.linkTurns>0){
     let refl=Math.floor(finalDmg*0.30); let heal=Math.floor(finalDmg*0.30);
     if(attacker.invulnTurns>0){ addLog(`💜 ${T('Похищение Жизни: отраж','Life Steal: reflect')} ${refl} + ${T('хил','heal')} ${heal} [30%] - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); defender.hp=Math.min(defender.maxHp, defender.hp+heal); }
-    else { applyReflectDamage(attacker, defender, refl, T('отражения','reflect')); defender.hp=Math.min(defender.maxHp, defender.hp+heal); addLog(`💜 ${T('Похищение Жизни: отраж','Life Steal: reflect')} ${refl} + ${T('хил','heal')} ${heal} [30%]`, 'skill'); }
+    else { addLog(`💜 ${T('Похищение Жизни: отраж','Life Steal: reflect')} ${refl} + ${T('хил','heal')} ${heal} [30%]`, 'skill'); applyReflectDamage(attacker, defender, refl, T('отражения','reflect')); if(defender.hp>0){ defender.hp=Math.min(defender.maxHp, defender.hp+heal); } }
   }
   if(defender.reflectPct>0 && defender.reflectTurns>0){
-    let refl=Math.floor(finalDmg*defender.reflectPct/100); if(attacker.invulnTurns>0){ addLog(`🪞 ${T('Отражение','Reflect')} ${refl} - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); } else { applyReflectDamage(attacker, defender, refl, T('отражения','reflect')); addLog(`🪞 ${T('Отражение','Reflect')} ${refl}`, 'skill'); }
+    let refl=Math.floor(finalDmg*defender.reflectPct/100); if(attacker.invulnTurns>0){ addLog(`🪞 ${T('Отражение','Reflect')} ${refl} - ${attacker.name} ${T('неуязвим, отраж не прошёл','invulnerable, reflect blocked')}`, 'skill'); } else { addLog(`🪞 ${T('Отражение','Reflect')} ${refl}`, 'skill'); applyReflectDamage(attacker, defender, refl, T('отражения','reflect')); }
+  }
+  if(pendingShieldExplosion){
+    let pe=pendingShieldExplosion; pendingShieldExplosion=null;
+    if(!isOver && pe.target.hp>0){
+      dealDamage(pe.owner, pe.target, pe.expl, {skillName: T('Взрыв Щита','Shield Explosion')+' [300%]', canDodge:true, isAOE:true});
+    }
   }
   updateBars();
   return finalDmg;
@@ -281,13 +303,14 @@ function executeSkill(attacker, defender, idx){
       } else if(info.name.includes('Тюрьма')){
         defender.stunTurns=Math.max(defender.stunTurns,1);
         let expl=Math.floor(dmgBase*3.0);
-        addLog(`👻 Аметистовая Тюрьма: ${defender.name} в клетке 1р, взрыв в конце ${expl}`, 'skill');
-        dealDamage(attacker, defender, expl, {skillName:'Аметистовая Тюрьма [300%] взрыв', canDodge:false});
+        addLog(`👻 Аметистовая Тюрьма: ${defender.name} в клетке 1р, взрыв в конце раунда`, 'skill');
+        defender.prisonTurns=1; defender.prisonDmg=expl; defender.prisonCaster=attacker;
       } else if(info.name.includes('Похищение')){
         attacker.linkTurns=4;
         addLog(`💀 Похищение Жизни: связь 4р - 30% получаемого урона отражается и хилит`, 'skill');
         dealDamage(attacker, defender, Math.floor(dmgBase*1.0), {skillName:info.name});
       } else if(info.name.includes('Закат')){
+        addLog(`🌌 ${T('Аметистовый Закат: 5 душ по 200% + стан 1р','Amethyst Sunset: 5 souls for 200% + stun 1r')}`, 'skill');
         let total=0;
         for(let i=0;i<5;i++){ let d=dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:'Аметистовая Душа '+(i+1)+' [200%]', canDodge:true}); total+=d; if(defender.hp<=0) break; }
         defender.stunTurns=Math.max(defender.stunTurns,1);
@@ -405,6 +428,16 @@ function endRoundEffects(){
     if(f.bleedTurns>0){ let d=f.bleedDmg; if(isInvuln){ addLog(`🩸 ${T('Кровотечение','Bleeding')} ${f.name} -${d} true [${f.bleedTurns}${T('р',' rounds')}] - ${T('неуязвим, не прошёл','invulnerable, blocked')}`, 'skill'); } else { f.hp=Math.max(0,f.hp-d); addLog(`🩸 ${T('Кровотечение','Bleeding')} ${f.name} -${d} true [${f.bleedTurns}${T('р',' rounds')}]`, 'skill'); } }
     if(f.burnTurns>0){ let d=f.burnDmg; if(isInvuln){ addLog(`🔥 ${T('Горение','Burning')} ${f.name} -${d} [${f.burnTurns}${T('р',' rounds')}] - ${T('неуязвим, не прошёл','invulnerable, blocked')}`, 'skill'); } else { f.hp=Math.max(0,f.hp-d); addLog(`🔥 ${T('Горение','Burning')} ${f.name} -${d} [${f.burnTurns}${T('р',' rounds')}]`, 'skill'); } }
     if(f.lavaTurns>0){ let d=f.lavaDmg; if(isInvuln){ addLog(`🌋 ${T('Лава','Lava')} ${f.name} -${d} [${f.lavaTurns}${T('р',' rounds')}] - ${T('неуязвим, не прошёл','invulnerable, blocked')}`, 'skill'); } else { f.hp=Math.max(0,f.hp-d); addLog(`🌋 ${T('Лава','Lava')} ${f.name} -${d} [${f.lavaTurns}${T('р',' rounds')}]`, 'skill'); } }
+  });
+  // Тюрьма: взрыв в конце раунда, а не сразу. Белая строчка с фактическим уроном появляется здесь.
+  [player, bot].forEach(f=>{
+    if(f.prisonTurns>0){
+      let caster=f.prisonCaster; let dmg=f.prisonDmg;
+      f.prisonTurns=0; f.prisonDmg=0; f.prisonCaster=null;
+      if(f.hp>0 && caster && !isOver){
+        dealDamage(caster, f, dmg, {skillName:'Аметистовая Тюрьма [300%] взрыв', canDodge:false});
+      }
+    }
   });
   // Баг 1-3: Легион создается ДО урона, как в PvE, чтобы скелет, добавленный в этом раунде, бил в этом же раунде.
   // Легион считается только по типу legion, Армия не мешает. Лог показывает счет Легиона, а не всего.
