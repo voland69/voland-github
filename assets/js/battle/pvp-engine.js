@@ -14,15 +14,15 @@ function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
 function getVH(){ if(typeof VOLAND_HEROES!=='undefined') return VOLAND_HEROES; if(typeof window!=='undefined'&&window.VOLAND_HEROES) return window.VOLAND_HEROES; return {}; }
 function getHeroBase(id){
   try{ let VH=getVH(); if(VH&&VH[id]){ let h=VH[id]; return {n:h.n, img:h.img, role:h.role, st:{...h.st}, sk:h.sk}; } }catch(e){}
-  return {n:id, img:'./assets/heroes/necro-f-new.webp', role:'HERO', st:{HP:1000,DEF:100,DMG:200,MANA:250,CRIT:15,DODGE:10}, sk:[]};
+  return {n:id, img:'./assets/heroes/necro-f-new.webp', role:'HERO', st:{HP:1000,DEF:100,DMG:200,MANA:250,CRIT:15,DODGE:10,PARRY:0}, sk:[]};
 }
 function calcStats(heroId, mult, isPlayer){
   let base=getHeroBase(heroId); let st=base.st; let cur=null;
   if(isPlayer){
     try{ if(typeof volandCalcStats==='function'){ let c=volandCalcStats(); if(c&&c.cur) cur={...c.cur}; else if(c&&c.HP) cur={...c}; } }catch(e){}
   }
-  if(!cur){ cur={HP:Math.floor(st.HP*mult*PVP_HP_MULT), DEF:Math.floor(st.DEF*mult), DMG:Math.floor(st.DMG*mult), MANA:Math.floor(st.MANA*mult), CRIT:st.CRIT||15, DODGE:st.DODGE||10, PARRY:st.PARRY||0}; }
-  else { if(mult!==1){ cur.HP=Math.floor((cur.HP||st.HP)*mult); cur.DMG=Math.floor((cur.DMG||st.DMG)*mult); cur.DEF=Math.floor((cur.DEF||st.DEF)*mult); cur.MANA=Math.floor((cur.MANA||st.MANA)*mult);} cur.HP=(cur.HP||st.HP)*PVP_HP_MULT; cur.DMG=cur.DMG||st.DMG; cur.DEF=cur.DEF||st.DEF; cur.MANA=cur.MANA||st.MANA; cur.CRIT=cur.CRIT||st.CRIT||15; cur.DODGE=cur.DODGE||st.DODGE||10; }
+  if(!cur){ cur={HP:Math.floor(st.HP*mult*PVP_HP_MULT), DEF:Math.floor(st.DEF*mult), DMG:Math.floor(st.DMG*mult), MANA:Math.floor(st.MANA*mult), CRIT:(typeof st.CRIT==='number'?st.CRIT:15), DODGE:(typeof st.DODGE==='number'?st.DODGE:10), PARRY:(typeof st.PARRY==='number'?st.PARRY:0)}; }
+  else { if(mult!==1){ cur.HP=Math.floor((cur.HP||st.HP)*mult); cur.DMG=Math.floor((cur.DMG||st.DMG)*mult); cur.DEF=Math.floor((cur.DEF||st.DEF)*mult); cur.MANA=Math.floor((cur.MANA||st.MANA)*mult);} cur.HP=(cur.HP||st.HP)*PVP_HP_MULT; cur.DMG=cur.DMG||st.DMG; cur.DEF=cur.DEF||st.DEF; cur.MANA=cur.MANA||st.MANA; cur.CRIT=(typeof cur.CRIT==='number'?cur.CRIT:(typeof st.CRIT==='number'?st.CRIT:15)); cur.DODGE=(typeof cur.DODGE==='number'?cur.DODGE:(typeof st.DODGE==='number'?st.DODGE:10)); cur.PARRY=(typeof cur.PARRY==='number'?cur.PARRY:(typeof st.PARRY==='number'?st.PARRY:0)); }
   return {base, cur};
 }
 function makeFighter(heroId, mult, isPlayer){
@@ -30,7 +30,7 @@ function makeFighter(heroId, mult, isPlayer){
   return {
     id:heroId, name:d.base.n, img:d.base.img, role:d.base.role,
     maxHp:d.cur.HP, hp:d.cur.HP, maxMana:d.cur.MANA, mana:d.cur.MANA,
-    baseDmg:d.cur.DMG, baseDef:d.cur.DEF, baseCrit:d.cur.CRIT, baseDodge:d.cur.DODGE,
+    baseDmg:d.cur.DMG, baseDef:d.cur.DEF, baseCrit:d.cur.CRIT, baseDodge:d.cur.DODGE, baseParry:(typeof d.cur.PARRY==='number'?d.cur.PARRY:0),
     cd:[0,0,0,0,0],
     shield:0, shieldTurns:0, shieldExplode:0,
     blockChance:0, blockTurns:0, counterPct:0,
@@ -78,7 +78,8 @@ function effCrit(f){
   if(f.nextCrit) c+=100;
   return c;
 }
-function effDodge(f){ return f.baseDodge; }
+function effDodge(f){ return typeof f.baseDodge==='number' ? f.baseDodge : 0; }
+function effParry(f){ return typeof f.baseParry==='number' ? f.baseParry : 0; }
 
 function initBattle(playerHeroId, botHeroId, diff){
   window.PLAYER_HERO_ID=playerHeroId;
@@ -160,7 +161,23 @@ function applyReflectDamage(attacker, defender, reflect, reflectLabel){
 function dealDamage(attacker, defender, rawDmg, opts={}){
   if(isOver) return 0;
   if(defender.invulnTurns>0){ addLog(`👑 ${defender.name} ${T('неуязвим!','invulnerable!')} (${defender.invulnTurns}${T('р',' rounds')})${opts.skillName ? ' - '+opts.skillName+' '+T('не прошёл','blocked') : ''}`, 'skill'); return 0; }
+  // Инвиз: точечный урон промахивается, исключения - Глаз Ястреба и АоЕ (Аватар, Метеор, Судный День, взрыв щита, подрывник)
+  if(defender.invisTurns>0 && !opts.isTrue){
+    let seesInvis = attacker.hawkEyeTurns>0 || opts.isAOE===true;
+    if(!seesInvis){
+      addLog(`🌑 ${defender.name} ${T('в инвизе','in invis')} (${defender.invisTurns}${T('р',' rounds')})${opts.skillName ? ' - '+opts.skillName+' '+T('не прошёл, промах!','missed, miss!') : ' '+T('промах!','miss!')}`, 'skill');
+      return 0;
+    }
+    if(attacker.hawkEyeTurns>0){
+      addLog(`🦅 ${T('Глаз Ястреба видит','Hawk Eye sees')} ${defender.name} ${T('в инвизе!','in invis!')}`, 'skill');
+    }
+  }
   if(!opts.isTrue && opts.canDodge!==false){
+    // Танки парируют, а не уклоняются: Лев, Грейвлорд, Железный Обет - PARRY, легковесы - DODGE
+    if(Math.random()*100 < effParry(defender)){
+      addLog(`🛡️ ${defender.name} ${T('парировал','parried')} ${opts.skillName||T('атаку','attack')}!`, 'skill');
+      return 0;
+    }
     if(Math.random()*100 < effDodge(defender)){
       addLog(`💨 ${defender.name} ${T('уклонился от','dodged')} ${opts.skillName||T('атаки','attack')}!`, 'enemy-hit');
       if(defender.id==='archer-f'){ defender.nextCrit=true; addLog(`🐾 Тропы Зверя: ${defender.name} уклонился, след. удар 100% крит!`, 'skill'); }
@@ -322,10 +339,10 @@ function executeSkill(attacker, defender, idx){
         if(defender.hp<=0 && defender.markTurns>0){ attacker.mana=Math.min(attacker.maxMana, attacker.mana+15); addLog(`👁️ Убийство метки: +15 маны`, 'skill'); }
         break;
       }
-      if(info.name.includes('Беглый')){ dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name}); }
+      if(info.name.includes('Беглый')){ let wasInvis=attacker.invisTurns>0; if(wasInvis){ attacker.nextCrit=true; attacker.invisTurns=0; addLog(`🌑 Шаг в Ничто: атака из инвиза - гарант крит!`, 'skill'); } dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name+(wasInvis?' [инвиз крит]':'')}); }
       else if(info.name.includes('Шаг')){ attacker.invisTurns=3; addLog(`🌑 Шаг в Ничто: невидимость 3р, след. атака гарант крит`, 'skill'); }
-      else if(info.name.includes('Призрачная')){ dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name}); if(Math.random()*100<33){ defender.stunTurns=Math.max(defender.stunTurns,1); addLog(`💫 Призрачная Стрела: стан 1р [33%]!`, 'skill'); } }
-      else if(info.name.includes('Залп')){ for(let i=0;i<7;i++){ dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName: T('Стрела Бездны','Abyss Arrow')+' '+(i+1)+' [200%]'}); if(defender.hp<=0) break; } /* P3: summary removed - 7 per-arrow logs above are the damage, extra line '7 arrows -> 909' looked like second 909 */ }
+      else if(info.name.includes('Призрачная')){ let wasInvis=attacker.invisTurns>0; if(wasInvis){ attacker.nextCrit=true; attacker.invisTurns=0; addLog(`🌑 Шаг в Ничто: атака из инвиза - гарант крит!`, 'skill'); } dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name+(wasInvis?' [инвиз крит]':'')}); if(Math.random()*100<33){ defender.stunTurns=Math.max(defender.stunTurns,1); addLog(`💫 Призрачная Стрела: стан 1р [33%]!`, 'skill'); } }
+      else if(info.name.includes('Залп')){ let wasInvis=attacker.invisTurns>0; if(wasInvis){ attacker.nextCrit=true; attacker.invisTurns=0; addLog(`🌑 Шаг в Ничто: атака из инвиза - гарант крит!`, 'skill'); } for(let i=0;i<7;i++){ let isFirst=i===0; dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName: T('Стрела Бездны','Abyss Arrow')+' '+(i+1)+' [200%]'+(wasInvis && isFirst ? ' [инвиз крит]' : '')}); if(defender.hp<=0) break; } /* P3: summary removed - 7 per-arrow logs above are the damage, extra line '7 arrows -> 909' looked like second 909 */ }
       break;
     case 'archmage-m':
       if(isAtk){ dealDamage(attacker, defender, Math.floor(dmgBase*1.0), {skillName:'АТАКА'}); break; }
@@ -342,7 +359,7 @@ function executeSkill(attacker, defender, idx){
         defender.burnTurns=2; defender.burnDmg=Math.floor(dmgBase*0.20); addLog(`🔥 Поджог 20% (${defender.burnDmg}) 2р`, 'skill');
         if(wasCrit) addLog(`🔥 Крит Огненного Шара: все враги получают урон!`, 'skill');
       } else if(info.name.includes('Извержение')){ dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name}); defender.lavaTurns=3; defender.lavaDmg=Math.floor(dmgBase*0.50); addLog(`💥 Лава 50% (${defender.lavaDmg}) 3р`, 'skill'); }
-      else if(info.name.includes('Метеор')){ dealDamage(attacker, defender, Math.floor(dmgBase*5.0), {skillName:'Метеор [500%]'}); attacker.meteorDelay=1; attacker.meteorDmg=Math.floor(dmgBase*3.0); addLog(`☄️ Ударная волна через 1р: ${attacker.meteorDmg} [300%]`, 'skill'); }
+      else if(info.name.includes('Метеор')){ dealDamage(attacker, defender, Math.floor(dmgBase*5.0), {skillName:'Метеор [500%]', isAOE:true}); attacker.meteorDelay=1; attacker.meteorDmg=Math.floor(dmgBase*3.0); addLog(`☄️ Ударная волна через 1р: ${attacker.meteorDmg} [300%]`, 'skill'); }
       else if(info.name.includes('Судный')){ attacker.doomsdayTurns=4; attacker.doomsdayLeft=4; addLog(`🌋 Судный День: 4 метеора за 4р по 200% + суперметеор 400%`, 'skill'); }
       break;
     case 'warrior-f':
@@ -363,7 +380,7 @@ function executeSkill(attacker, defender, idx){
       if(info.name.includes('Льва')){ dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name}); defender.stunTurns=Math.max(defender.stunTurns,1); addLog(`⚔️ Удар Льва: стан 1р`, 'skill'); }
       else if(info.name.includes('Бастион')){ attacker.bastionTurns=3; addLog(`🛡️ Имперский Бастион: блок 50% + отраж 25% 3р`, 'skill'); }
       else if(info.name.includes('Рассекающий')){ dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name}); }
-      else if(info.name.includes('Аватар')){ dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:'Аватар AOE [200%]'}); attacker.invulnTurns=2; attacker.avatarDmgTurns=3; attacker.dmgBonusPct+=200; let hpBonus=Math.floor(attacker.maxHp*0.50); attacker.maxHp+=hpBonus; attacker.hp+=hpBonus; addLog(`👑 Аватар Империи: неуязв 2р +50% HP (+${hpBonus}) +200% урона 3р`, 'skill'); }
+      else if(info.name.includes('Аватар')){ dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:'Аватар AOE [200%]', isAOE:true}); attacker.invulnTurns=2; attacker.avatarDmgTurns=3; attacker.dmgBonusPct+=200; let hpBonus=Math.floor(attacker.maxHp*0.50); attacker.maxHp+=hpBonus; attacker.hp+=hpBonus; addLog(`👑 Аватар Империи: неуязв 2р +50% HP (+${hpBonus}) +200% урона 3р`, 'skill'); }
       break;
     default:
       dealDamage(attacker, defender, Math.floor(dmgBase*1.0), {skillName:skillName});
@@ -423,7 +440,7 @@ function endRoundEffects(){
           bomberIdx++;
           s.explodeIn--;
           if(s.explodeIn<=0){
-            dealDamage(f, opp, s.dmg, {skillName: T('Подрывник','Bomber')+' '+bomberIdx+' [200%/300%]', canDodge:true});
+            dealDamage(f, opp, s.dmg, {skillName: T('Подрывник','Bomber')+' '+bomberIdx+' [200%/300%]', canDodge:true, isAOE:true});
           } else {
             remaining.push(s);
             addLog(`💣 ${T('Подрывник','Bomber')} ${bomberIdx} ${f.name} ${T('тик...','tick...')} ${T('взрыв через','explosion in')} ${s.explodeIn}${T('р',' rounds')}`, 'skill');
@@ -482,14 +499,14 @@ function endRoundEffects(){
     }
     if(opp.hp<=0) return;
     // Метеор: ударная волна через dealDamage
-    if(f.meteorDelay>0){ f.meteorDelay--; if(f.meteorDelay===0){ dealDamage(f, opp, f.meteorDmg, {skillName: T('Ударная волна Метеора','Meteor Shockwave')+' [300%]'}); } }
+    if(f.meteorDelay>0){ f.meteorDelay--; if(f.meteorDelay===0){ dealDamage(f, opp, f.meteorDmg, {skillName: T('Ударная волна Метеора','Meteor Shockwave')+' [300%]', isAOE:true}); } }
     if(opp.hp<=0) return;
     // Судный День: 1 метеор в раунд, последний 400%
     if(f.doomsdayTurns>0 && f.doomsdayLeft>0){
       let isLast = f.doomsdayLeft===1;
       let mult = isLast ? 4.0 : 2.0;
       let d=Math.floor(effDmg(f)*mult);
-      dealDamage(f, opp, d, {skillName: T('Судный День','Doomsday')+' '+T('метеор','meteor')+' ['+Math.round(mult*100)+'%]'});
+      dealDamage(f, opp, d, {skillName: T('Судный День','Doomsday')+' '+T('метеор','meteor')+' ['+Math.round(mult*100)+'%]'+'', isAOE:true});
       if(isLast && opp.hp>0){ opp.burnTurns=2; opp.burnDmg=Math.floor(effDmg(f)*0.50); addLog(`🌋 ${T('Поджог земли','Ground burn')} 50% 2${T('р',' rounds')}`, 'skill'); }
     }
     if(f._summonBonusTurns>0) f._summonBonusTurns--;
