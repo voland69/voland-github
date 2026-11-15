@@ -239,6 +239,7 @@ function dealDamage(attacker, defender, rawDmg, opts={}){
     let absorbed=Math.min(defender.shield, finalDmg);
     defender.shield-=absorbed; finalDmg-=absorbed; shieldAbsorbed=absorbed;
     if(finalDmg<=0){
+      addLog(`${opts.skillName? '🔥 '+attacker.name+' '+opts.skillName+' → '+defender.name+' '+T('на','for')+' '+finalDmg : '⚔️ '+attacker.name+' → '+defender.name+' '+finalDmg}${shieldAbsorbed>0 ? ' ('+T('щит поглотил','shield absorbed')+' '+shieldAbsorbed+')' : ''}${isCrit?' CRIT!':''}`, isCrit?'crit':'hit');
       addLog(`🛡️ ${T('Щит','Shield')} ${defender.name} ${T('поглотил','absorbed')} ${absorbed} (${T('осталось','left')} ${defender.shield})${opts.skillName ? ' ['+opts.skillName+']' : ''}`, 'skill');
     }
     if(defender.shield<=0){
