@@ -328,7 +328,7 @@ function volandResourceDesc(desc){
   return desc;
 }
 var VOLAND_SKILL_DICT = {
-  'Шепот Аметиста': {en:'Amethyst Whisper', desc:'Every 3rd spell summons an amethyst spirit for 3 rounds. Spirit hits for 100% of caster damage and gives you +5 mana per round while alive.', short:'Spirit: 100% damage • Mana: +5 per round'},
+  'Шепот Аметиста': {en:'Amethyst Whisper', desc:'Every 2nd spell summons an amethyst spirit until end of battle. Spirit hits for 200% of caster damage.', short:'Spirit: 200% damage'},
   'Проклятие Душ': {en:'Soul Curse', desc:'Beam deals 200% damage + steals 5 mana from enemy and applies Soul Fear: -20% enemy damage for 2 rounds.', short:'CD: 3 rounds • Mana: 10 • -20% enemy damage 2r'},
   'Аметистовая Тюрьма': {en:'Amethyst Prison', desc:'Caster traps all enemies in a cage for 1 round. At end of round cage explodes dealing 300% damage to all.', short:'CD: 10 rounds • Mana: 15 • Control: Stun AOE 1 round'},
   'Похищение Жизни': {en:'Life Steal', desc:'Link with enemy for 4 rounds: 30% of damage you take is reflected to enemy, and 30% of enemy damage heals you.', short:'CD: 18 rounds • Mana: 30 • 30% taken damage - reflect 30% lifesteal'},
