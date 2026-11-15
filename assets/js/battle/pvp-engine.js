@@ -413,7 +413,7 @@ function executeSkill(attacker, defender, idx){
   if(!isAtk){
     if(attacker.id==='archmage-m'){ attacker.timeWarpStacks=Math.min(5, attacker.timeWarpStacks+1); if(attacker.timeWarpStacks>=5) addLog(`⏳ Искривление Времени: 5 стаков! След. заклинание +50%`, 'skill'); }
     if(attacker.id==='mage-f-new'){ if(attacker.spellCount%4===0){ defender.lavaTurns=2; defender.lavaDmg=Math.floor(dmgBase*1.0); addLog(`🌋 Сердце Кальдеры: земля горит 2р 100% (${defender.lavaDmg})`, 'skill'); } }
-    if(attacker.id==='necro-f-new'){ if(attacker.spellCount%3===0){ attacker.spirits.push({dmg:Math.floor(dmgBase*1.0), turns:3}); addLog(`🔮 Шепот Аметиста: дух призван на 3р 100% урона +5 маны/р!`, 'skill'); } }
+    if(attacker.id==='necro-f-new'){ if(attacker.spellCount%2===0){ attacker.spirits.push({dmg:Math.floor(dmgBase*2.0), turns:999}); addLog(`🔮 ${T('Шепот Аметиста: дух призван до конца боя 200% урона!','Amethyst Whisper: spirit summoned until end of battle 200% damage!')}`, 'skill'); } }
   }
   if(attacker.hp/attacker.maxHp<0.30 && attacker.id==='warrior-m' && !attacker.passiveShieldUsed){ attacker.passiveShieldUsed=true; let sh=Math.floor(attacker.maxHp*0.15); attacker.shield=sh; attacker.shieldTurns=4; addLog(`🦁 Непоколебимая Стена: щит ${sh} 15% HP 4р (1 раз за бой)!`, 'skill'); }
   if(defender.hp/defender.maxHp<0.30 && defender.id==='warrior-m' && !defender.passiveShieldUsed){ defender.passiveShieldUsed=true; let sh=Math.floor(defender.maxHp*0.15); defender.shield=sh; defender.shieldTurns=4; addLog(`🦁 Непоколебимая Стена: ${defender.name} щит ${sh} 15% HP!`, 'skill'); }
@@ -497,17 +497,15 @@ function endRoundEffects(){
       f.skeletons=remaining;
     }
     if(opp.hp<=0) return;
-    // Духи Аметиста: каждый дух отдельно +5 маны
+    // Духи Аметиста: каждый дух отдельно, до конца боя, без маны, 200%
     if(f.spirits.length>0){
       let rem=[];
       let list=[...f.spirits];
       for(let si=0; si<list.length; si++){
         let sp=list[si];
-        if(opp.hp<=0){ if(sp.turns>1) rem.push({...sp, turns:sp.turns-1}); continue; }
-        dealDamage(f, opp, sp.dmg, {skillName: T('Дух','Spirit')+' '+(si+1)+' [100%]'});
-        f.mana=Math.min(f.maxMana, f.mana+5);
-        addLog(`🔮 ${T('Дух','Spirit')} ${f.name} +5 ${T('маны','mana')}`, 'skill');
-        if(sp.turns>1) rem.push({...sp, turns:sp.turns-1});
+        if(opp.hp<=0){ rem.push(sp); continue; }
+        dealDamage(f, opp, sp.dmg, {skillName: T('Дух','Spirit')+' '+(si+1)+' [200%]'});
+        rem.push(sp);
         if(opp.hp<=0) break;
       }
       f.spirits=rem;
