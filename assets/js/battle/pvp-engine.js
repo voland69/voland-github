@@ -27,8 +27,17 @@ function calcStats(heroId, mult, isPlayer){
 }
 function makeFighter(heroId, mult, isPlayer){
   let d=calcStats(heroId, mult, isPlayer);
+  let displayName=d.base.n;
+  if(isPlayer){
+    try{
+      let pn=null;
+      if(typeof volandGetName==='function'){ pn=volandGetName(); }
+      else { try{ pn=localStorage.getItem('voland_v1_name')||localStorage.getItem('voland_name'); }catch(e){} }
+      if(pn && typeof pn==='string'){ pn=pn.trim(); if(pn && pn!=='VOLAND 1337' && pn!=='VOLAND') displayName=pn; }
+    }catch(e){}
+  }
   return {
-    id:heroId, name:d.base.n, img:d.base.img, role:d.base.role,
+    id:heroId, name:displayName, heroName:d.base.n, img:d.base.img, role:d.base.role,
     maxHp:d.cur.HP, hp:d.cur.HP, maxMana:d.cur.MANA, mana:d.cur.MANA,
     baseDmg:d.cur.DMG, baseDef:d.cur.DEF, baseCrit:d.cur.CRIT, baseDodge:d.cur.DODGE, baseParry:(typeof d.cur.PARRY==='number'?d.cur.PARRY:0),
     cd:[0,0,0,0,0],
