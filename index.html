@@ -80,6 +80,7 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <script src="./assets/js/db/enemies.js"></script>
 <script src="./assets/js/db/missions.js"></script>
 <script src="./assets/js/storage.js"></script>
+<script src="./assets/js/sync.js"></script>
 <script>
 // Версия — только из конфига, не хардкодить
 try{ var _vEl = document.getElementById('voland-version'); if(_vEl && typeof VOLAND_CONFIG!=='undefined' && VOLAND_CONFIG.version) _vEl.textContent = VOLAND_CONFIG.version; }catch(e){}
@@ -137,6 +138,8 @@ async function volandRegister(){
     localStorage.setItem('voland_v1_username', d.username);
     volandAuthMsg('', true);
     volandUpdateAuthUI();
+    try{ var needReload2 = await volandPullProgress(); if(needReload2) location.reload(); }catch(e){}
+    try{ var needReload = await volandPullProgress(); if(needReload) location.reload(); }catch(e){}
   }catch(e){ volandAuthMsg(volandT('Нет связи с сервером', 'No connection to server')); }
 }
 async function volandLogin(){
@@ -160,6 +163,12 @@ function volandLogout(){
   volandUpdateAuthUI();
 }
 function render(){
+  var _tok = localStorage.getItem('voland_v1_token');
+  if(!_tok){
+    var _c = document.getElementById('content');
+    if(_c) _c.innerHTML = '<div style="margin-top:30px;text-align:center;max-width:500px;margin-left:auto;margin-right:auto;background:rgba(20,28,36,.6);border:1px solid #2a3a4a;border-radius:12px;padding:24px"><div style="font-size:11px;color:#9a9a7a;line-height:1.7;font-family:\'JetBrains Mono\',monospace">' + volandT('Игра только онлайн. Войди или зарегистрируйся выше, чтобы играть.', 'Game is online only. Log in or register above to play.') + '</div></div>';
+    return;
+  }
   const saves = volandGetSaves();
   const c = document.getElementById('content');
   if(saves.length===0){
@@ -223,6 +232,7 @@ function render(){
 }
 volandUpdateAuthUI();
 render();
+(async function(){ try{ if(localStorage.getItem('voland_v1_token')){ var r = await volandPullProgress(); if(r) location.reload(); } }catch(e){} })();
 </script>
 </body>
 </html>
