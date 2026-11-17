@@ -1,6 +1,4 @@
-// VOLAND SYNC - 100% ONLINE, никакого офлайна
-// Источник правды - только сервер. localStorage - только кеш, а не сейв.
-// Нет токена - нет игры. При входе - всегда только с сервера, без вопросов.
+// VOLAND SYNC - 100% ONLINE, сервер - источник правды
 function volandCollectProgress(){
   var out = {};
   try{
@@ -17,7 +15,6 @@ function volandCollectProgress(){
 function volandRestoreProgress(data){
   try{
     if(!data) return;
-    // чистим старый кеш, чтобы не осталось мусора от офлайна
     var toDelete = [];
     for(var i=0;i<localStorage.length;i++){
       var k = localStorage.key(i);
@@ -34,7 +31,7 @@ var _volandSyncTimer = null;
 function volandPushProgress(){
   try{
     var token = localStorage.getItem('voland_v1_token');
-    if(!token) return; // без входа - не сохраняем, игра только онлайн
+    if(!token) return;
     var data = volandCollectProgress();
     fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify({data: data})}).catch(function(){});
   }catch(e){}
@@ -51,11 +48,15 @@ async function volandPullProgress(){
     var d = await r.json();
     if(!r.ok) return false;
     if(!d.data){
-      // новый игрок - на сервере пусто, создаем пустой прогресс на сервере из кеша (он пустой)
       volandPushProgress();
       return false;
     }
-    // сервер всегда побеждает, без вопросов и без confirm
+    // не перезагружаем бесконечно: если локальный кеш уже равен серверу - ничего не меняем
+    try{
+      var cur = JSON.stringify(volandCollectProgress());
+      var srv = JSON.stringify(d.data);
+      if(cur === srv) return false;
+    }catch(e){}
     volandRestoreProgress(d.data);
     return true;
   }catch(e){ return false; }
@@ -64,7 +65,6 @@ function volandRequireAuth(){
   try{
     var token = localStorage.getItem('voland_v1_token');
     if(!token){
-      // на главной - не редиректим, там само окошко входа
       var path = window.location.pathname || '';
       if(path.indexOf('index.html') !== -1 || path === '/' || path.endsWith('/')) return false;
       window.location.href = './index.html';
@@ -75,13 +75,10 @@ function volandRequireAuth(){
 }
 (function(){
   try{
-    var _origSaveSaves = window.volandSaveSaves;
-    if(_origSaveSaves && !window.__volandSyncHooked){
+    var _orig = window.volandSaveSaves;
+    if(_orig && !window.__volandSyncHooked){
       window.__volandSyncHooked = true;
-      window.volandSaveSaves = function(saves){
-        _origSaveSaves(saves);
-        volandPushProgressDebounced();
-      };
+      window.volandSaveSaves = function(saves){ _orig(saves); volandPushProgressDebounced(); };
     }
   }catch(e){}
 })();
