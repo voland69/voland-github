@@ -138,8 +138,8 @@ async function volandRegister(){
     localStorage.setItem('voland_v1_username', d.username);
     volandAuthMsg('', true);
     volandUpdateAuthUI();
-    try{ var needReload2 = await volandPullProgress(); if(needReload2) location.reload(); }catch(e){}
-    try{ var needReload = await volandPullProgress(); if(needReload) location.reload(); }catch(e){}
+    try{ await volandPullProgress(); }catch(e){}
+    try{ render(); }catch(e){}
   }catch(e){ volandAuthMsg(volandT('Нет связи с сервером', 'No connection to server')); }
 }
 async function volandLogin(){
@@ -155,12 +155,15 @@ async function volandLogin(){
     localStorage.setItem('voland_v1_username', d.username);
     volandAuthMsg('', true);
     volandUpdateAuthUI();
+    try{ await volandPullProgress(); }catch(e){}
+    try{ render(); }catch(e){}
   }catch(e){ volandAuthMsg(volandT('Нет связи с сервером', 'No connection to server')); }
 }
 function volandLogout(){
   localStorage.removeItem('voland_v1_token');
   localStorage.removeItem('voland_v1_username');
   volandUpdateAuthUI();
+  try{ render(); }catch(e){}
 }
 function render(){
   var _tok = localStorage.getItem('voland_v1_token');
@@ -232,7 +235,7 @@ function render(){
 }
 volandUpdateAuthUI();
 render();
-(async function(){ try{ if(localStorage.getItem('voland_v1_token')){ var r = await volandPullProgress(); if(r) location.reload(); } }catch(e){} })();
+(async function(){ try{ if(localStorage.getItem('voland_v1_token')){ await volandPullProgress(); render(); } }catch(e){} })();
 </script>
 </body>
 </html>
