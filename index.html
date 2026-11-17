@@ -29,6 +29,17 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .btn.primary{background:#e6d5a0;color:#121214;font-weight:800;border-color:#e6d5a0}
 .btn.danger{background:transparent;border-color:#5a2a2a;color:#8a5a5a;font-size:8px}
 .btn.danger:hover{border-color:#8a3a3a;color:#c07070}
+
+.auth-box{margin-top:22px;max-width:900px;width:100%;background:rgba(20,28,36,.7);border:1px solid #2a3a4a;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(6px)}
+.auth-row{display:flex;gap:10px;flex-wrap:wrap}
+.auth-input{flex:1;min-width:140px;padding:11px 12px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:700 11px 'JetBrains Mono',monospace}
+.auth-input::placeholder{color:#5a6a7a}
+.auth-btn{padding:11px 16px;border:1px solid #3a4a5a;background:#1a252f;color:#e6d5a0;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;border-radius:8px;cursor:pointer}
+.auth-btn.primary{background:#e6d5a0;color:#121214;font-weight:800;border-color:#e6d5a0}
+.auth-msg{font:700 9px 'JetBrains Mono',monospace;min-height:14px;text-align:center;color:#8a9a6a}
+.auth-msg.err{color:#e05050}
+.auth-msg.ok{color:#3ad080}
+.auth-who{font:700 10px 'JetBrains Mono',monospace;color:#e6d5a0;text-align:center}
 .note{margin-top:24px;font-size:7px;color:#4a5a6a;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-align:center}
 </style>
 </head>
@@ -37,6 +48,25 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <div class="wrap">
   <div class="logo">VOLAND</div>
   <div class="sub">ТЁМНОЕ ФЭНТЕЗИ • РПГ • v<span id="voland-version">2.0</span> СТАБИЛЬНАЯ • 3 СЛОТА ГЕРОЕВ</div>
+  
+  <div class="auth-box" id="authBox">
+    <div id="authForm">
+      <div class="auth-row">
+        <input class="auth-input" id="authUsername" placeholder="Имя • Username" maxlength="20" autocomplete="username">
+        <input class="auth-input" id="authPassword" type="password" placeholder="Пароль • Password" maxlength="64" autocomplete="current-password">
+      </div>
+      <div class="auth-row">
+        <div class="auth-btn primary" style="flex:1;text-align:center" onclick="volandRegister()">РЕГИСТРАЦИЯ • REGISTER</div>
+        <div class="auth-btn" style="flex:1;text-align:center" onclick="volandLogin()">ВХОД • LOGIN</div>
+      </div>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+    <div id="authLogged" style="display:none">
+      <div class="auth-who" id="authWho"></div>
+      <div class="auth-row"><div class="auth-btn" style="flex:1;text-align:center" onclick="volandLogout()">ВЫЙТИ • LOGOUT</div></div>
+      <div class="auth-msg ok" id="authMsg2"></div>
+    </div>
+  </div>
   <div id="content" style="width:100%;max-width:900px"></div>
 </div>
 <script src="./assets/js/lang.js"></script>
@@ -73,6 +103,61 @@ function volandWipeAll(){
     localStorage.clear();
     location.reload();
   }catch(e){}
+}
+
+function volandAuthMsg(txt, ok){
+  var el = document.getElementById('authMsg');
+  if(el){ el.textContent = txt || ''; el.className = 'auth-msg' + (ok ? ' ok' : (txt ? ' err' : '')); }
+}
+function volandUpdateAuthUI(){
+  var token = localStorage.getItem('voland_v1_token');
+  var name = localStorage.getItem('voland_v1_username');
+  var form = document.getElementById('authForm');
+  var logged = document.getElementById('authLogged');
+  var who = document.getElementById('authWho');
+  if(token && name){
+    if(form) form.style.display = 'none';
+    if(logged) logged.style.display = 'block';
+    if(who) who.textContent = volandT('Ты вошел как: ', 'Logged in as: ') + name;
+  } else {
+    if(form) form.style.display = 'block';
+    if(logged) logged.style.display = 'none';
+  }
+}
+async function volandRegister(){
+  var u = document.getElementById('authUsername').value.trim();
+  var p = document.getElementById('authPassword').value;
+  if(!u || !p){ volandAuthMsg(volandT('Введи имя и пароль', 'Enter username and password')); return; }
+  volandAuthMsg(volandT('Регистрируем...', 'Registering...'), true);
+  try{
+    var r = await fetch('/api/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u, password:p})});
+    var d = await r.json();
+    if(!r.ok){ volandAuthMsg(d.error || 'error'); return; }
+    localStorage.setItem('voland_v1_token', d.token);
+    localStorage.setItem('voland_v1_username', d.username);
+    volandAuthMsg('', true);
+    volandUpdateAuthUI();
+  }catch(e){ volandAuthMsg(volandT('Нет связи с сервером', 'No connection to server')); }
+}
+async function volandLogin(){
+  var u = document.getElementById('authUsername').value.trim();
+  var p = document.getElementById('authPassword').value;
+  if(!u || !p){ volandAuthMsg(volandT('Введи имя и пароль', 'Enter username and password')); return; }
+  volandAuthMsg(volandT('Входим...', 'Logging in...'), true);
+  try{
+    var r = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u, password:p})});
+    var d = await r.json();
+    if(!r.ok){ volandAuthMsg(d.error || 'error'); return; }
+    localStorage.setItem('voland_v1_token', d.token);
+    localStorage.setItem('voland_v1_username', d.username);
+    volandAuthMsg('', true);
+    volandUpdateAuthUI();
+  }catch(e){ volandAuthMsg(volandT('Нет связи с сервером', 'No connection to server')); }
+}
+function volandLogout(){
+  localStorage.removeItem('voland_v1_token');
+  localStorage.removeItem('voland_v1_username');
+  volandUpdateAuthUI();
 }
 function render(){
   const saves = volandGetSaves();
@@ -136,6 +221,7 @@ function render(){
     c.innerHTML = html;
   }
 }
+volandUpdateAuthUI();
 render();
 </script>
 </body>
