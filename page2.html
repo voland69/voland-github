@@ -61,7 +61,7 @@ html,body{height:100%;background:#080a0e;color:#d8d2b8;font-family:Inter,Arial,s
 <div class="close" onclick="location.href='./index.html'">✕</div>
 <div class="wrap">
 <div class="top">
-<div class="top-title">ВЫБОР ГЕРОЯ • 1 ГЕРОЙ НА АККАУНТ</div>
+<div class="top-title">ВЫБОР ГЕРОЯ • 8 ГЕРОЕВ</div>
 <div class="top-sub">ВЫБЕРИ ГЕРОЯ • ВВЕДИ ИМЯ • ПОДТВЕРДИ → СТРАНИЦА ГЕРОЯ</div>
 </div>
 <div class="main">
@@ -179,17 +179,13 @@ btn.onclick = ()=>{
   const name = inp.value.trim();
   if (name.length<3) return;
   try {
+    let slotParam = new URLSearchParams(location.search).get('slot');
+    let slot = slotParam!==null ? parseInt(slotParam) : null;
     let saves = [];
     try{ saves = JSON.parse(localStorage.getItem('voland_v1_saves')||'[]'); }catch(e){ saves=[]; }
     if(!Array.isArray(saves)) saves=[];
     saves = saves.filter(s=>s && s.hero && s.name);
-    // 1 ГЕРОЙ НА АККАУНТ: если герой уже есть — не создаём второго, а предлагаем либо продолжить, либо удалить старого.
-    if(saves.length>=1){
-      if(!confirm(volandT('У тебя уже есть герой: ','You already have a hero: ')+saves[0].name+volandT('. Удалить его и создать нового? Прогресс старого уйдёт на сервер как пустой сейв.','. Delete it and create a new one? Old progress will be saved to server as empty save.'))) { location.href='./page3.html'; return; }
-      // Удаляем старого, дальше создаём нового как единственного.
-      try{ volandClearGameLocal(); }catch(e){ localStorage.removeItem('voland_v1_saves'); }
-      saves = [];
-    }
+    // STARTER GEAR
     let starterEquip = {};
     let starterInv = [];
     try{
@@ -209,31 +205,65 @@ btn.onclick = ()=>{
       for(let gid in starterEquip){
         try{
           let it = VOLAND_ITEMS.find(x=>x.id===starterEquip[gid]);
-          if(it && it.bonus){ if(it.bonus.HP) baseHP += it.bonus.HP; if(it.bonus.MANA) baseMANA += it.bonus.MANA; }
+          if(it && it.bonus){
+            if(it.bonus.HP) baseHP += it.bonus.HP;
+            if(it.bonus.MANA) baseMANA += it.bonus.MANA;
+          }
         }catch(e){}
       }
     }catch(e){}
     let now = Date.now();
     let today = new Date().toISOString().slice(0,10);
     let newSave = {
-      hero: selectedId, name: name, equip: starterEquip, inventory: starterInv, created: now,
-      kills:0, quests:0, quests_total:40, pvp:0, xp:0, gold:0, stat_points:0, resources:{},
-      stamina:100, lastStaminaUpdate:now, hp_current:baseHP, lastHPUpdate:now, mana_current:baseMANA, lastMANAUpdate:now,
+      hero: selectedId,
+      name: name,
+      equip: starterEquip,
+      inventory: starterInv,
+      created: now,
+      kills:0,
+      quests:0,
+      quests_total:40,
+      pvp:0,
+      xp:0,
+      gold:0,
+      stat_points:0,
+      resources:{},
+      stamina:100,
+      lastStaminaUpdate:now,
+      hp_current:baseHP,
+      lastHPUpdate:now,
+      mana_current:baseMANA,
+      lastMANAUpdate:now,
       boss_kills_data:{date:today, kills:{}},
       mission_stats:{kill_loc:{1:0,2:0,3:0}, kill_boss:0, kill_boss_diff:[], login_days:[today], ult_uses:0, win_streak:0, max_win_streak:0, collect_green:0, collect_blue:0, collect_legend:0, equip_dmg_max:0},
       missions_done:[]
     };
-    // Всегда 1 сейв. Слот-параметр игнорируется: обратная совместимость со старыми ссылками ?slot=0/1/2.
-    saves = [newSave];
-    try{ if(typeof volandSaveSaves==='function') volandSaveSaves(saves); else localStorage.setItem('voland_v1_saves', JSON.stringify(saves)); }catch(e){ localStorage.setItem('voland_v1_saves', JSON.stringify(saves)); }
-    localStorage.setItem('voland_v1_active', '0');
+    // SLOT LOGIC - per-hero isolation, no global wipe
+    if(slot!==null && !isNaN(slot) && slot>=0 && slot<1){
+      if(slot < saves.length){
+        saves[slot] = newSave;
+      } else {
+        // fill gaps if needed then push
+        while(saves.length < slot){ saves.push(null); }
+        saves[slot] = newSave;
+        saves = saves.filter(s=>s);
+      }
+      if(saves.length>1) saves = saves.slice(0,1);
+      let activeIdx = saves.findIndex(s=>s && s.created===newSave.created);
+      if(activeIdx===-1) activeIdx = slot < saves.length ? slot : saves.length-1;
+      localStorage.setItem('voland_v1_saves', JSON.stringify(saves));
+      localStorage.setItem('voland_v1_active', String(activeIdx));
+    } else {
+      if(saves.length>=1){ saves.shift(); }
+      saves.push(newSave);
+      localStorage.setItem('voland_v1_saves', JSON.stringify(saves));
+      localStorage.setItem('voland_v1_active', String(saves.length-1));
+    }
     localStorage.setItem('voland_v1_hero', selectedId);
     localStorage.setItem('voland_v1_name', name);
     localStorage.setItem('voland_hero', selectedId);
     localStorage.setItem('voland_name', name);
     localStorage.setItem('voland_v1_created', String(now));
-    try{ if(typeof volandSchedulePush==='function') volandSchedulePush(); }catch(e){}
-    try{ if(typeof volandPushProgress==='function') volandPushProgress(); }catch(e){}
   } catch(e){
     console.error(e);
     localStorage.setItem('voland_hero', selectedId);
