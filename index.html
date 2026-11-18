@@ -47,7 +47,7 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <div class="bg"><img src="./assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
 <div class="wrap">
   <div class="logo">VOLAND</div>
-  <div class="sub">ТЁМНОЕ ФЭНТЕЗИ • РПГ • v<span id="voland-version">2.0</span> СТАБИЛЬНАЯ • 3 СЛОТА ГЕРОЕВ</div>
+  <div class="sub">ТЁМНОЕ ФЭНТЕЗИ • РПГ • v<span id="voland-version">2.0</span> СТАБИЛЬНАЯ • 1 ГЕРОЙ НА АККАУНТ</div>
   
   <div class="auth-box" id="authBox">
     <div id="authForm">
@@ -56,14 +56,14 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
         <input class="auth-input" id="authPassword" type="password" placeholder="Пароль • Password" maxlength="64" autocomplete="current-password">
       </div>
       <div class="auth-row">
-        <div class="auth-btn primary" style="flex:1;text-align:center" onclick="volandRegister()">РЕГИСТРАЦИЯ • REGISTER</div>
-        <div class="auth-btn" style="flex:1;text-align:center" onclick="volandLogin()">ВХОД • LOGIN</div>
+        <div class="auth-btn primary" style="flex:1;text-align:center" onclick="volandRegisterUI()">РЕГИСТРАЦИЯ • REGISTER</div>
+        <div class="auth-btn" style="flex:1;text-align:center" onclick="volandLoginUI()">ВХОД • LOGIN</div>
       </div>
       <div class="auth-msg" id="authMsg"></div>
     </div>
     <div id="authLogged" style="display:none">
       <div class="auth-who" id="authWho"></div>
-      <div class="auth-row"><div class="auth-btn" style="flex:1;text-align:center" onclick="volandLogout()">ВЫЙТИ • LOGOUT</div></div>
+      <div class="auth-row"><div class="auth-btn" style="flex:1;text-align:center" onclick="volandLogoutUI()">ВЫЙТИ • LOGOUT</div></div>
       <div class="auth-msg ok" id="authMsg2"></div>
     </div>
   </div>
@@ -84,35 +84,28 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <script>
 // Версия — только из конфига, не хардкодить
 try{ var _vEl = document.getElementById('voland-version'); if(_vEl && typeof VOLAND_CONFIG!=='undefined' && VOLAND_CONFIG.version) _vEl.textContent = VOLAND_CONFIG.version; }catch(e){}
-function volandDeleteSlot(idx){
+
+function volandDeleteHero(){
   try{
     var saves = volandGetSaves();
-    var s = saves[idx];
+    var s = saves[0];
     if(!s) return;
-    if(!confirm(volandT('Удалить героя ','Delete hero ')+s.name+'?')) return;
-    saves.splice(idx,1);
-    try{ volandSaveSaves(saves); }catch(e){ localStorage.setItem('voland_v1_saves', JSON.stringify(saves)); }
-    var act = parseInt(localStorage.getItem('voland_v1_active')||'0');
-    if(isNaN(act)) act=0;
-    if(act >= saves.length) localStorage.setItem('voland_v1_active','0');
+    if(!confirm(volandT('Удалить героя ','Delete hero ')+s.name+'? '+volandT('Прогресс уйдёт на сервер как пустой сейв. Аккаунт останется.','Progress will be saved to server as empty save. Account stays.'))) return;
+    try{ volandClearGameLocal(); }catch(e){}
+    try{ if(typeof volandPushProgress==='function') volandPushProgress(volandGetLocalSave()); }catch(e){}
     location.reload();
   }catch(e){ console.error(e); }
 }
-function volandWipeAll(){
-  try{
-    if(!confirm(volandT('Точно стереть всех 3 героев?','Really wipe all 3 heroes?'))) return;
-    localStorage.clear();
-    location.reload();
-  }catch(e){}
-}
+function volandDeleteSlot(idx){ return volandDeleteHero(); }
+function volandWipeAll(){ return volandDeleteHero(); }
 
 function volandAuthMsg(txt, ok){
   var el = document.getElementById('authMsg');
   if(el){ el.textContent = txt || ''; el.className = 'auth-msg' + (ok ? ' ok' : (txt ? ' err' : '')); }
 }
 function volandUpdateAuthUI(){
-  var token = localStorage.getItem('voland_v1_token');
-  var name = localStorage.getItem('voland_v1_username');
+  var token = null; try{ token = volandGetToken(); }catch(e){ token = localStorage.getItem('voland_v1_token'); }
+  var name = null; try{ name = volandGetUser(); }catch(e){ name = localStorage.getItem('voland_v1_username'); }
   var form = document.getElementById('authForm');
   var logged = document.getElementById('authLogged');
   var who = document.getElementById('authWho');
@@ -125,49 +118,38 @@ function volandUpdateAuthUI(){
     if(logged) logged.style.display = 'none';
   }
 }
-async function volandRegister(){
+// UI-обёртки: читают поля и вызывают канонические функции из sync.js. Дубли fetch в index больше нет.
+async function volandRegisterUI(){
   var u = document.getElementById('authUsername').value.trim();
   var p = document.getElementById('authPassword').value;
   if(!u || !p){ volandAuthMsg(volandT('Введи имя и пароль', 'Enter username and password')); return; }
   volandAuthMsg(volandT('Регистрируем...', 'Registering...'), true);
   try{
-    var r = await fetch('/api/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u, password:p})});
-    var d = await r.json();
-    if(!r.ok){ volandAuthMsg(d.error || 'error'); return; }
-    Object.keys(localStorage).forEach(k=>{ if(k.indexOf('voland_v1_')===0) localStorage.removeItem(k); });
-    localStorage.setItem('voland_v1_token', d.token);
-    localStorage.setItem('voland_v1_username', d.username);
+    await volandAuthRegister(u, p);
     volandAuthMsg('', true);
     volandUpdateAuthUI();
-    try{ await volandPullProgress(); }catch(e){}
     try{ render(); }catch(e){}
-  }catch(e){ volandAuthMsg(volandT('Нет связи с сервером', 'No connection to server')); }
+  }catch(e){ volandAuthMsg((e && e.message) ? e.message : volandT('Нет связи с сервером', 'No connection to server')); }
 }
-async function volandLogin(){
+async function volandLoginUI(){
   var u = document.getElementById('authUsername').value.trim();
   var p = document.getElementById('authPassword').value;
   if(!u || !p){ volandAuthMsg(volandT('Введи имя и пароль', 'Enter username and password')); return; }
   volandAuthMsg(volandT('Входим...', 'Logging in...'), true);
   try{
-    var r = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u, password:p})});
-    var d = await r.json();
-    if(!r.ok){ volandAuthMsg(d.error || 'error'); return; }
-    localStorage.setItem('voland_v1_token', d.token);
-    localStorage.setItem('voland_v1_username', d.username);
+    await volandAuthLogin(u, p);
     volandAuthMsg('', true);
     volandUpdateAuthUI();
-    try{ await volandPullProgress(); }catch(e){}
     try{ render(); }catch(e){}
-  }catch(e){ volandAuthMsg(volandT('Нет связи с сервером', 'No connection to server')); }
+  }catch(e){ volandAuthMsg((e && e.message) ? e.message : volandT('Нет связи с сервером', 'No connection to server')); }
 }
-function volandLogout(){
-  localStorage.removeItem('voland_v1_token');
-  localStorage.removeItem('voland_v1_username');
+function volandLogoutUI(){
+  try{ volandAuthLogout(); }catch(e){}
   volandUpdateAuthUI();
   try{ render(); }catch(e){}
 }
 function render(){
-  var _tok = localStorage.getItem('voland_v1_token');
+  var _tok = null; try{ _tok = volandGetToken(); }catch(e){ _tok = localStorage.getItem('voland_v1_token'); }
   if(!_tok){
     var _c = document.getElementById('content');
     if(_c) _c.innerHTML = '<div style="margin-top:30px;text-align:center;max-width:500px;margin-left:auto;margin-right:auto;background:rgba(20,28,36,.6);border:1px solid #2a3a4a;border-radius:12px;padding:24px"><div style="font-size:11px;color:#9a9a7a;line-height:1.7;font-family:\'JetBrains Mono\',monospace">' + volandT('Игра только онлайн. Войди или зарегистрируйся выше, чтобы играть.', 'Game is online only. Log in or register above to play.') + '</div></div>';
@@ -178,65 +160,48 @@ function render(){
   if(saves.length===0){
     c.innerHTML = `
       <div style="margin-top:30px;text-align:center;max-width:500px;margin-left:auto;margin-right:auto;background:rgba(20,28,36,.6);border:1px solid #2a3a4a;border-radius:12px;padding:24px">
-        <div style="font-size:11px;color:#9a9a7a;line-height:1.7;font-family:'JetBrains Mono',monospace">${volandT('Добро пожаловать в VOLAND.','Welcome to VOLAND.')} <br> ${volandT('Создай до 3 героев. Каждый со своим прогрессом.','Create up to 3 heroes. Each with its own progress.')} <br> ${volandT('Выбирай любого для продолжения.','Choose any to continue.')}</div>
+        <div style="font-size:11px;color:#9a9a7a;line-height:1.7;font-family:'JetBrains Mono',monospace">${volandT('Добро пожаловать в VOLAND.','Welcome to VOLAND.')} <br> ${volandT('1 аккаунт = 1 герой. Создай своего героя, прогресс хранится на сервере.','1 account = 1 hero. Create your hero, progress is stored on server.')}</div>
       </div>
       <div style="display:flex;justify-content:center;margin-top:20px">
         <div class="save-card empty" style="max-width:280px">
           <img src="./assets/heroes/warrior-f.webp">
-          <div class="hero-info"><div class="hero-name">${volandT("НОВЫЙ ГЕРОЙ","NEW HERO")}</div><div class="hero-stats">${volandT("Пустой слот • Создай первого","Empty slot • Create first")}</div></div>
-          <div class="btn primary" onclick="location.href='./page2.html?slot=0'">${volandT("СОЗДАТЬ ГЕРОЯ → ВЫБОР","CREATE HERO → SELECT")}</div>
+          <div class="hero-info"><div class="hero-name">${volandT("НОВЫЙ ГЕРОЙ","NEW HERO")}</div><div class="hero-stats">${volandT("Нет героя • Создай первого","No hero • Create first")}</div></div>
+          <div class="btn primary" onclick="location.href='./page2.html'">${volandT("СОЗДАТЬ ГЕРОЯ → ВЫБОР","CREATE HERO → SELECT")}</div>
         </div>
       </div>
     `;
   } else {
-    let html = '<div class="saves-grid">';
-    for(let i=0;i<3;i++){
-      let s = saves[i];
-      if(s){
-        let hero = VOLAND_HEROES[s.hero];
-        let cur = {...hero.st};
-        // calc equip bonus if any
-        if(s.equip){
-          for(let slot in s.equip){
-            let item = VOLAND_ITEMS.find(x=>x.id===s.equip[slot]);
-            if(item){ for(let k in item.bonus) cur[k]=(cur[k]||0)+item.bonus[k]; }
-          }
-        }
-        let active = (i===volandGetActiveIndex()) ? 'active' : '';
-        let lvlInfo = {lvl:1, cur:0, need:1000, pct:0};
-        try{
-          let xp = parseInt(s.xp||0);
-          if(typeof volandGetLevelInfo==='function') lvlInfo = volandGetLevelInfo(xp);
-        }catch(e){}
-        html += `
-          <div class="save-card ${active}">
-            <img src="${hero.img}" onerror="this.src='./assets/heroes/warrior-f.webp'">
-            <div class="hero-info">
-              <div class="hero-name">${(s.name||'').toUpperCase()} • LVL ${lvlInfo.lvl}</div>
-              <div class="hero-stats">${hero.n} • ${hero.role}<br>LVL ${lvlInfo.lvl} • XP ${lvlInfo.cur}/${lvlInfo.need} (${lvlInfo.pct}%)<br>HP ${cur.HP} • DMG ${cur.DMG} • DEF ${cur.DEF}<br>MANA ${cur.MANA} • CRIT ${cur.CRIT}% • ${volandT('СЛОТ','SLOT')} ${i+1}</div>
-            </div>
-            <div class="btn primary" onclick="localStorage.setItem('voland_v1_active','${i}'); location.href='./page3.html'">${volandT('ПРОДОЛЖИТЬ → ГЕРОЙ ','CONTINUE → HERO ')}${i+1}</div>
-            <div class="btn danger" onclick="volandDeleteSlot(${i})">${volandT('УДАЛИТЬ СЛОТ ','DELETE SLOT ')}${i+1}</div>
-          </div>
-        `;
-      } else {
-        html += `
-          <div class="save-card empty">
-            <img src="./assets/heroes/warrior-f.webp" style="filter:grayscale(1)">
-            <div class="hero-info"><div class="hero-name">${volandT("ПУСТОЙ СЛОТ ","EMPTY SLOT ")}${i+1}</div><div class="hero-stats">${volandT("Свободно • Создай героя","Free • Create hero")}</div></div>
-            <div class="btn primary" onclick="location.href='./page2.html?slot=${i}'">${volandT('СОЗДАТЬ ГЕРОЯ ','CREATE HERO ')}${i+1}${volandT(' → ВЫБОР',' → SELECT')}</div>
-          </div>
-        `;
+    const s = saves[0];
+    const hero = VOLAND_HEROES[s.hero];
+    let cur = {...hero.st};
+    if(s.equip){
+      for(let slot in s.equip){
+        let item = VOLAND_ITEMS.find(x=>x.id===s.equip[slot]);
+        if(item){ for(let k in item.bonus) cur[k]=(cur[k]||0)+item.bonus[k]; }
       }
     }
-    html += '</div>';
-    html += `<div style="display:flex;gap:12px;justify-content:center;margin-top:22px"><div class="btn danger" style="max-width:280px" onclick="volandWipeAll()">${volandT('СТЕРЕТЬ ВСЕ 3 СЛОТА','WIPE ALL 3 SLOTS')}</div></div>`;
-    c.innerHTML = html;
+    let lvlInfo = {lvl:1, cur:0, need:1000, pct:0};
+    try{
+      let xp = parseInt(s.xp||0);
+      if(typeof volandGetLevelInfo==='function') lvlInfo = volandGetLevelInfo(xp);
+    }catch(e){}
+    c.innerHTML = `
+      <div class="saves-grid" style="grid-template-columns:1fr;max-width:320px;margin-left:auto;margin-right:auto">
+        <div class="save-card active">
+          <img src="${hero.img}" onerror="this.src='./assets/heroes/warrior-f.webp'">
+          <div class="hero-info">
+            <div class="hero-name">${(s.name||'').toUpperCase()} • LVL ${lvlInfo.lvl}</div>
+            <div class="hero-stats">${hero.n} • ${hero.role}<br>LVL ${lvlInfo.lvl} • XP ${lvlInfo.cur}/${lvlInfo.need} (${lvlInfo.pct}%)<br>HP ${cur.HP} • DMG ${cur.DMG} • DEF ${cur.DEF}<br>MANA ${cur.MANA} • CRIT ${cur.CRIT}%</div>
+          </div>
+          <div class="btn primary" onclick="location.href='./page3.html'">${volandT('ПРОДОЛЖИТЬ → ГЕРОЙ','CONTINUE → HERO')}</div>
+          <div class="btn danger" onclick="volandDeleteHero()">${volandT('УДАЛИТЬ ГЕРОЯ','DELETE HERO')}</div>
+        </div>
+      </div>`;
   }
 }
 volandUpdateAuthUI();
 render();
-(async function(){ try{ if(localStorage.getItem('voland_v1_token')){ await volandPullProgress(); render(); } }catch(e){} })();
+(async function(){ try{ if(volandGetToken()){ await volandPullProgress(); render(); } }catch(e){} })();
 </script>
 </body>
 </html>

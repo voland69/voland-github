@@ -57,7 +57,7 @@ var HALL=[
   {id:'craft', icon:'⚗️', nameRU:'КРАФТ', nameEN:'CRAFT', descRU:'-5% золота за улучшение шмота (page12) за уровень', descEN:'-5% gold for gear upgrade (page12) per level', cost:1}
 ];
 function volandGetGuild(){ return _guild; }
-function guildToken(){ try{ return localStorage.getItem('voland_v1_token'); }catch(e){ return null; } }
+function guildToken(){ try{ if(typeof volandGetToken==='function') return volandGetToken(); }catch(e){} try{ return localStorage.getItem('voland_v1_token'); }catch(e){ return null; } }
 function guildHeaders(){ return {'Content-Type':'application/json','Authorization':'Bearer '+(guildToken()||'')}; }
 function activeHeroInfo(){ try{ var saves=volandGetSaves(); var idx=volandGetActiveIndex(); if(saves[idx]) return saves[idx]; }catch(e){} return null; }
 function volandGetGuildSlots(){ var g=_guild; var extra=0; if(g&&g.upgrades&&g.upgrades.slots) extra=g.upgrades.slots*5; return 20+extra; }
