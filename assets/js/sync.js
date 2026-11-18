@@ -95,7 +95,7 @@ function volandLogout(){
 
 async function volandPullProgress(){
   try{
-    const r = await volandApi('/progress/load', 'GET');
+    const r = await volandApi('/load', 'GET');
     if(r && r.data && Object.keys(r.data).length){
       volandSetLocalSave(r.data);
       return r.data;
@@ -115,7 +115,7 @@ async function volandPullProgress(){
 
 async function volandPushProgress(data){
   const toSend = data || volandGetLocalSave() || volandEmptySave();
-  try{ await volandApi('/progress/save', 'POST', { data: toSend }); }catch(e){}
+  try{ await volandApi('/save', 'POST', { data: toSend }); }catch(e){}
   return toSend;
 }
 
