@@ -310,7 +310,7 @@ function showVictory(){
     else {
       let saves=JSON.parse(localStorage.getItem('voland_v1_saves')||'[]');
       let idx=parseInt(localStorage.getItem('voland_v1_active')||'0');
-      if(saves[idx]){ saves[idx].kills=(saves[idx].kills||0)+1; localStorage.setItem('voland_v1_saves', JSON.stringify(saves)); }
+      if(saves[idx]){ saves[idx].kills=(saves[idx].kills||0)+1; localStorage.setItem('voland_v1_saves', JSON.stringify(saves)); try{ if(typeof volandSchedulePush==='function') volandSchedulePush(); }catch(e){} }
     }
     if(typeof volandUpdateMissionStat==='function'){
       volandUpdateMissionStat('kill_mob', loc, 1);
