@@ -1,6 +1,6 @@
 // VOLAND STORAGE — версия проекта 2.0 (см. VOLAND_CONFIG.version в config.js)
 // Ключи localStorage намеренно остаются voland_v1_* — переименование убьёт старые сейвы.
-// 1 HERO PER ACCOUNT (v6 online). Раньше было 3 saves, теперь максимум 1. Старые сейвы мигрируют: остаётся активный герой.
+// 3 saves + backward compat
 const VOLAND_KEYS = {
   hero: 'voland_v1_hero',
   name: 'voland_v1_name',
@@ -47,21 +47,6 @@ function volandMigrate(){
   } catch(e){}
 }
 volandMigrate();
-// Миграция 3 -> 1 герой: оставляем активного (или первого), остальных выбрасываем. Глобальные золото/ресурсы уже привязаны к активному, их не трогаем.
-(function volandMigrateToSingleHero(){
-  try{
-    let saves = volandSafeParse(localStorage.getItem(VOLAND_KEYS.saves), null);
-    if(Array.isArray(saves) && saves.length>1){
-      let idx = parseInt(localStorage.getItem(VOLAND_KEYS.active)||'0',10);
-      if(isNaN(idx) || idx<0 || idx>=saves.length) idx=0;
-      const keep = saves[idx] || saves[0];
-      localStorage.setItem(VOLAND_KEYS.saves, JSON.stringify([keep]));
-      localStorage.setItem(VOLAND_KEYS.active, '0');
-      if(keep && keep.hero) localStorage.setItem(VOLAND_KEYS.hero, keep.hero);
-      if(keep && keep.name) localStorage.setItem(VOLAND_KEYS.name, keep.name);
-    }
-  }catch(e){}
-})();
 
 function volandGetSaves(){
   try{

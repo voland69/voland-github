@@ -204,11 +204,20 @@ try{
 })();
 
 // Совместимость со старым кодом, который вызывал volandAddGold
-window.volandAddGold = async function(amount){
-  const save = volandGetLocalSave();
-  const cur = parseInt(save["voland_v1_gold"]||"0",10)||0;
-  const next = cur + (amount||0);
-  try{ localStorage.setItem("voland_v1_gold", String(next)); }catch(e){}
-  volandSchedulePush();
-  return next;
+window.volandAddGold = function(amount){
+  try{
+    var saves = JSON.parse(localStorage.getItem('voland_v1_saves')||'[]');
+    var idx = parseInt(localStorage.getItem('voland_v1_active')||'0',10)||0;
+    var cur = 0;
+    if(saves[idx] && typeof saves[idx].gold !== 'undefined') cur = parseInt(saves[idx].gold)||0;
+    else cur = parseInt(localStorage.getItem('voland_v1_gold')||'0',10)||0;
+    var next = cur + (parseInt(amount)||0);
+    if(next < 0) next = 0;
+    if(saves[idx]) saves[idx].gold = next;
+    localStorage.setItem('voland_v1_saves', JSON.stringify(saves));
+    localStorage.setItem('voland_v1_gold', String(next));
+    try{ volandSchedulePush(); }catch(e){}
+    try{ if(typeof volandPushProgress==='function') volandPushProgress(); }catch(e){}
+    return next;
+  }catch(e){ return 0; }
 };
