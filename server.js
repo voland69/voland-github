@@ -89,12 +89,26 @@ app.post('/api/save', auth, (req,res)=>{
   res.json({ ok:true, updatedAt: u.updatedAt });
 });
 
-// Гильдия - заглушки, чтобы игра не падала
-app.get('/api/guild/my', auth, (req,res)=> res.json({ ok:true, guild:null }));
-app.get('/api/guild/list', auth, (req,res)=> res.json({ ok:true, guilds:[] }));
-app.post('/api/guild/save', auth, (req,res)=> res.json({ ok:true }));
-app.post('/api/guild/join', auth, (req,res)=> res.json({ ok:true }));
-app.post('/api/guild/leave', auth, (req,res)=> res.json({ ok:true }));
+// Гильдия - настоящая
+const GUILDS_FILE = path.join(__dirname, 'guilds.json');
+let guilds = new Map();
+let nextGuildId = 1;
+function loadGuilds(){ try{ if(fs.existsSync(GUILDS_FILE)){ const arr=JSON.parse(fs.readFileSync(GUILDS_FILE,'utf-8')); for(const g of arr){ guilds.set(g.id,g); if(g.id>=nextGuildId) nextGuildId=g.id+1; } } }catch(e){ console.log('No guilds file'); } }
+function saveGuilds(){ try{ fs.writeFileSync(GUILDS_FILE, JSON.stringify([...guilds.values()])); }catch(e){ console.log('Save guilds error', e.message); } }
+loadGuilds();
+function myGuild(username){ for(const g of guilds.values()){ if((g.members||[]).some(m=>m.username===username)) return g; } return null; }
+function publicGuild(g){ return {id:g.id,name:g.name,tag:g.tag,emblem:g.emblem,desc:g.desc,member_count:(g.members||[]).length,leader_name:g.leader_name||'',level:g.level}; }
+app.get('/api/guild/my', auth, (req,res)=>{ const g=myGuild(req.username); res.json({ok:true, guild:g||null}); });
+app.get('/api/guild/list', auth, (req,res)=>{ res.json({ok:true, guilds:[...guilds.values()].map(publicGuild)}); });
+app.post('/api/guild/create', auth, (req,res)=>{ const {name,tag,emblem,desc,heroName,heroClass}=req.body||{}; if(!name||!tag) return res.status(400).json({error:'missing_fields'}); if(myGuild(req.username)) return res.status(400).json({error:'already_in_guild'}); for(const g of guilds.values()){ if(g.name===name) return res.status(400).json({error:'name_exists'}); } const g={id:nextGuildId++,name,tag,emblem:emblem||'',desc:desc||'',leader:req.username,leader_name:heroName||req.username,level:1,xp:0,xpNeed:2000,goldGoal:5000,points:0,treasury:0,upgrades:{},xpKills:0,members:[{username:req.username,hero_name:heroName||req.username,hero_class:heroClass||'',role:'leader'}],pending:[],chat:[],created:Date.now(),v:1}; guilds.set(g.id,g); saveGuilds(); res.json({ok:true, guild:g}); });
+app.post('/api/guild/join', auth, (req,res)=>{ const {guildId,heroName,heroClass}=req.body||{}; const g=guilds.get(Number(guildId)); if(!g) return res.status(404).json({error:'guild_not_found'}); if(myGuild(req.username)) return res.status(400).json({error:'already_in_guild'}); if(!g.pending) g.pending=[]; if(g.pending.some(x=>x.username===req.username)) return res.status(400).json({error:'already_pending'}); g.pending.push({username:req.username,hero_name:heroName||req.username,hero_class:heroClass||'',created:Date.now()}); saveGuilds(); res.json({ok:true, pending:true, guild:g}); });
+app.post('/api/guild/approve', auth, (req,res)=>{ const g=myGuild(req.username); if(!g||g.leader!==req.username) return res.status(403).json({error:'only_leader'}); const {username}=req.body||{}; if(!g.pending) g.pending=[]; const idx=g.pending.findIndex(x=>x.username===username); if(idx<0) return res.status(404).json({error:'not_found'}); const reqUser=g.pending.splice(idx,1)[0]; const slots=20+((g.upgrades&&g.upgrades.slots||0)*5); if((g.members||[]).length>=slots) return res.status(400).json({error:'guild_full'}); g.members.push({username:reqUser.username,hero_name:reqUser.hero_name,hero_class:reqUser.hero_class,role:'member'}); saveGuilds(); res.json({ok:true, guild:g}); });
+app.post('/api/guild/decline', auth, (req,res)=>{ const g=myGuild(req.username); if(!g||g.leader!==req.username) return res.status(403).json({error:'only_leader'}); const {username}=req.body||{}; if(!g.pending) g.pending=[]; g.pending=g.pending.filter(x=>x.username!==username); saveGuilds(); res.json({ok:true, guild:g}); });
+app.post('/api/guild/kick', auth, (req,res)=>{ const g=myGuild(req.username); if(!g||g.leader!==req.username) return res.status(403).json({error:'only_leader'}); const {username}=req.body||{}; if(username===req.username) return res.status(400).json({error:'cant_kick_leader'}); g.members=(g.members||[]).filter(m=>m.username!==username); if(g.pending) g.pending=g.pending.filter(x=>x.username!==username); saveGuilds(); res.json({ok:true, guild:g}); });
+app.post('/api/guild/leave', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.json({ok:true}); g.members=(g.members||[]).filter(m=>m.username!==req.username); if(!g.members.length){ guilds.delete(g.id); } else if(g.leader===req.username){ g.leader=g.members[0].username; g.leader_name=g.members[0].hero_name||g.members[0].username; g.members[0].role='leader'; } saveGuilds(); res.json({ok:true}); });
+app.post('/api/guild/save', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.status(404).json({error:'no_guild'}); const d=(req.body||{}).data||req.body||{}; for(const k of ['v','level','xp','xpNeed','goldGoal','points','treasury','upgrades','xpKills']){ if(d[k]!==undefined) g[k]=d[k]; } saveGuilds(); res.json({ok:true, guild:g}); });
+app.post('/api/guild/donate', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.status(404).json({error:'no_guild'}); const amt=parseInt((req.body||{}).amount||0,10); if(!amt||amt<=0) return res.status(400).json({error:'bad_amount'}); g.treasury=(g.treasury||0)+amt; saveGuilds(); res.json({ok:true, guild:g}); });
+app.post('/api/guild/chat', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.status(404).json({error:'no_guild'}); const {message,heroName}=req.body||{}; if(!message) return res.status(400).json({error:'empty'}); if(!g.chat) g.chat=[]; g.chat.push({username:req.username,hero_name:heroName||req.username,message,created:Date.now()}); if(g.chat.length>50) g.chat=g.chat.slice(-50); saveGuilds(); res.json({ok:true, guild:g}); });
 
 app.use(express.static(__dirname));
 
