@@ -113,4 +113,31 @@ app.post('/api/guild/chat', auth, (req,res)=>{ const g=myGuild(req.username); if
 app.use(express.static(__dirname));
 
 const PORT = process.env.PORT || 3000;
+
+app.get('/api/pvp/online', (req,res)=>{
+  let me = req.headers['x-username'] || req.query.username || '';
+  let list = [];
+  let now = Date.now();
+  for(let [username, u] of users){
+    if(username===me) continue;
+    if(!u.updatedAt || now - u.updatedAt > 5*60*1000) continue;
+    let d = u.data || {};
+    let heroKey = d['voland_hero'] || d['voland_v1_hero'] || 'necro-f';
+    let heroName = d['voland_name'] || d['voland_v1_name'] || username;
+    let xp = 0;
+    try{
+      let saves = d['voland_v1_saves'];
+      if(typeof saves==='string') saves = JSON.parse(saves);
+      if(Array.isArray(saves) && saves[0]){
+        heroKey = saves[0].hero || heroKey;
+        heroName = saves[0].name || heroName;
+        xp = saves[0].xp || 0;
+      }
+    }catch(e){}
+    if(!xp && d['voland_v1_xp']) xp = parseInt(d['voland_v1_xp'],10)||0;
+    list.push({username, heroName, hero: heroKey, xp, updatedAt: u.updatedAt});
+  }
+  res.json({online:list});
+});
+
 app.listen(PORT, ()=> console.log('VOLAND server on port ' + PORT));

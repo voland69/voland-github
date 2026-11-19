@@ -54,7 +54,7 @@
 <script src="./assets/js/sync.js"></script>
 <script>
 let heroId = volandGetHeroId();
-if(!VOLAND_HEROES[heroId]) heroId='necro-f-new';
+if(!VOLAND_HEROES[heroId]) heroId='necro-f';
 let heroData = VOLAND_HEROES[heroId];
 let profileName = volandGetName();
 let calc = volandCalcStats();
@@ -131,8 +131,8 @@ function renderStatPoints(){
   let autoLabel = '';
   try{
     if(heroId2==='warrior-f' || heroId2==='warrior-m') autoLabel = volandT('Танк: +30 HP +5 DEF за уровень', 'Tank: +30 HP +5 DEF per level');
-    else if(heroId2==='archmage-m' || heroId2==='mage-f-new') autoLabel = volandT('Маг: +15 DMG +15 MANA за уровень', 'Mage: +15 DMG +15 MANA per level');
-    else if(heroId2==='necro-f-new' || heroId2==='necro-m') autoLabel = volandT('Некромант: +30 HP +15 MANA за уровень', 'Necromancer: +30 HP +15 MANA per level');
+    else if(heroId2==='mage-m' || heroId2==='mage-f') autoLabel = volandT('Маг: +15 DMG +15 MANA за уровень', 'Mage: +15 DMG +15 MANA per level');
+    else if(heroId2==='necro-f' || heroId2==='necro-m') autoLabel = volandT('Некромант: +30 HP +15 MANA за уровень', 'Necromancer: +30 HP +15 MANA per level');
     else if(heroId2==='archer-f' || heroId2==='archer-m') autoLabel = volandT('Лук: +10 DMG +0,5% CRIT за уровень', 'Bow: +10 DMG +0.5% CRIT per level');
     else { let a = volandGetClassAutoBonus(heroId2); autoLabel = a.label || ''; }
   }catch(e){}

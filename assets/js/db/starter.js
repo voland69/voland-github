@@ -8,9 +8,9 @@ const VOLAND_WEAPON_SETS = {
 const VOLAND_HERO_WEAPON_TYPE = {
   'archer-f': 'bow',
   'archer-m': 'bow',
-  'archmage-m': 'staff',
-  'mage-f-new': 'staff',
-  'necro-f-new': 'staff',
+  'mage-m': 'staff',
+  'mage-f': 'staff',
+  'necro-f': 'staff',
   'necro-m': 'staff',
   'warrior-f': 'sword',
   'warrior-m': 'sword'

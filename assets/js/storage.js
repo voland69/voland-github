@@ -83,8 +83,8 @@ function volandGetHeroId(){
     // fallback old single
     let id = localStorage.getItem(VOLAND_KEYS.hero) || localStorage.getItem(VOLAND_KEYS.legacy_hero);
     if(id && VOLAND_HEROES[id]) return id;
-    return Object.keys(VOLAND_HEROES)[0]||'necro-f-new';
-  }catch(e){ return Object.keys(VOLAND_HEROES)[0]||'necro-f-new'; }
+    return Object.keys(VOLAND_HEROES)[0]||'necro-f';
+  }catch(e){ return Object.keys(VOLAND_HEROES)[0]||'necro-f'; }
 }
 
 function volandGetHero(){ const id = volandGetHeroId(); return VOLAND_HEROES[id] || VOLAND_HEROES[Object.keys(VOLAND_HEROES)[0]]; }
@@ -174,15 +174,15 @@ function volandGetStatRespecCost(){
 function volandGetClassAutoBonus(heroId){
   // Автомат от класса — за каждый уровень, сверх очка. (lvl-1) * bonus
   if(heroId==='warrior-f' || heroId==='warrior-m') return {HP:30, DEF:5, label:'Танк: +30 HP +5 DEF за уровень'};
-  if(heroId==='archmage-m' || heroId==='mage-f-new') return {DMG:15, MANA:15, label:'Маг: +15 DMG +15 MANA за уровень'};
-  if(heroId==='necro-f-new' || heroId==='necro-m') return {HP:30, MANA:15, label:'Некромант: +30 HP +15 MANA за уровень'};
+  if(heroId==='mage-m' || heroId==='mage-f') return {DMG:15, MANA:15, label:'Маг: +15 DMG +15 MANA за уровень'};
+  if(heroId==='necro-f' || heroId==='necro-m') return {HP:30, MANA:15, label:'Некромант: +30 HP +15 MANA за уровень'};
   if(heroId==='archer-f' || heroId==='archer-m') return {DMG:10, CRIT:0.5, label:'Лук: +10 DMG +0,5% CRIT за уровень'};
   return {HP:0, label:''};
 }
 function volandGetCritThresholds(heroId){
   // Порог общий, сумма всего. После порога %/2, до капа. Вариант А — дебаф минус пункты от эффективного
   if(heroId==='warrior-f' || heroId==='warrior-m' || heroId==='necro-m') return {threshold:20, cap:30, label:'Танк: порог 20% / кап 30%'};
-  if(heroId==='archmage-m' || heroId==='mage-f-new' || heroId==='necro-f-new') return {threshold:30, cap:40, label:'Маг: порог 30% / кап 40%'};
+  if(heroId==='mage-m' || heroId==='mage-f' || heroId==='necro-f') return {threshold:30, cap:40, label:'Маг: порог 30% / кап 40%'};
   if(heroId==='archer-f' || heroId==='archer-m') return {threshold:40, cap:50, label:'Лук: порог 40% / кап 50%'};
   return {threshold:30, cap:40, label:'Порог 30% / кап 40%'};
 }
@@ -1654,9 +1654,9 @@ function volandGetStaminaRegenBoost(){
 
 function volandCleanupNonClassWeapons(){
  try{
-  let heroId = 'necro-f-new';
-  try{ heroId = volandGetHeroId() || 'necro-f-new'; }catch(e){}
-  let classMap = {'necro-f-new':'mage','necro-m':'tank','archer-f':'archer','archer-m':'archer','archmage-m':'mage','warrior-f':'warrior','warrior-m':'warrior','mage-f-new':'mage'};
+  let heroId = 'necro-f';
+  try{ heroId = volandGetHeroId() || 'necro-f'; }catch(e){}
+  let classMap = {'necro-f':'mage','necro-m':'tank','archer-f':'archer','archer-m':'archer','mage-m':'mage','warrior-f':'warrior','warrior-m':'warrior','mage-f':'mage'};
   let heroClass = classMap[heroId] || 'mage';
   let allowed = {'mage':['staff'],'archer':['bow'],'warrior':['sword'],'tank':['shield','sword']}[heroClass] || ['staff'];
   let saves = volandGetSaves();

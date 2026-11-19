@@ -1,4 +1,4 @@
-// VOLAND HERO AMETHYST (necro-f-new) - правки предшественника + база
+// VOLAND HERO AMETHYST (necro-f) - правки предшественника + база
 (function(){
 const T=(ru,en)=> (typeof volandT==='function' ? volandT(ru,en) : ru);
 const SN=(n)=> (typeof volandSkillName==='function' ? volandSkillName(n) : n);

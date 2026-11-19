@@ -14,7 +14,7 @@ function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
 function getVH(){ if(typeof VOLAND_HEROES!=='undefined') return VOLAND_HEROES; if(typeof window!=='undefined'&&window.VOLAND_HEROES) return window.VOLAND_HEROES; return {}; }
 function getHeroBase(id){
   try{ let VH=getVH(); if(VH&&VH[id]){ let h=VH[id]; return {n:h.n, img:h.img, role:h.role, st:{...h.st}, sk:h.sk}; } }catch(e){}
-  return {n:id, img:'./assets/heroes/necro-f-new.webp', role:'HERO', st:{HP:1000,DEF:100,DMG:200,MANA:250,CRIT:15,DODGE:10,PARRY:0}, sk:[]};
+  return {n:id, img:'./assets/heroes/necro-f.webp', role:'HERO', st:{HP:1000,DEF:100,DMG:200,MANA:250,CRIT:15,DODGE:10,PARRY:0}, sk:[]};
 }
 function calcStats(heroId, mult, isPlayer){
   let base=getHeroBase(heroId); let st=base.st; let cur=null;
@@ -306,7 +306,7 @@ function executeSkill(attacker, defender, idx){
   let dmgBase=effDmg(attacker);
   let skillName = isAtk ? 'АТАКА' : info.name;
   switch(attacker.id){
-    case 'necro-f-new':
+    case 'necro-f':
       if(isAtk){ dealDamage(attacker, defender, Math.floor(dmgBase*1.0), {skillName:'АТАКА'}); break; }
       if(info.name.includes('Проклятие')){
         dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name});
@@ -380,14 +380,14 @@ function executeSkill(attacker, defender, idx){
       else if(info.name.includes('Призрачная')){ let wasInvis=attacker.invisTurns>0; if(wasInvis){ attacker.nextCrit=true; attacker.invisTurns=0; addLog(`🌑 Шаг в Ничто: атака из инвиза - гарант крит!`, 'skill'); } dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName:info.name+(wasInvis?' [инвиз крит]':'')}); if(Math.random()*100<33){ defender.stunTurns=Math.max(defender.stunTurns,1); addLog(`💫 Призрачная Стрела: стан 1р [33%]!`, 'skill'); } }
       else if(info.name.includes('Залп')){ let wasInvis=attacker.invisTurns>0; if(wasInvis){ attacker.nextCrit=true; attacker.invisTurns=0; addLog(`🌑 Шаг в Ничто: атака из инвиза - гарант крит!`, 'skill'); } for(let i=0;i<7;i++){ let isFirst=i===0; dealDamage(attacker, defender, Math.floor(dmgBase*2.0), {skillName: T('Стрела Бездны','Abyss Arrow')+' '+(i+1)+' [200%]'+(wasInvis && isFirst ? ' [инвиз крит]' : '')}); if(defender.hp<=0) break; } /* P3: summary removed - 7 per-arrow logs above are the damage, extra line '7 arrows -> 909' looked like second 909 */ }
       break;
-    case 'archmage-m':
+    case 'mage-m':
       if(isAtk){ dealDamage(attacker, defender, Math.floor(dmgBase*1.0), {skillName:'АТАКА'}); break; }
       if(info.name.includes('Копье')){ dealDamage(attacker, defender, Math.floor(dmgBase*2.5), {skillName:info.name}); defender.defDownPct=20; defender.defDownTurns=2; addLog(`❄️ Ледяное Копье: -20% DEF ${defender.name} 2р`, 'skill'); }
       else if(info.name.includes('Сфера')){ attacker.sphereTurns=3; attacker.sphereDmg=Math.floor(dmgBase*1.6); addLog(`⚡ Сфера Бури: 3р по ${attacker.sphereDmg} [160%] каждый раунд`, 'skill'); }
       else if(info.name.includes('Лавина')){ dealDamage(attacker, defender, Math.floor(dmgBase*3.0), {skillName:info.name}); }
       else if(info.name.includes('Аннигиляция')){ defender.stunTurns=Math.max(defender.stunTurns,2); let expl=Math.floor(dmgBase*3.5); addLog(`🌌 Аннигиляция Времени: заморозка 2р, взрыв ${expl} [350%]`, 'skill'); dealDamage(attacker, defender, expl, {skillName:'Аннигиляция [350%]', canDodge:false}); }
       break;
-    case 'mage-f-new':
+    case 'mage-f':
       if(isAtk){ dealDamage(attacker, defender, Math.floor(dmgBase*1.0), {skillName:'АТАКА'}); break; }
       if(info.name.includes('Шар')){
         let wasCrit = Math.random()*100 < effCrit(attacker);
@@ -423,9 +423,9 @@ function executeSkill(attacker, defender, idx){
       break;
   }
   if(!isAtk){
-    if(attacker.id==='archmage-m'){ attacker.timeWarpStacks=Math.min(5, attacker.timeWarpStacks+1); if(attacker.timeWarpStacks>=5) addLog(`⏳ Искривление Времени: 5 стаков! След. заклинание +50%`, 'skill'); }
-    if(attacker.id==='mage-f-new'){ if(attacker.spellCount%4===0){ defender.lavaTurns=2; defender.lavaDmg=Math.floor(dmgBase*1.0); addLog(`🌋 Сердце Кальдеры: земля горит 2р 100% (${defender.lavaDmg})`, 'skill'); } }
-    if(attacker.id==='necro-f-new'){ if(attacker.spellCount%2===0){ attacker.spirits.push({dmg:Math.floor(dmgBase*2.0), turns:999}); addLog(`🔮 ${T('Шепот Аметиста: дух призван до конца боя 200% урона!','Amethyst Whisper: spirit summoned until end of battle 200% damage!')}`, 'skill'); } }
+    if(attacker.id==='mage-m'){ attacker.timeWarpStacks=Math.min(5, attacker.timeWarpStacks+1); if(attacker.timeWarpStacks>=5) addLog(`⏳ Искривление Времени: 5 стаков! След. заклинание +50%`, 'skill'); }
+    if(attacker.id==='mage-f'){ if(attacker.spellCount%4===0){ defender.lavaTurns=2; defender.lavaDmg=Math.floor(dmgBase*1.0); addLog(`🌋 Сердце Кальдеры: земля горит 2р 100% (${defender.lavaDmg})`, 'skill'); } }
+    if(attacker.id==='necro-f'){ if(attacker.spellCount%2===0){ attacker.spirits.push({dmg:Math.floor(dmgBase*2.0), turns:999}); addLog(`🔮 ${T('Шепот Аметиста: дух призван до конца боя 200% урона!','Amethyst Whisper: spirit summoned until end of battle 200% damage!')}`, 'skill'); } }
   }
   if(attacker.hp/attacker.maxHp<0.30 && attacker.id==='warrior-m' && !attacker.passiveShieldUsed){ attacker.passiveShieldUsed=true; let sh=Math.floor(attacker.maxHp*0.15); attacker.shield=sh; attacker.shieldTurns=4; addLog(`🦁 Непоколебимая Стена: щит ${sh} 15% HP 4р (1 раз за бой)!`, 'skill'); }
   if(defender.hp/defender.maxHp<0.30 && defender.id==='warrior-m' && !defender.passiveShieldUsed){ defender.passiveShieldUsed=true; let sh=Math.floor(defender.maxHp*0.15); defender.shield=sh; defender.shieldTurns=4; addLog(`🦁 Непоколебимая Стена: ${defender.name} щит ${sh} 15% HP!`, 'skill'); }

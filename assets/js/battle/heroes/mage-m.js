@@ -1,4 +1,4 @@
-// AZURE SAGE archmage-m - fix2: sphere 1 hit per round, no double victory
+// AZURE SAGE mage-m - fix2: sphere 1 hit per round, no double victory
 (function(){
 const T=(ru,en)=> (typeof volandT==='function' ? volandT(ru,en) : ru);
 const SN=(n)=> (typeof volandSkillName==='function' ? volandSkillName(n) : n);

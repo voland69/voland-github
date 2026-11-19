@@ -7,8 +7,8 @@ const loc=parseInt(p.get('loc')||localStorage.getItem('voland_location')||'1');
 const stage=parseInt(p.get('stage')||localStorage.getItem('voland_last_stage')||'1');
 if(stage===4 && typeof volandCanFightBoss==='function' && !volandCanFightBoss(loc)){ try{ var _bi=typeof volandGetBossLimitInfo==='function'?volandGetBossLimitInfo(loc):{kills:10,limit:10}; alert('Лимит боссов на сегодня! Ты уже убил '+_bi.kills+'/'+_bi.limit+' боссов этой локи.\nПриходи завтра. Сброс в полночь.'); }catch(e){} location.href='./page7.html?loc='+loc; return; }
 
-let heroId=(typeof volandGetHeroId==='function'?volandGetHeroId():'necro-f-new');
-if(typeof VOLAND_HEROES!=='undefined' && !VOLAND_HEROES[heroId]) heroId=Object.keys(VOLAND_HEROES)[0]||'necro-f-new';
+let heroId=(typeof volandGetHeroId==='function'?volandGetHeroId():'necro-f');
+if(typeof VOLAND_HEROES!=='undefined' && !VOLAND_HEROES[heroId]) heroId=Object.keys(VOLAND_HEROES)[0]||'necro-f';
 const heroData=VOLAND_HEROES[heroId];
 const calc=(typeof volandCalcStats==='function'?volandCalcStats():{cur:heroData.st,bonus:{}});
 const cur=calc.cur;

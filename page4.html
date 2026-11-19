@@ -103,8 +103,8 @@ function rebuildInv(){
   let heroId = null;
   let allowedWeaponBases = new Set(['staff']); // default mage
   try{
-    heroId = (typeof volandGetHeroId==='function') ? volandGetHeroId() : 'necro-f-new';
-    const classMap = {'necro-f-new':'mage','necro-m':'tank','archer-f':'archer','archer-m':'archer','archmage-m':'mage','warrior-f':'warrior','warrior-m':'warrior','mage-f-new':'mage'};
+    heroId = (typeof volandGetHeroId==='function') ? volandGetHeroId() : 'necro-f';
+    const classMap = {'necro-f':'mage','necro-m':'tank','archer-f':'archer','archer-m':'archer','mage-m':'mage','warrior-f':'warrior','warrior-m':'warrior','mage-f':'mage'};
     const heroClass = classMap[heroId] || 'mage';
     const mapBases = {'mage':['staff'],'archer':['bow'],'warrior':['sword'],'tank':['shield','sword']};
     allowedWeaponBases = new Set(mapBases[heroClass] || ['staff']);
@@ -155,8 +155,8 @@ function rebuildInv(){
         // HARD FILTER for mage - only staff
         let heroClassForFilter = 'mage';
         try{
-          let hid = (typeof volandGetHeroId==='function') ? volandGetHeroId() : 'necro-f-new';
-          const cmap = {'necro-f-new':'mage','necro-m':'tank','archer-f':'archer','archer-m':'archer','archmage-m':'mage','warrior-f':'warrior','warrior-m':'warrior','mage-f-new':'mage'};
+          let hid = (typeof volandGetHeroId==='function') ? volandGetHeroId() : 'necro-f';
+          const cmap = {'necro-f':'mage','necro-m':'tank','archer-f':'archer','archer-m':'archer','mage-m':'mage','warrior-f':'warrior','warrior-m':'warrior','mage-f':'mage'};
           heroClassForFilter = cmap[hid] || 'mage';
         }catch(e){}
         if(heroClassForFilter==='mage' && ['bow','sword','shield'].includes(base)){

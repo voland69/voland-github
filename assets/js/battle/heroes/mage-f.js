@@ -1,4 +1,4 @@
-// VOLCANIC mage-f-new - fix2: DoT не бьет в раунд каста, ульта 1 метеор в раунд
+// VOLCANIC mage-f - fix2: DoT не бьет в раунд каста, ульта 1 метеор в раунд
 (function(){
 const T=(ru,en)=> (typeof volandT==='function' ? volandT(ru,en) : ru);
 const SN=(n)=> (typeof volandSkillName==='function' ? volandSkillName(n) : n);

@@ -1,9 +1,9 @@
 // VOLAND DB - HEROES module
 const VOLAND_HEROES = {
-'necro-f-new': {
+'necro-f': {
   n:'AMETHYST', role:'MAGE • Necro - Female',
-  img:'./assets/heroes/necro-f-new.webp',
-  thumb:'./assets/heroes/necro-f-new.webp',
+  img:'./assets/heroes/necro-f.webp',
+  thumb:'./assets/heroes/necro-f.webp',
   st:{HP:1000,DEF:100,DMG:240,MANA:280,CRIT:15,PARRY:0,DODGE:12},
   sk:[
     ['Шепот Аметиста','PASSIVE',['./assets/heroes/icon_shepot_ametista.jpg'],'🔮','Каждое 2-е заклинание призывает аметистового духа до конца боя. Дух бьет на 200% урона заклинателя.','Дух: 200% урона'],
@@ -52,10 +52,10 @@ const VOLAND_HEROES = {
     ['Залп Бездны','4',['./assets/heroes/icon_zalp_bezdny.jpg'],'🌌','ULTIMATE: Выпускает 7 стрел. Каждая стрела наносит 200% урона одному противнику. Если цель одна — весь урон попадает в неё 1400% урона.','КД: 25 раундов • Мана: 40 • Урон: 1400% (7×200%)']
   ]
 },
-'archmage-m': {
+'mage-m': {
   n:'AZURE SAGE', role:'MAGE • Archmage - Male',
-  img:'./assets/heroes/archmage-m.webp',
-  thumb:'./assets/heroes/archmage-m.webp',
+  img:'./assets/heroes/mage-m.webp',
+  thumb:'./assets/heroes/mage-m.webp',
   st:{HP:900,DEF:80,DMG:260,MANA:320,CRIT:18,PARRY:0,DODGE:10},
   sk:[
     ['Искривление Времени','PASSIVE',['./assets/heroes/icon_iskrivlenie_vremeni.jpg'],'⏳','Каждое заклинание увеличивает базовый урон на 10%, стакается 5 раундов. При 5 стаках всё следующее заклинание кастуется +50% урона.','Стаки: 5 раундов • Бонус: +50% базового урона'],
@@ -65,10 +65,10 @@ const VOLAND_HEROES = {
     ['Аннигиляция Времени','4',['./assets/heroes/icon_annigilyatsiya_vremeni.jpg'],'🌌','ULTIMATE: Замораживает время на 2 раунда (враги не могут двигаться/атаковать) (стан), затем взрыв на +350% урона всем.','КД: 25 раундов • Мана: 50 • Урон: 350% + контроль 2 раундов']
   ]
 },
-'mage-f-new': {
+'mage-f': {
   n:'VOLCANIC', role:'MAGE • Archmage - Female',
-  img:'./assets/heroes/mage-f-new.webp',
-  thumb:'./assets/heroes/mage-f-new.webp',
+  img:'./assets/heroes/mage-f.webp',
+  thumb:'./assets/heroes/mage-f.webp',
   st:{HP:950,DEF:85,DMG:250,MANA:300,CRIT:22,PARRY:0,DODGE:11},
   sk:[
     ['Сердце Кальдеры','PASSIVE',['./assets/heroes/icon_serdtse_kaldery.jpg'],'🌋','Каждое 4 заклинание поджигает землю на 2 раунда нанося 100% урона всем врагам.','КД: 4 • Мана: 20 • Урон: 100% 2 раунда'],
