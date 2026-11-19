@@ -14,7 +14,7 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .wrap{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:30px 20px;min-height:100vh}
 .logo{font-family:'Cinzel Decorative',serif;font-size:48px;letter-spacing:.4em;color:#e6d5a0;font-weight:900;text-shadow:0 0 20px rgba(230,213,160,.4)}
 .sub{margin-top:12px;font-size:9px;letter-spacing:.3em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}
-.saves-grid{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:900px;width:100%}
+.saves-grid{margin-top:30px;display:grid;grid-template-columns:repeat(1,340px);justify-content:center;margin-left:auto;margin-right:auto;gap:18px;max-width:900px;width:100%}
 .save-card{background:rgba(20,28,36,.7);border:1px solid #2a3a4a;border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;backdrop-filter:blur(6px);transition:.2s;min-height:280px;justify-content:center}
 .save-card:hover{border-color:#3a4a5a;transform:translateY(-2px)}
 .save-card.active{border-color:#e6d5a0;box-shadow:0 0 20px rgba(230,213,160,.2)}
@@ -47,7 +47,7 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <div class="bg"><img src="./assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
 <div class="wrap">
   <div class="logo">VOLAND</div>
-  <div class="sub">ТЁМНОЕ ФЭНТЕЗИ • РПГ • v<span id="voland-version">2.0</span> СТАБИЛЬНАЯ • 3 СЛОТА ГЕРОЕВ</div>
+  <div class="sub">ТЁМНОЕ ФЭНТЕЗИ • РПГ • v<span id="voland-version">2.0</span> СТАБИЛЬНАЯ • 1 ГЕРОЙ</div>
   
   <div class="auth-box" id="authBox">
     <div id="authForm">
@@ -178,7 +178,7 @@ function render(){
   if(saves.length===0){
     c.innerHTML = `
       <div style="margin-top:30px;text-align:center;max-width:500px;margin-left:auto;margin-right:auto;background:rgba(20,28,36,.6);border:1px solid #2a3a4a;border-radius:12px;padding:24px">
-        <div style="font-size:11px;color:#9a9a7a;line-height:1.7;font-family:'JetBrains Mono',monospace">${volandT('Добро пожаловать в VOLAND.','Welcome to VOLAND.')} <br> ${volandT('Создай до 3 героев. Каждый со своим прогрессом.','Create up to 3 heroes. Each with its own progress.')} <br> ${volandT('Выбирай любого для продолжения.','Choose any to continue.')}</div>
+        <div style="font-size:11px;color:#9a9a7a;line-height:1.7;font-family:'JetBrains Mono',monospace">${volandT('Добро пожаловать в VOLAND.','Welcome to VOLAND.')} <br> ${volandT('Создай 1 героя.','Create 1 hero.')} <br> ${volandT('Выбирай любого для продолжения.','Choose any to continue.')}</div>
       </div>
       <div style="display:flex;justify-content:center;margin-top:20px">
         <div class="save-card empty" style="max-width:280px">
@@ -189,8 +189,8 @@ function render(){
       </div>
     `;
   } else {
-    let html = '<div class="saves-grid">';
-    for(let i=0;i<3;i++){
+    let html = '<div class="saves-grid" style="justify-content:center">';
+    for(let i=0;i<1;i++){
       let s = saves[i];
       if(s){
         let hero = VOLAND_HEROES[s.hero];
@@ -213,10 +213,10 @@ function render(){
             <img src="${hero.img}" onerror="this.src='./assets/heroes/warrior-f.webp'">
             <div class="hero-info">
               <div class="hero-name">${(s.name||'').toUpperCase()} • LVL ${lvlInfo.lvl}</div>
-              <div class="hero-stats">${hero.n} • ${hero.role}<br>LVL ${lvlInfo.lvl} • XP ${lvlInfo.cur}/${lvlInfo.need} (${lvlInfo.pct}%)<br>HP ${cur.HP} • DMG ${cur.DMG} • DEF ${cur.DEF}<br>MANA ${cur.MANA} • CRIT ${cur.CRIT}% • ${volandT('СЛОТ','SLOT')} ${i+1}</div>
+              <div class="hero-stats">${hero.n} • ${hero.role}<br>LVL ${lvlInfo.lvl} • XP ${lvlInfo.cur}/${lvlInfo.need} (${lvlInfo.pct}%)<br>HP ${cur.HP} • DMG ${cur.DMG} • DEF ${cur.DEF}<br>MANA ${cur.MANA} • CRIT ${cur.CRIT}%</div>
             </div>
-            <div class="btn primary" onclick="localStorage.setItem('voland_v1_active','${i}'); location.href='./page3.html'">${volandT('ПРОДОЛЖИТЬ → ГЕРОЙ ','CONTINUE → HERO ')}${i+1}</div>
-            <div class="btn danger" onclick="volandDeleteSlot(${i})">${volandT('УДАЛИТЬ СЛОТ ','DELETE SLOT ')}${i+1}</div>
+            <div class="btn primary" onclick="localStorage.setItem('voland_v1_active','${i}'); location.href='./page3.html'">${volandT('ПРОДОЛЖИТЬ','CONTINUE')}</div>
+            <div class="btn danger" onclick="volandDeleteSlot(${i})">${volandT('УДАЛИТЬ ГЕРОЯ','DELETE HERO')}</div>
           </div>
         `;
       } else {
@@ -230,7 +230,7 @@ function render(){
       }
     }
     html += '</div>';
-    html += `<div style="display:flex;gap:12px;justify-content:center;margin-top:22px"><div class="btn danger" style="max-width:280px" onclick="volandWipeAll()">${volandT('СТЕРЕТЬ ВСЕ 3 СЛОТА','WIPE ALL 3 SLOTS')}</div></div>`;
+    html += `<div style="display:flex;gap:12px;justify-content:center;margin-top:22px"><div class="btn danger" style="max-width:280px" onclick="volandWipeAll()">${volandT('СТЕРЕТЬ ГЕРОЯ','WIPE HERO')}</div></div>`;
     c.innerHTML = html;
   }
 }

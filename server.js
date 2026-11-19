@@ -47,7 +47,7 @@ function auth(req,res,next){
 // Проверка, что сервер живой. Открыть в браузере: https://твой-сервер.onrender.com/
 app.get('/', (req,res)=> res.json({ ok:true, game:'VOLAND', users: users.size }));
 
-app.post('/api/auth/register', (req,res)=>{
+app.post(['/api/auth/register','/api/register'], (req,res)=>{
   const { username, password } = req.body||{};
   if(!username || !password) return res.status(400).json({ error:'missing_fields' });
   if(users.has(username)) return res.status(400).json({ error:'user_exists' });
@@ -58,7 +58,7 @@ app.post('/api/auth/register', (req,res)=>{
   res.json({ token, username });
 });
 
-app.post('/api/auth/login', (req,res)=>{
+app.post(['/api/auth/login','/api/login'], (req,res)=>{
   const { username, password } = req.body||{};
   const u = users.get(username);
   if(!u || u.password!==password) return res.status(401).json({ error:'invalid_credentials' });
