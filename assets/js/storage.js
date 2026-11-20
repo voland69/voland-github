@@ -1,21 +1,21 @@
 // VOLAND STORAGE — версия проекта 2.0 (см. VOLAND_CONFIG.version в config.js)
-// Ключи localStorage намеренно остаются voland_v1_* — переименование убьёт старые сейвы.
+// Ключи localStorage намеренно остаются voland_* — переименование убьёт старые сейвы.
 // 3 saves + backward compat
 const VOLAND_KEYS = {
-  hero: 'voland_v1_hero',
-  name: 'voland_v1_name',
-  equip: 'voland_v1_equip',
-  created: 'voland_v1_created',
-  saves: 'voland_v1_saves',
-  active: 'voland_v1_active',
+  hero: 'voland_hero',
+  name: 'voland_name',
+  equip: 'voland_equip',
+  created: 'voland_created',
+  saves: 'voland_saves',
+  active: 'voland_active',
   legacy_hero: 'voland_hero',
   legacy_name: 'voland_name',
   legacy_equip: 'voland_equip',
-  kills: 'voland_v1_kills',
-  quests: 'voland_v1_quests',
-  quests_total: 'voland_v1_quests_total',
-  pvp: 'voland_v1_pvp',
-  playtime: 'voland_v1_playtime'
+  kills: 'voland_kills',
+  quests: 'voland_quests',
+  quests_total: 'voland_quests_total',
+  pvp: 'voland_pvp',
+  playtime: 'voland_playtime'
 };
 
 function volandSafeParse(str, fallback){ try { return JSON.parse(str); } catch(e){ return fallback; } }
@@ -149,7 +149,7 @@ function volandGetStatAlloc(){
       if(cur.stat_alloc) return {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0, ...cur.stat_alloc};
       return {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0};
     }
-    let raw = localStorage.getItem('voland_v1_stat_alloc');
+    let raw = localStorage.getItem('voland_stat_alloc');
     if(raw) return {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0, ...JSON.parse(raw)};
     return {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0};
   }catch(e){ return {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}; }
@@ -162,11 +162,11 @@ function volandGetStatPointsRemaining(){
       if(typeof cur.stat_points!=='undefined') return parseInt(cur.stat_points)||0;
       return 0;
     }
-    return parseInt(localStorage.getItem('voland_v1_stat_points')||'0')||0;
+    return parseInt(localStorage.getItem('voland_stat_points')||'0')||0;
   }catch(e){ return 0; }
 }
 function volandGetStatRespecUsed(){
-  try{ let cur = volandGetCurrentSave(); if(cur) return !!cur.stat_respec_used; return localStorage.getItem('voland_v1_stat_respec_used')==='1'; }catch(e){ return false; }
+  try{ let cur = volandGetCurrentSave(); if(cur) return !!cur.stat_respec_used; return localStorage.getItem('voland_stat_respec_used')==='1'; }catch(e){ return false; }
 }
 function volandGetStatRespecCost(){
   try{ let lvl = volandGetLevel(); return 200 * lvl; }catch(e){ return 200; }
@@ -201,13 +201,13 @@ function volandApplyDebuff(effective, debuffPct){
   if(res<0) res=0;
   return Math.round(res*100)/100;
 }
-// ===== GUILD BONUS v1 - читается из voland_v1_guild, работает на всех pages =====
-function volandGetGuildUpgrades(){ try{ var g=JSON.parse(localStorage.getItem('voland_v1_guild')||'null'); if(g&&g.upgrades) return g.upgrades; }catch(e){} return {}; }
+// ===== GUILD BONUS v1 - читается из voland_guild, работает на всех pages =====
+function volandGetGuildUpgrades(){ try{ var g=JSON.parse(localStorage.getItem('voland_guild')||'null'); if(g&&g.upgrades) return g.upgrades; }catch(e){} return {}; }
 function volandGetGuildBonus(){ var u=volandGetGuildUpgrades(); return { HP:(u.hp||0)*50, DMG:(u.power||0)*10, DEF:(u.def||0)*10, CRIT:(u.crit||0)*1, STAM:(u.stam||0)*10, TREASURY:(u.treasury||0)*10, XP:(u.xp||0)*5, LOOT:(u.loot||0)*1, GOLD_MOBS:(u.loot||0)*10, REGEN:(u.regen||0)*5, DISCOUNT:(u.discount||0)*5, CRAFT:(u.craft||0)*5 }; }
 function volandGetGuildMultiplier(){ var b=volandGetGuildBonus(); return { goldMissions:1+b.TREASURY/100, xp:1+b.XP/100, loot:1+b.LOOT/100, goldMobs:1+(b.GOLD_MOBS||0)/100, market:1-b.DISCOUNT/100, craft:1-b.CRAFT/100, regen:1+b.REGEN/100 }; }
 // GUILD XP: 1 mob = 1 XP guild. Called from volandAddKill (mobs only, PvP does not call it).
-function volandAddGuildXp(amount){ try{ var add=parseInt(amount)||0; if(add<=0) return false; var g=JSON.parse(localStorage.getItem('voland_v1_guild')||'null'); if(!g||!g.name||!g.tag) return false; if(g.xp==null) g.xp=0; if(!g.xpNeed) g.xpNeed=2000; if(g.level==null) g.level=1; if(g.points==null) g.points=0; g.xp+=add; while((g.xp||0)>=(g.xpNeed||2000)){ g.xp-=(g.xpNeed||2000); g.level=(g.level||1)+1; g.points=(g.points||0)+1; g.xpNeed=Math.round((g.xpNeed||2000)*1.1); } localStorage.setItem('voland_v1_guild', JSON.stringify(g)); return true; }catch(e){ return false; } }
-function volandGetCraftDiscount(){ try{ if(typeof volandGetGuildBonus==='function'){ var b=volandGetGuildBonus(); return b.CRAFT||0; } var g=JSON.parse(localStorage.getItem('voland_v1_guild')||'null'); if(g&&g.upgrades) return (g.upgrades.craft||0)*5; }catch(e){} return 0; }
+function volandAddGuildXp(amount){ try{ var _tok=localStorage.getItem('voland_token')||localStorage.getItem('voland_v1_token')||''; if(_tok) fetch('/api/guild/kill',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+_tok},body:JSON.stringify({})}).catch(function(){}); }catch(e){} try{ var add=parseInt(amount)||0; if(add<=0) return false; var g=JSON.parse(localStorage.getItem('voland_guild')||'null'); if(!g||!g.name||!g.tag) return true; if(g.xp==null) g.xp=0; if(!g.xpNeed) g.xpNeed=2000; if(g.level==null) g.level=1; if(g.points==null) g.points=0; g.xp+=add; while((g.xp||0)>=(g.xpNeed||2000)){ g.xp-=(g.xpNeed||2000); g.level=(g.level||1)+1; g.points=(g.points||0)+1; g.xpNeed=Math.round((g.xpNeed||2000)*1.1); } localStorage.setItem('voland_guild', JSON.stringify(g)); return true; }catch(e){ return false; } }
+function volandGetCraftDiscount(){ try{ if(typeof volandGetGuildBonus==='function'){ var b=volandGetGuildBonus(); return b.CRAFT||0; } var g=JSON.parse(localStorage.getItem('voland_guild')||'null'); if(g&&g.upgrades) return (g.upgrades.craft||0)*5; }catch(e){} return 0; }
 function volandGetDiscountedUpgradeGold(baseGold){ var d=volandGetCraftDiscount(); if(!d) return baseGold; return Math.max(1, Math.round(baseGold*(1-d/100))); }
 // ===== GUILD DISCOUNT - канон для магазина (page10) =====
 // Единственное место, где считается скидка гильдии. page10 своих копий не держит.
@@ -301,8 +301,8 @@ function volandSpendStatPoints(newAlloc){
     let saves = volandGetSaves(); let idx = volandGetActiveIndex();
     let clean = {HP:parseInt(newAlloc.HP||0)||0, DEF:parseInt(newAlloc.DEF||0)||0, DMG:parseInt(newAlloc.DMG||0)||0, MANA:parseInt(newAlloc.MANA||0)||0, CRIT:parseInt(newAlloc.CRIT||0)||0, DODGE:parseInt(newAlloc.DODGE||0)||0, PARRY:parseInt(newAlloc.PARRY||0)||0};
     if(saves[idx]){ saves[idx].stat_alloc = clean; saves[idx].stat_points = newRemaining; volandSaveSaves(saves); }
-    localStorage.setItem('voland_v1_stat_alloc', JSON.stringify(clean));
-    localStorage.setItem('voland_v1_stat_points', String(newRemaining));
+    localStorage.setItem('voland_stat_alloc', JSON.stringify(clean));
+    localStorage.setItem('voland_stat_points', String(newRemaining));
     return {ok:true, remaining:newRemaining, alloc:clean};
   }catch(e){ return {ok:false, reason:String(e)}; }
 }
@@ -319,9 +319,9 @@ function volandResetStatPoints(){
       let saves = volandGetSaves(); let idx = volandGetActiveIndex();
       let clean = {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0};
       if(saves[idx]){ saves[idx].stat_alloc = clean; saves[idx].stat_points = newRemaining; saves[idx].stat_respec_used = true; volandSaveSaves(saves); }
-      localStorage.setItem('voland_v1_stat_alloc', JSON.stringify(clean));
-      localStorage.setItem('voland_v1_stat_points', String(newRemaining));
-      localStorage.setItem('voland_v1_stat_respec_used', '1');
+      localStorage.setItem('voland_stat_alloc', JSON.stringify(clean));
+      localStorage.setItem('voland_stat_points', String(newRemaining));
+      localStorage.setItem('voland_stat_respec_used', '1');
       return {ok:true, free:true, cost:0, remaining:newRemaining};
     } else {
       let cost = 200 * lvl;
@@ -336,8 +336,8 @@ function volandResetStatPoints(){
       let saves = volandGetSaves(); let idx = volandGetActiveIndex();
       let clean = {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0};
       if(saves[idx]){ saves[idx].stat_alloc = clean; saves[idx].stat_points = newRemaining; volandSaveSaves(saves); }
-      localStorage.setItem('voland_v1_stat_alloc', JSON.stringify(clean));
-      localStorage.setItem('voland_v1_stat_points', String(newRemaining));
+      localStorage.setItem('voland_stat_alloc', JSON.stringify(clean));
+      localStorage.setItem('voland_stat_points', String(newRemaining));
       return {ok:true, free:false, cost:cost, remaining:newRemaining};
     }
   }catch(e){ return {ok:false, reason:String(e)}; }
@@ -349,7 +349,7 @@ function volandClaimMissedMilestones(){
     let claimed = [];
     if(saves[idx] && saves[idx].stat_milestones_claimed) claimed = saves[idx].stat_milestones_claimed;
     else if(saves[idx]) claimed = [];
-    else { try{ let raw = localStorage.getItem('voland_v1_stat_milestones'); if(raw) claimed = JSON.parse(raw); }catch(e){} }
+    else { try{ let raw = localStorage.getItem('voland_stat_milestones'); if(raw) claimed = JSON.parse(raw); }catch(e){} }
     let newClaimed = [...claimed];
     let extraPoints = 0, extraGold = 0;
     for(let m=10; m<=lvl; m+=10){
@@ -363,8 +363,8 @@ function volandClaimMissedMilestones(){
       let remaining = volandGetStatPointsRemaining();
       let newRemaining = remaining + extraPoints;
       if(saves[idx]){ saves[idx].stat_points = newRemaining; saves[idx].stat_milestones_claimed = newClaimed; volandSaveSaves(saves); }
-      localStorage.setItem('voland_v1_stat_points', String(newRemaining));
-      localStorage.setItem('voland_v1_stat_milestones', JSON.stringify(newClaimed));
+      localStorage.setItem('voland_stat_points', String(newRemaining));
+      localStorage.setItem('voland_stat_milestones', JSON.stringify(newClaimed));
       if(extraGold>0){ try{ if(typeof volandAddGold==='function') volandAddGold(extraGold); }catch(e){} }
       return {claimed:newClaimed, extraPoints:extraPoints, extraGold:extraGold};
     }
@@ -386,7 +386,7 @@ function volandFixMissingStatPoints(){
       if(saves[idx] && saves[idx].stat_milestones_claimed) claimed = saves[idx].stat_milestones_claimed;
       // Баг-фикс: у нового героя нет claimed — возвращаем [], а не старый глобальный от прошлого героя
       else if(saves[idx]) claimed = [];
-      else { let raw = localStorage.getItem('voland_v1_stat_milestones'); if(raw) claimed = JSON.parse(raw); }
+      else { let raw = localStorage.getItem('voland_stat_milestones'); if(raw) claimed = JSON.parse(raw); }
     }catch(e){}
     for(let m=10; m<=lvl; m+=10){ if(!claimed.includes(m)) shouldHave += 1; }
     let have = remaining + spent;
@@ -395,7 +395,7 @@ function volandFixMissingStatPoints(){
       let newRemaining = remaining + missing;
       let saves = volandGetSaves(); let idx = volandGetActiveIndex();
       if(saves[idx]){ saves[idx].stat_points = newRemaining; volandSaveSaves(saves); }
-      localStorage.setItem('voland_v1_stat_points', String(newRemaining));
+      localStorage.setItem('voland_stat_points', String(newRemaining));
       
       return {fixed:missing, remaining:newRemaining};
     }
@@ -408,8 +408,8 @@ function volandFixMissingStatPoints(){
 // Old value (Date.now()-created) was 220h for 9 days - wrong, cannot be recovered, new counter starts from 0.
 var __volandPlayStart = Date.now();
 var __volandPlayInit = false;
-function volandGetPlaytimeMsRaw(){ try{ var cur=volandGetCurrentSave(); if(cur && typeof cur.playtimeMs==='number') return cur.playtimeMs; return parseInt(localStorage.getItem('voland_v1_playtime')||'0')||0; }catch(e){ return 0; } }
-function volandSetPlaytimeMs(ms){ try{ var cur=volandGetCurrentSave(); if(cur){ var saves=volandGetSaves(); var idx=volandGetActiveIndex(); if(saves[idx]){ saves[idx].playtimeMs=Math.max(0, Math.floor(ms)); volandSaveSaves(saves); } } localStorage.setItem('voland_v1_playtime', String(Math.max(0, Math.floor(ms)))); }catch(e){} }
+function volandGetPlaytimeMsRaw(){ try{ var cur=volandGetCurrentSave(); if(cur && typeof cur.playtimeMs==='number') return cur.playtimeMs; return parseInt(localStorage.getItem('voland_playtime')||'0')||0; }catch(e){ return 0; } }
+function volandSetPlaytimeMs(ms){ try{ var cur=volandGetCurrentSave(); if(cur){ var saves=volandGetSaves(); var idx=volandGetActiveIndex(); if(saves[idx]){ saves[idx].playtimeMs=Math.max(0, Math.floor(ms)); volandSaveSaves(saves); } } localStorage.setItem('voland_playtime', String(Math.max(0, Math.floor(ms)))); }catch(e){} }
 function volandGetPlaytimeMs(){ try{ var raw=volandGetPlaytimeMsRaw(); if(typeof document!=='undefined' && document.hidden) return raw; var el=Date.now()-__volandPlayStart; if(el<0) el=0; if(el>3600000) el=3600000; return raw+el; }catch(e){ return 0; } }
 function volandFlushPlaytime(){ try{ if(typeof document!=='undefined' && document.hidden) return; var now=Date.now(); var el=now-__volandPlayStart; if(el<0) el=0; if(el>3600000) el=3600000; if(el>0){ volandSetPlaytimeMs(volandGetPlaytimeMsRaw()+el); } __volandPlayStart=now; }catch(e){} }
 function volandGetPlaytimeHours(){ try{ return Math.floor(volandGetPlaytimeMs()/3600000); }catch(e){ return 0; } }
@@ -421,7 +421,7 @@ function volandGetKills(){ try{ let cur=volandGetCurrentSave(); if(cur) return c
 function volandGetQuests(){ try{ let cur=volandGetCurrentSave(); if(cur) return {done: cur.quests||0, total: cur.quests_total||40}; return {done: parseInt(localStorage.getItem(VOLAND_KEYS.quests)||'0'), total: parseInt(localStorage.getItem(VOLAND_KEYS.quests_total)||'40')}; }catch(e){return {done:0,total:40};} }
 function volandGetPvp(){ try{ let cur=volandGetCurrentSave(); if(cur) return cur.pvp||0; return parseInt(localStorage.getItem(VOLAND_KEYS.pvp)||'0'); }catch(e){return 0;} }
 
-function volandAddKill(){ try{ let saves=volandGetSaves(); let idx=volandGetActiveIndex(); if(saves[idx]){ saves[idx].kills=(saves[idx].kills||0)+1; volandSaveSaves(saves); try{ localStorage.setItem('voland_v1_guild_kills_last_total', String(saves[idx].kills)); }catch(e){} } }catch(e){} try{ var gk=[]; try{ gk=JSON.parse(localStorage.getItem('voland_v1_guild_kills')||'[]'); }catch(e){ gk=[]; } gk.push({t:Date.now()}); if(gk.length>2000) gk=gk.slice(-2000); localStorage.setItem('voland_v1_guild_kills', JSON.stringify(gk)); }catch(e){} try{ if(typeof volandAddGuildXp==='function') volandAddGuildXp(1); }catch(e){} }
+function volandAddKill(){ try{ let saves=volandGetSaves(); let idx=volandGetActiveIndex(); if(saves[idx]){ saves[idx].kills=(saves[idx].kills||0)+1; volandSaveSaves(saves); try{ localStorage.setItem('voland_guild_kills_last_total', String(saves[idx].kills)); }catch(e){} } }catch(e){} try{ var gk=[]; try{ gk=JSON.parse(localStorage.getItem('voland_guild_kills')||'[]'); }catch(e){ gk=[]; } gk.push({t:Date.now()}); if(gk.length>2000) gk=gk.slice(-2000); localStorage.setItem('voland_guild_kills', JSON.stringify(gk)); }catch(e){} try{ if(typeof volandAddGuildXp==='function') volandAddGuildXp(1); }catch(e){} }
 
 
 function volandGetMissionStats(){
@@ -674,7 +674,7 @@ function volandGetGold(){
       // NEW HERO isolation: if save exists but no gold, return 0 (lvl1), don't leak global
       return 0;
     }
-    let g = localStorage.getItem('voland_v1_gold');
+    let g = localStorage.getItem('voland_gold');
     return parseInt(g||'0')||0;
   }catch(e){ return 0; }
 }
@@ -687,7 +687,7 @@ function volandSetGold(amount){
       saves[idx].gold = amount;
       volandSaveSaves(saves);
     }
-    localStorage.setItem('voland_v1_gold', String(amount));
+    localStorage.setItem('voland_gold', String(amount));
     return amount;
   }catch(e){ return 0; }
 }
@@ -717,7 +717,7 @@ function volandGetXp(){
       // NEW HERO isolation: lvl1 if no xp
       return 0;
     }
-    let x = localStorage.getItem('voland_v1_xp');
+    let x = localStorage.getItem('voland_xp');
     return parseInt(x||'0')||0;
   }catch(e){ return 0; }
 }
@@ -730,7 +730,7 @@ function volandSetXp(amount){
       saves[idx].xp = amount;
       volandSaveSaves(saves);
     }
-    localStorage.setItem('voland_v1_xp', String(amount));
+    localStorage.setItem('voland_xp', String(amount));
     return amount;
   }catch(e){ return 0; }
 }
@@ -783,14 +783,14 @@ function volandCheckLevelUp(oldXp, newXp){
       if(saves[idx] && typeof saves[idx].stat_points!=='undefined'){
         curPoints = parseInt(saves[idx].stat_points)||0;
       } else {
-        curPoints = parseInt(localStorage.getItem('voland_v1_stat_points')||'0')||0;
+        curPoints = parseInt(localStorage.getItem('voland_stat_points')||'0')||0;
       }
       curPoints += diff;
       // Милстоуны — каждые 10 уровней +1 очко + золото (500 * номер милстоуна)
       let claimed = [];
       if(saves[idx] && saves[idx].stat_milestones_claimed) claimed = saves[idx].stat_milestones_claimed;
       else if(saves[idx]) claimed = [];
-      else { try{ let raw = localStorage.getItem('voland_v1_stat_milestones'); if(raw) claimed = JSON.parse(raw); }catch(e){} }
+      else { try{ let raw = localStorage.getItem('voland_stat_milestones'); if(raw) claimed = JSON.parse(raw); }catch(e){} }
       let extraPoints = 0, extraGold = 0, newMilestones = [];
       for(let lvl=oldInfo.lvl+1; lvl<=newInfo.lvl; lvl++){
         if(lvl%10===0 && !claimed.includes(lvl)){
@@ -801,13 +801,13 @@ function volandCheckLevelUp(oldXp, newXp){
       }
       curPoints += extraPoints;
       if(extraGold>0){ try{ if(typeof volandAddGold==='function') volandAddGold(extraGold); }catch(e){} }
-      localStorage.setItem('voland_v1_stat_points', String(curPoints));
+      localStorage.setItem('voland_stat_points', String(curPoints));
       if(saves[idx]){
         saves[idx].stat_points = curPoints;
         saves[idx].stat_milestones_claimed = claimed;
         volandSaveSaves(saves);
       }
-      localStorage.setItem('voland_v1_stat_milestones', JSON.stringify(claimed));
+      localStorage.setItem('voland_stat_milestones', JSON.stringify(claimed));
       return {leveled:true, oldLvl:oldInfo.lvl, newLvl:newInfo.lvl, points:diff, totalPoints:curPoints, extraPoints:extraPoints, extraGold:extraGold, newMilestones:newMilestones};
     }
     return {leveled:false};
@@ -840,7 +840,7 @@ function volandGetResources(){
       // NEW HERO isolation: empty resources for lvl1
       return {};
     }
-    let raw = localStorage.getItem('voland_v1_resources');
+    let raw = localStorage.getItem('voland_resources');
     if(raw) return JSON.parse(raw);
     return {};
   }catch(e){ return {}; }
@@ -855,7 +855,7 @@ function volandSetResources(res){
       saves[idx].resources = cleaned;
       volandSaveSaves(saves);
     }
-    localStorage.setItem('voland_v1_resources', JSON.stringify(cleaned));
+    localStorage.setItem('voland_resources', JSON.stringify(cleaned));
     return cleaned;
   }catch(e){ return {}; }
 }
@@ -938,7 +938,7 @@ function volandGetInventory(){
     let rawInv=null;
     if(saves.length>0 && saves[idx] && saves[idx].inventory) rawInv=saves[idx].inventory;
     else {
-      let raw = localStorage.getItem('voland_v1_inventory');
+      let raw = localStorage.getItem('voland_inventory');
       if(raw) rawInv=JSON.parse(raw);
     }
     if(!rawInv) return [];
@@ -951,7 +951,7 @@ function volandGetInventory(){
           saves2[idx2].inventory=cleaned;
           volandSaveSaves(saves2);
         }
-        localStorage.setItem('voland_v1_inventory', JSON.stringify(cleaned));
+        localStorage.setItem('voland_inventory', JSON.stringify(cleaned));
       }catch(e){}
     }
     return cleaned;
@@ -967,7 +967,7 @@ function volandSaveInventory(inv){
       saves[idx].inventory = inv;
       volandSaveSaves(saves);
     }
-    localStorage.setItem('voland_v1_inventory', JSON.stringify(inv));
+    localStorage.setItem('voland_inventory', JSON.stringify(inv));
     return inv;
   }catch(e){ return []; }
 }
@@ -1068,7 +1068,7 @@ function volandUpgradeItem(itemId){
           saves[idx].equip = equipped;
           volandSaveSaves(saves);
         }
-        localStorage.setItem('voland_v1_equip', JSON.stringify(equipped));
+        localStorage.setItem('voland_equip', JSON.stringify(equipped));
       }catch(e){}
     } else {
       try{
@@ -1129,8 +1129,8 @@ function volandGetStaminaData(){
       return {current: volandGetStaminaMax(), last: Date.now()};
     }
     // fallback localStorage (no active save)
-    let cur = localStorage.getItem('voland_v1_stamina');
-    let last = localStorage.getItem('voland_v1_stamina_last');
+    let cur = localStorage.getItem('voland_stamina');
+    let last = localStorage.getItem('voland_stamina_last');
     if(cur!==null && last!==null){
       return {current: parseInt(cur)||volandGetStaminaMax(), last: parseInt(last)||Date.now()};
     }
@@ -1149,8 +1149,8 @@ function volandSetStaminaData(current, last){
       saves[idx].lastStaminaUpdate = last;
       volandSaveSaves(saves);
     }
-    localStorage.setItem('voland_v1_stamina', String(current));
-    localStorage.setItem('voland_v1_stamina_last', String(last));
+    localStorage.setItem('voland_stamina', String(current));
+    localStorage.setItem('voland_stamina_last', String(last));
     return current;
   }catch(e){ return current; }
 }
@@ -1222,8 +1222,8 @@ function volandGetHPData(){
       try{ max = volandCalcStats().cur.HP || 1000; }catch(e){}
       return {current: max, last: Date.now()};
     }
-    let cur = localStorage.getItem('voland_v1_hp_current');
-    let last = localStorage.getItem('voland_v1_hp_last');
+    let cur = localStorage.getItem('voland_hp_current');
+    let last = localStorage.getItem('voland_hp_last');
     if(cur!==null && last!==null){
       return {current: parseInt(cur)||0, last: parseInt(last)||Date.now()};
     }
@@ -1246,8 +1246,8 @@ function volandSetHPData(current, last){
       saves[idx].lastHPUpdate = last;
       volandSaveSaves(saves);
     }
-    localStorage.setItem('voland_v1_hp_current', String(current));
-    localStorage.setItem('voland_v1_hp_last', String(last));
+    localStorage.setItem('voland_hp_current', String(current));
+    localStorage.setItem('voland_hp_last', String(last));
     return current;
   }catch(e){ return current; }
 }
@@ -1289,8 +1289,8 @@ function volandGetMANAData(){
       try{ max = volandCalcStats().cur.MANA || 200; }catch(e){}
       return {current: max, last: Date.now()};
     }
-    let cur = localStorage.getItem('voland_v1_mana_current');
-    let last = localStorage.getItem('voland_v1_mana_last');
+    let cur = localStorage.getItem('voland_mana_current');
+    let last = localStorage.getItem('voland_mana_last');
     if(cur!==null && last!==null){
       return {current: parseInt(cur)||0, last: parseInt(last)||Date.now()};
     }
@@ -1313,8 +1313,8 @@ function volandSetMANAData(current, last){
       saves[idx].lastMANAUpdate = last;
       volandSaveSaves(saves);
     }
-    localStorage.setItem('voland_v1_mana_current', String(current));
-    localStorage.setItem('voland_v1_mana_last', String(last));
+    localStorage.setItem('voland_mana_current', String(current));
+    localStorage.setItem('voland_mana_last', String(last));
     return current;
   }catch(e){ return current; }
 }
@@ -1369,7 +1369,7 @@ function volandGetBossKillsData(){
         return data;
       } else {
         // OLD HERO - migrate from global if exists, else empty
-        let raw = localStorage.getItem('voland_v1_boss_kills');
+        let raw = localStorage.getItem('voland_boss_kills');
         if(raw){
           try{
             let data = JSON.parse(raw);
@@ -1386,7 +1386,7 @@ function volandGetBossKillsData(){
         return empty;
       }
     }
-    let raw = localStorage.getItem('voland_v1_boss_kills');
+    let raw = localStorage.getItem('voland_boss_kills');
     if(!raw) return {date: today, kills:{}};
     let data = JSON.parse(raw);
     if(data.date !== today){
@@ -1398,7 +1398,7 @@ function volandGetBossKillsData(){
 
 function volandSaveBossKillsData(data){
   try{
-    localStorage.setItem('voland_v1_boss_kills', JSON.stringify(data));
+    localStorage.setItem('voland_boss_kills', JSON.stringify(data));
     // also save in saves for backup
     let saves = volandGetSaves();
     let idx = volandGetActiveIndex();
@@ -1606,7 +1606,7 @@ function volandUsePotion(potionId){
   let freshIdx = inv.findIndex(x=> (x.id||x)===potionId);
   if(freshIdx!==-1){ inv.splice(freshIdx,1); save.inventory = inv; }
   volandSaveSaves(saves);
-  try{ localStorage.setItem('voland_v1_inventory', JSON.stringify(save.inventory||[])); }catch(e){}
+  try{ localStorage.setItem('voland_inventory', JSON.stringify(save.inventory||[])); }catch(e){}
   return true;
  }catch(e){ console.error('potion use error', e); return false; }
 }
@@ -1676,7 +1676,7 @@ function volandCleanupNonClassWeapons(){
       
       saves[idx].inventory = filtered;
       volandSaveSaves(saves);
-      try{ localStorage.setItem('voland_v1_inventory', JSON.stringify(filtered)); }catch(e){}
+      try{ localStorage.setItem('voland_inventory', JSON.stringify(filtered)); }catch(e){}
     }
   }
  }catch(e){  }

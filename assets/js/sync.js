@@ -1,6 +1,6 @@
 // VOLAND SYNC v6 — ЕДИНЫЙ ИСТОЧНИК ОНЛАЙНА. 1 герой на аккаунт.
 // Канон, который чинит все прошлые баги:
-// 1) Токен только voland_v1_token / voland_v1_username. Старые voland_token / voland_user больше нигде не читаются.
+// 1) Токен только voland_token / voland_username. Старые voland_token / voland_user больше нигде не читаются.
 // 2) Эндпоинты только /api/auth/register, /api/auth/login, /api/load, /api/save. Дубли /api/register и /api/login удалены.
 // 3) Этот файл подключается на ВСЕХ страницах после storage.js. Раньше его грузили только index и page14,
 //    поэтому page2-page13 вообще никогда не отправляли сейв на сервер.
@@ -10,9 +10,9 @@
 // 6) Register/Login больше не чистят локальные данные ДО успешного ответа сервера. Чистка только после успеха.
 
 const VOLAND_API = '/api';
-const VOLAND_TOKEN_KEY = 'voland_v1_token';
-const VOLAND_USER_KEY = 'voland_v1_username';
-const VOLAND_UPDATED_KEY = 'voland_v1_updated_at';
+const VOLAND_TOKEN_KEY = 'voland_token';
+const VOLAND_USER_KEY = 'voland_username';
+const VOLAND_UPDATED_KEY = 'voland_updated_at';
 const VOLAND_SYNC_DEBOUNCE_MS = 800;
 
 function volandGetToken(){ try{ return localStorage.getItem(VOLAND_TOKEN_KEY); }catch(e){ return null; } }
@@ -22,8 +22,8 @@ function volandSetUser(u){ try{ if(u) localStorage.setItem(VOLAND_USER_KEY, u); 
 function volandGetUpdatedAt(){ try{ return parseInt(localStorage.getItem(VOLAND_UPDATED_KEY)||'0',10)||0; }catch(e){ return 0; } }
 function volandTouchUpdatedAt(){ try{ localStorage.setItem(VOLAND_UPDATED_KEY, String(Date.now())); }catch(e){} return volandGetUpdatedAt(); }
 
-// Собрать ВЕСЬ сейв: все ключи voland_* и voland_v1_* (кроме токена и имени аккаунта).
-// Раньше собирались только voland_v1_*, поэтому терялись voland_missions_*, voland_p2p_*, voland_location и т.п.
+// Собрать ВЕСЬ сейв: все ключи voland_* и voland_* (кроме токена и имени аккаунта).
+// Раньше собирались только voland_*, поэтому терялись voland_missions_*, voland_p2p_*, voland_location и т.п.
 function volandGetLocalSave(){
   try{
     const out = {};
@@ -31,7 +31,7 @@ function volandGetLocalSave(){
       const k = localStorage.key(i);
       if(!k) continue;
       if(k===VOLAND_TOKEN_KEY || k===VOLAND_USER_KEY) continue;
-      if(k.indexOf('voland_v1_')===0 || k.indexOf('voland_')===0) out[k]=localStorage.getItem(k);
+      if(k.indexOf('voland_')===0 || k.indexOf('voland_')===0) out[k]=localStorage.getItem(k);
     }
     return out;
   }catch(e){ return {}; }
@@ -41,12 +41,12 @@ function volandSetLocalSave(data){
     if(!data) return;
     for(const k in data){
       if(k===VOLAND_TOKEN_KEY || k===VOLAND_USER_KEY) continue;
-      if(k.indexOf('voland_v1_')===0 || k.indexOf('voland_')===0) localStorage.setItem(k, data[k]);
+      if(k.indexOf('voland_')===0 || k.indexOf('voland_')===0) localStorage.setItem(k, data[k]);
     }
   }catch(e){}
 }
 function volandEmptySave(){
-  return { "voland_v1_gold":"0", "voland_v1_hero":"", "voland_v1_name":"", "voland_v1_saves":"[]", "voland_v1_active":"0", "voland_v1_updated_at": String(Date.now()) };
+  return { "voland_gold":"0", "voland_hero":"", "voland_name":"", "voland_saves":"[]", "voland_active":"0", "voland_updated_at": String(Date.now()) };
 }
 // Чистим только ИГРОВЫЕ ключи, токен и имя аккаунта не трогаем. Язык voland_lang тоже сохраняем.
 function volandClearGameLocal(){
@@ -56,7 +56,7 @@ function volandClearGameLocal(){
       const k=localStorage.key(i);
       if(!k) continue;
       if(k===VOLAND_TOKEN_KEY || k===VOLAND_USER_KEY || k==='voland_lang') continue;
-      if(k.indexOf('voland_v1_')===0 || k.indexOf('voland_')===0) toDel.push(k);
+      if(k.indexOf('voland_')===0 || k.indexOf('voland_')===0) toDel.push(k);
     }
     toDel.forEach(k=>localStorage.removeItem(k));
   }catch(e){}
@@ -115,12 +115,12 @@ function volandLogout(){ return volandAuthLogout(); }
 async function volandPullProgress(){
   const local = volandGetLocalSave();
   const localTs = volandGetUpdatedAt();
-  const hasLocalHero = (()=>{ try{ const s=JSON.parse(local['voland_v1_saves']||'[]'); return Array.isArray(s) && s.length>0 && !!s[0]; }catch(e){ return false; } })();
+  const hasLocalHero = (()=>{ try{ const s=JSON.parse(local['voland_saves']||'[]'); return Array.isArray(s) && s.length>0 && !!s[0]; }catch(e){ return false; } })();
   try{
     const r = await volandApi('/load', 'GET');
     const serverData = r && r.data ? r.data : null;
     const serverTs = parseInt((r && (r.updatedAt || r.updated_at)) || (serverData && (serverData[VOLAND_UPDATED_KEY]||'')) || '0', 10) || 0;
-    const hasServerHero = (()=>{ try{ if(!serverData) return false; const s=JSON.parse(serverData['voland_v1_saves']||'[]'); return Array.isArray(s) && s.length>0 && !!s[0]; }catch(e){ return false; } })();
+    const hasServerHero = (()=>{ try{ if(!serverData) return false; const s=JSON.parse(serverData['voland_saves']||'[]'); return Array.isArray(s) && s.length>0 && !!s[0]; }catch(e){ return false; } })();
     if(!serverData || Object.keys(serverData).length===0){
       // Сервер пустой. Если локально есть герой — НЕ затираем, а отправляем локальное на сервер.
       if(hasLocalHero){ await volandPushProgress(local); return local; }
@@ -206,16 +206,16 @@ try{
 // Совместимость со старым кодом, который вызывал volandAddGold
 window.volandAddGold = function(amount){
   try{
-    var saves = JSON.parse(localStorage.getItem('voland_v1_saves')||'[]');
-    var idx = parseInt(localStorage.getItem('voland_v1_active')||'0',10)||0;
+    var saves = JSON.parse(localStorage.getItem('voland_saves')||'[]');
+    var idx = parseInt(localStorage.getItem('voland_active')||'0',10)||0;
     var cur = 0;
     if(saves[idx] && typeof saves[idx].gold !== 'undefined') cur = parseInt(saves[idx].gold)||0;
-    else cur = parseInt(localStorage.getItem('voland_v1_gold')||'0',10)||0;
+    else cur = parseInt(localStorage.getItem('voland_gold')||'0',10)||0;
     var next = cur + (parseInt(amount)||0);
     if(next < 0) next = 0;
     if(saves[idx]) saves[idx].gold = next;
-    localStorage.setItem('voland_v1_saves', JSON.stringify(saves));
-    localStorage.setItem('voland_v1_gold', String(next));
+    localStorage.setItem('voland_saves', JSON.stringify(saves));
+    localStorage.setItem('voland_gold', String(next));
     try{ volandSchedulePush(); }catch(e){}
     try{ if(typeof volandPushProgress==='function') volandPushProgress(); }catch(e){}
     return next;

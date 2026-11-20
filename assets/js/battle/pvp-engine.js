@@ -32,7 +32,7 @@ function makeFighter(heroId, mult, isPlayer){
     try{
       let pn=null;
       if(typeof volandGetName==='function'){ pn=volandGetName(); }
-      else { try{ pn=localStorage.getItem('voland_v1_name')||localStorage.getItem('voland_name'); }catch(e){} }
+      else { try{ pn=localStorage.getItem('voland_name')||localStorage.getItem('voland_name'); }catch(e){} }
       if(pn && typeof pn==='string'){ pn=pn.trim(); if(pn && pn!=='VOLAND 1337' && pn!=='VOLAND') displayName=pn; }
     }catch(e){}
   }

@@ -182,7 +182,7 @@ btn.onclick = ()=>{
     let slotParam = new URLSearchParams(location.search).get('slot');
     let slot = slotParam!==null ? parseInt(slotParam) : null;
     let saves = [];
-    try{ saves = JSON.parse(localStorage.getItem('voland_v1_saves')||'[]'); }catch(e){ saves=[]; }
+    try{ saves = JSON.parse(localStorage.getItem('voland_saves')||'[]'); }catch(e){ saves=[]; }
     if(!Array.isArray(saves)) saves=[];
     saves = saves.filter(s=>s && s.hero && s.name);
     // STARTER GEAR
@@ -251,19 +251,19 @@ btn.onclick = ()=>{
       if(saves.length>1) saves = saves.slice(0,1);
       let activeIdx = saves.findIndex(s=>s && s.created===newSave.created);
       if(activeIdx===-1) activeIdx = slot < saves.length ? slot : saves.length-1;
-      localStorage.setItem('voland_v1_saves', JSON.stringify(saves));
-      localStorage.setItem('voland_v1_active', String(activeIdx));
+      localStorage.setItem('voland_saves', JSON.stringify(saves));
+      localStorage.setItem('voland_active', String(activeIdx));
     } else {
       if(saves.length>=1){ saves.shift(); }
       saves.push(newSave);
-      localStorage.setItem('voland_v1_saves', JSON.stringify(saves));
-      localStorage.setItem('voland_v1_active', String(saves.length-1));
+      localStorage.setItem('voland_saves', JSON.stringify(saves));
+      localStorage.setItem('voland_active', String(saves.length-1));
     }
-    localStorage.setItem('voland_v1_hero', selectedId);
-    localStorage.setItem('voland_v1_name', name);
     localStorage.setItem('voland_hero', selectedId);
     localStorage.setItem('voland_name', name);
-    localStorage.setItem('voland_v1_created', String(now));
+    localStorage.setItem('voland_hero', selectedId);
+    localStorage.setItem('voland_name', name);
+    localStorage.setItem('voland_created', String(now));
   } catch(e){
     console.error(e);
     localStorage.setItem('voland_hero', selectedId);

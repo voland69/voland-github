@@ -137,7 +137,7 @@ function rebuildInv(){
         if(saves[idx].inventory.length !== before){
           
           volandSaveSaves(saves);
-          localStorage.setItem('voland_v1_inventory', JSON.stringify(saves[idx].inventory));
+          localStorage.setItem('voland_inventory', JSON.stringify(saves[idx].inventory));
         }
       }
     }catch(e){  }

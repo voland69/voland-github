@@ -365,7 +365,7 @@ async function loadPvpOnline(){
   if(!el) return;
   el.innerHTML = 'Загрузка...';
   try{
-    let me = localStorage.getItem('username') || localStorage.getItem('login') || '';
+    let me = localStorage.getItem('voland_user') || localStorage.getItem('username') || localStorage.getItem('login') || '';
     let r = await fetch('/api/pvp/online', {headers:{'x-username': me}});
     let j = await r.json();
     let list = j.online || [];
@@ -383,7 +383,7 @@ async function loadPvpOnline(){
         txt.textContent = 'Вызвать ' + (pl.heroName||pl.username) + ' на бой?';
         box.style.display = 'block';
         document.getElementById('pvpChallengeNo').onclick = ()=> box.style.display='none';
-        document.getElementById('pvpChallengeYes').onclick = ()=>{ box.style.display='none'; alert('Вызов отправлен: ' + (pl.heroName||pl.username)); };
+        document.getElementById('pvpChallengeYes').onclick = async ()=>{ box.style.display='none'; let from = localStorage.getItem('voland_user') || localStorage.getItem('username') || ''; let r = await fetch('/api/pvp/challenge',{method:'POST',headers:{'Content-Type':'application/json','x-username':from},body:JSON.stringify({to:pl.username, from:from})}); let d = await r.json().catch(()=>({})); if(!r.ok){ alert(d.error||'ошибка'); return; } alert('Вызов отправлен: ' + (pl.heroName||pl.username)); };
       };
       el.appendChild(d);
     });
