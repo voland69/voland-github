@@ -6,6 +6,29 @@ const { HEROES, getHero } = require('./heroes.js');
 const { VOLAND_ITEMS } = require('./items.js');
 const battle = require('./battle.js');
 
+const HP_REGEN_MS = 6*1000;
+const MANA_REGEN_MS = 20*1000;
+const STAMINA_REGEN_MS = 90*1000;
+
+function getCurrentWithRegen(save, maxVal, curField, lastField, regenMs){
+  var now = Date.now();
+  var cur = save[curField];
+  var last = save[lastField];
+  if(typeof cur!=='number' || typeof last!=='number'){
+    return {value:maxVal, last:now, changed:true};
+  }
+  var elapsed = now - last;
+  if(elapsed<0) elapsed=0;
+  var regen = Math.floor(elapsed / regenMs);
+  if(regen>0 && cur<maxVal){
+    var nv = Math.min(maxVal, cur+regen);
+    var nl = last + regen*regenMs;
+    if(nv>=maxVal) nl = now;
+    return {value:nv, last:nl, changed:true};
+  }
+  return {value:Math.min(maxVal, cur), last:last, changed:false};
+}
+
 function fmtBonus(v, isPct){
   if(!v) return '';
   const s = Math.round(v * 100) / 100;
@@ -38,6 +61,60 @@ function buildPage3(username, userData, active, helpers){
   const ptsB = calc.pointsBonus || {};
   const guildB = calc.guildBonus || {};
   const lvlInfo = calc.lvlInfo || { lvl: 1, cur: 0, need: 1000, pct: 0 };
+  // Реген при загрузке страницы, раньше считался только при старте боя
+  try{
+    var hpReg = getCurrentWithRegen(active, cur.HP, 'hp_current', 'lastHPUpdate', HP_REGEN_MS);
+    var manaReg = getCurrentWithRegen(active, cur.MANA, 'mana_current', 'lastMANAUpdate', MANA_REGEN_MS);
+    var needSave = false;
+    if(hpReg.changed && active.hp_current !== hpReg.value){
+      active.hp_current = hpReg.value;
+      active.lastHPUpdate = hpReg.last;
+      needSave = true;
+    }
+    if(manaReg.changed && active.mana_current !== manaReg.value){
+      active.mana_current = manaReg.value;
+      active.lastMANAUpdate = manaReg.last;
+      needSave = true;
+    }
+    // Стамина
+    var maxStam = 100 + (guildB.STAM || 0);
+    var stamCur = typeof active.stamina === 'number' ? active.stamina : 100;
+    var stamLast = active.lastStaminaUpdate;
+    if(typeof stamLast === 'number'){
+      var elapsedStam = Date.now() - stamLast;
+      if(elapsedStam < 0) elapsedStam = 0;
+      var mult = 1 + ((guildB.REGEN || 0) / 100);
+      var stamMs = Math.max(1000, Math.round(STAMINA_REGEN_MS / (mult > 0 ? mult : 1)));
+      var stamRegen = Math.floor(elapsedStam / stamMs);
+      if(stamRegen > 0 && stamCur < maxStam){
+        var nvStam = Math.min(maxStam, stamCur + stamRegen);
+        var nlStam = stamLast + stamRegen * stamMs;
+        if(nvStam >= maxStam) nlStam = Date.now();
+        active.stamina = nvStam;
+        active.lastStaminaUpdate = nlStam;
+        needSave = true;
+      }
+    }
+    // Обрезка до нового максимума: при снятии шмота максимум падает, а текущее не должно оставаться выше максимума
+    if(typeof active.hp_current === 'number' && active.hp_current > cur.HP){
+      active.hp_current = cur.HP;
+      active.lastHPUpdate = Date.now();
+      needSave = true;
+    }
+    if(typeof active.mana_current === 'number' && active.mana_current > cur.MANA){
+      active.mana_current = cur.MANA;
+      active.lastMANAUpdate = Date.now();
+      needSave = true;
+    }
+    if(typeof active.stamina === 'number' && active.stamina > (100 + (guildB.STAM || 0))){
+      active.stamina = 100 + (guildB.STAM || 0);
+      active.lastStaminaUpdate = Date.now();
+      needSave = true;
+    }
+    if(needSave && helpers.battleSaveUserData){
+      try{ helpers.battleSaveUserData(username, userData); }catch(e){}
+    }
+  }catch(e){}
   const profileName = active.name || username || heroId;
   const isParry = (cur.PARRY || 0) > 0;
   function statRow(label, value, gearV, ptsV, guildV, isPct){
