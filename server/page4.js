@@ -13,6 +13,29 @@ function invId(entry){
   return entry;
 }
 
+const BASE_CLOTHING_IDS = ['helmet-bw-lvl1','amulet-bw-lvl1','armor-bw-lvl1','gloves-bw-lvl1','boots-bw-lvl1','ring1-bw-lvl1','ring2-bw-lvl1','earring1-bw-lvl1','earring2-bw-lvl1'];
+const WEAPON_SETS = {
+  bow: ['bow-bw-lvl1'],
+  staff: ['staff-bw-lvl1'],
+  sword: ['sword-bw-lvl1','shield-bw-lvl1']
+};
+const HERO_WEAPON_TYPE = {
+  'archer-f': 'bow',
+  'archer-m': 'bow',
+  'mage-m': 'staff',
+  'mage-f': 'staff',
+  'necro-f': 'staff',
+  'necro-m': 'staff',
+  'warrior-f': 'sword',
+  'warrior-m': 'sword'
+};
+function getStarterGearForHero(heroId){
+  var base = BASE_CLOTHING_IDS.slice();
+  var wType = HERO_WEAPON_TYPE[heroId] || 'sword';
+  var weapons = WEAPON_SETS[wType] || WEAPON_SETS['sword'];
+  return base.concat(weapons);
+}
+
 function page4Bonus(equipped){
   const bonus = { HP:0, MANA:0, DMG:0, DEF:0, CRIT:0, DODGE:0, PARRY:0 };
   for(const raw of Object.values(equipped || {})){
@@ -31,6 +54,16 @@ function normalizeActive(active){
   active.gold = active.gold || 0;
   active.resources = active.resources || {};
   active.upgrade = active.upgrade || {};
+  // Стартовый шмот: если у героя пусто и на герое и в сумке, выдаем стартовый набор в сумку.
+  // Раньше это делал браузер, теперь делает сервер.
+  var hasEquip = Object.keys(active.equip).length > 0;
+  var hasInv = active.inventory.length > 0;
+  if(!hasEquip && !hasInv){
+    var heroId = active.hero || active.heroId || '';
+    var starter = getStarterGearForHero(heroId);
+    // Только те предметы, которые есть в списке предметов сервера
+    active.inventory = starter.filter(function(id){ return getItem(id); });
+  }
   return active;
 }
 
@@ -61,6 +94,8 @@ module.exports = function registerPage4(app, helpers){
   app.post('/api/page4/state', (req, res) => {
     const ctx = getCtx(req);
     if(ctx.error) return res.json({ ok:false, error: ctx.error });
+    // Сохраняем стартовый набор, если он только что выдан
+    try{ helpers.battleSaveUserData(ctx.username, ctx.userData); }catch(e){}
     return res.json(stateResponse(ctx.active));
   });
 

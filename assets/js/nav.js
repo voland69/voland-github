@@ -13,6 +13,17 @@
     {page:'page13', href:'./page13.html', img:'./assets/ui/nav/pass.webp', label:'PASS'},
     {page:'page14', href:'./page14.html', img:'./assets/ui/nav/guilds.webp', label:'GUILD'}
   ];
+  function getUser(){
+    try{
+      var p = new URLSearchParams(location.search);
+      return p.get('user') || p.get('username') || '';
+    }catch(e){ return ''; }
+  }
+  function withUser(href){
+    var u = getUser();
+    if(!u) return href;
+    return href + '?user=' + encodeURIComponent(u);
+  }
   function currentPage(){
     try{
       var f = (location.pathname.split('/').pop() || '').replace('.html','');
@@ -26,7 +37,8 @@
     var cur = currentPage();
     var top = ITEMS.map(function(it){
       var act = (it.page===cur) ? ' active' : '';
-      return '<div class="nav-group'+act+'" onclick="location.href=\''+it.href+'\'"><div class="nav-item'+act+'" data-page="'+it.page+'"><img src="'+it.img+'" alt="'+it.label+'"></div><div class="nav-label">'+it.label+'</div></div>';
+      var href = withUser(it.href);
+      return '<div class="nav-group'+act+'" onclick="location.href=\''+href+'\'"><div class="nav-item'+act+'" data-page="'+it.page+'"><img src="'+it.img+'" alt="'+it.label+'"></div><div class="nav-label">'+it.label+'</div></div>';
     }).join('');
     var bottomAct = (cur==='index') ? ' active' : '';
     el.innerHTML = '<div class="nav-top">'+top+'</div><div class="nav-bottom"><div class="nav-group'+bottomAct+'" onclick="location.href=\'./index.html\'"><div class="nav-item'+bottomAct+'" data-page="index"><img src="./assets/ui/nav/start.webp" alt="START"></div><div class="nav-label">START</div></div></div>';
