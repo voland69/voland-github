@@ -57,7 +57,7 @@ html,body{height:100%;background:#080a0e;color:#d8d2b8;font-family:Inter,Arial,s
 </style>
 </head>
 <body>
-<div class="bg"><img src="./assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
+<div class="bg"><img src="./assets/heroes/bg-battlefield.webp"></div>
 <div class="close" onclick="location.href='./index.html'">✕</div>
 <div class="wrap">
 <div class="top">
@@ -82,70 +82,45 @@ html,body{height:100%;background:#080a0e;color:#d8d2b8;font-family:Inter,Arial,s
 </div>
 </div>
 </div>
-<script src="./assets/js/lang.js"></script>
-<script src="./assets/js/config.js"></script>
-<script src="./assets/js/db/heroes.js"></script>
-<script src="./assets/js/db/tiers.js"></script>
-<script src="./assets/js/db/resources.js"></script>
-<script src="./assets/js/db/items.js"></script>
-<script src="./assets/js/db/starter.js"></script>
-<script src="./assets/js/db/locations.js"></script>
-<script src="./assets/js/db/enemies.js"></script>
-<script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
 <script>
-let selectedId = volandGetHeroId() || 'necro-f';
-let allIds = Object.keys(VOLAND_HEROES);
-if (!VOLAND_HEROES[selectedId]) selectedId = allIds[0];
+let heroes = [];
+let selectedId = '';
+let inp = document.getElementById('nameIn');
+let btn = document.getElementById('btn');
+function getHero(id){ return heroes.find(h => h.id === id); }
 function renderGrid(){
   const grid = document.getElementById('heroGrid');
-  grid.innerHTML = allIds.map(id=>{
-    const h = VOLAND_HEROES[id];
-    const active = id===selectedId ? 'active' : '';
-    return `<div class="hero-card ${active}" onclick="selectHero('${id}')">
-      <img src="${h.thumb || h.img}" onerror="this.src='./assets/heroes/warrior-f.webp'">
-      <div class="hero-card-name">${h.n}</div>
+  grid.innerHTML = heroes.map(h => {
+    const active = h.id === selectedId ? 'active' : '';
+    return `<div class="hero-card ${active}" onclick="selectHero('${h.id}')">
+      <img src="${h.thumb}">
+      <div class="hero-card-name">${h.name}</div>
       <div class="hero-card-role">${h.role}</div>
     </div>`;
   }).join('');
 }
 function selectHero(id){
-  if (!VOLAND_HEROES[id]) return;
   selectedId = id;
   renderGrid();
   loadHero(id);
-  try{ chk(); }catch(e){}
+  chk();
 }
 function loadHero(id){
-  const h = VOLAND_HEROES[id];
-  if (!h) return;
-  document.getElementById('heroRightName').textContent = h.n;
-  try{ let rr = document.getElementById('heroRightRole'); if(rr) rr.textContent = h.role || ''; }catch(e){}
+  const h = getHero(id);
+  document.getElementById('heroRightName').textContent = h.name;
+  document.getElementById('heroRightRole').textContent = h.role;
   document.getElementById('heroImg').src = h.img;
-  document.getElementById('leftSkills').innerHTML = h.sk.map(s=>{
-    const sName = (typeof volandSkillName==='function' ? volandSkillName(s[0]) : s[0]);
-    const badge = s[1];
-    const icons = s[2];
-    const firstIcon = icons[0];
-    const emoji = s[3] || '🔮';
-    const desc = (typeof volandSkillLong==='function' ? volandSkillLong(s[0], s[4]) : s[4]);
-    const meta = (typeof volandSkillShort==='function' ? volandSkillShort(s[0], s[5]) : s[5]);
+  document.getElementById('leftSkills').innerHTML = h.skills.map(s => {
     return `<div class="skill">
-      <div class="icon">
-        <img src="${firstIcon}" data-fallbacks='${JSON.stringify(icons.slice(1))}' data-emoji="${emoji}" loading="lazy"
-          onload="this.nextElementSibling.style.display='none'"
-          onerror="let fb=JSON.parse(this.dataset.fallbacks||'[]'); if(fb.length){ this.src=fb.shift(); } else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }">
-        <div class="fallback">${emoji}</div>
-      </div>
+      <div class="icon"><img src="${s.icon}" loading="lazy"></div>
       <div class="sinfo">
-        <div class="sname">${sName} <span class="badge">${badge}</span></div>
-        <div class="sdesc">${desc}</div>
-        <div class="smeta">${meta}</div>
+        <div class="sname">${s.name} <span class="badge">${s.badge}</span></div>
+        <div class="sdesc">${s.desc}</div>
+        <div class="smeta">${s.meta}</div>
       </div>
     </div>`;
   }).join('');
-  const st = h.st;
+  const st = h.stats;
   function pct(v,m){ return Math.min(100, Math.round(v/m*100))+'%'; }
   document.getElementById('stats').innerHTML = `
     <div class="stat-row"><div class="stat"><span>HP</span><span class="val">${st.HP}</span></div><div class="bar"><div class="bar-fill" style="width:${pct(st.HP,1300)}"></div></div></div>
@@ -156,125 +131,36 @@ function loadHero(id){
     <div class="stat-row"><div class="stat"><span>${st.PARRY>0?'PARRY':'DODGE'}</span><span class="val">${st.PARRY>0?st.PARRY:st.DODGE}%</span></div><div class="bar"><div class="bar-fill" style="width:${(st.PARRY||st.DODGE)*4}%"></div></div></div>
   `;
 }
-let inp = document.getElementById('nameIn');
-let btn = document.getElementById('btn');
-let savedName = volandGetName();
-let slotParamInit = new URLSearchParams(location.search).get('slot');
-if (slotParamInit!==null) { inp.value = ''; } else if (savedName && savedName!=='VOLAND 1337') inp.value = savedName;
 function chk(){
   let v = inp.value.trim();
-  if (v.length>=3 && VOLAND_HEROES[selectedId]){
+  if(v.length>=3){
     btn.classList.remove('disabled');
     btn.classList.add('active');
-    btn.textContent = volandT('ПОДТВЕРДИТЬ — ','CONFIRM — ') + v.toUpperCase() + ' • ' + VOLAND_HEROES[selectedId].n + volandT(' → ГЕРОЙ',' → HERO');
+    btn.textContent = 'ПОДТВЕРДИТЬ — ' + v.toUpperCase() + ' • ' + getHero(selectedId).name + ' → ГЕРОЙ';
   } else {
     btn.classList.remove('active');
     btn.classList.add('disabled');
-    btn.textContent = v.length<3 ? volandT('ВВЕДИ ИМЯ ≥3 СИМВОЛА','ENTER NAME ≥3 CHARS') : volandT('ВЫБЕРИ ГЕРОЯ','SELECT HERO');
+    btn.textContent = 'ВВЕДИ ИМЯ ≥3 СИМВОЛА';
   }
 }
 inp.addEventListener('input', chk);
-btn.onclick = ()=>{
-  if (!btn.classList.contains('active')) return;
+btn.onclick = async ()=>{
   const name = inp.value.trim();
-  if (name.length<3) return;
-  try {
-    let slotParam = new URLSearchParams(location.search).get('slot');
-    let slot = slotParam!==null ? parseInt(slotParam) : null;
-    let saves = [];
-    try{ saves = JSON.parse(localStorage.getItem('voland_saves')||'[]'); }catch(e){ saves=[]; }
-    if(!Array.isArray(saves)) saves=[];
-    saves = saves.filter(s=>s && s.hero && s.name);
-    // STARTER GEAR
-    let starterEquip = {};
-    let starterInv = [];
-    try{
-      let gearIds = (typeof VOLAND_GET_STARTER_GEAR_FOR_HERO==='function') ? VOLAND_GET_STARTER_GEAR_FOR_HERO(selectedId) : (typeof VOLAND_BASE_CLOTHING_IDS!=='undefined' ? [...VOLAND_BASE_CLOTHING_IDS, 'sword-bw-lvl1','shield-bw-lvl1'] : []);
-      gearIds.forEach(gid=>{
-        try{
-          let it = (typeof VOLAND_ITEMS!=='undefined') ? VOLAND_ITEMS.find(x=>x.id===gid) : null;
-          if(it && it.slot){ starterEquip[it.slot] = gid; }
-        }catch(e){}
-      });
-      starterInv = gearIds.map(id=>({id:id, time:Date.now()}));
-    }catch(e){ starterEquip={}; starterInv=[]; }
-    let baseHP = 1000, baseMANA = 200;
-    try{
-      let h = VOLAND_HEROES[selectedId];
-      if(h && h.st){ baseHP = h.st.HP||1000; baseMANA = h.st.MANA||200; }
-      for(let gid in starterEquip){
-        try{
-          let it = VOLAND_ITEMS.find(x=>x.id===starterEquip[gid]);
-          if(it && it.bonus){
-            if(it.bonus.HP) baseHP += it.bonus.HP;
-            if(it.bonus.MANA) baseMANA += it.bonus.MANA;
-          }
-        }catch(e){}
-      }
-    }catch(e){}
-    let now = Date.now();
-    let today = new Date().toISOString().slice(0,10);
-    let newSave = {
-      hero: selectedId,
-      name: name,
-      equip: starterEquip,
-      inventory: starterInv,
-      created: now,
-      kills:0,
-      quests:0,
-      quests_total:40,
-      pvp:0,
-      xp:0,
-      gold:0,
-      stat_points:0,
-      resources:{},
-      stamina:100,
-      lastStaminaUpdate:now,
-      hp_current:baseHP,
-      lastHPUpdate:now,
-      mana_current:baseMANA,
-      lastMANAUpdate:now,
-      boss_kills_data:{date:today, kills:{}},
-      mission_stats:{kill_loc:{1:0,2:0,3:0}, kill_boss:0, kill_boss_diff:[], login_days:[today], ult_uses:0, win_streak:0, max_win_streak:0, collect_green:0, collect_blue:0, collect_legend:0, equip_dmg_max:0},
-      missions_done:[]
-    };
-    // SLOT LOGIC - per-hero isolation, no global wipe
-    if(slot!==null && !isNaN(slot) && slot>=0 && slot<1){
-      if(slot < saves.length){
-        saves[slot] = newSave;
-      } else {
-        // fill gaps if needed then push
-        while(saves.length < slot){ saves.push(null); }
-        saves[slot] = newSave;
-        saves = saves.filter(s=>s);
-      }
-      if(saves.length>1) saves = saves.slice(0,1);
-      let activeIdx = saves.findIndex(s=>s && s.created===newSave.created);
-      if(activeIdx===-1) activeIdx = slot < saves.length ? slot : saves.length-1;
-      localStorage.setItem('voland_saves', JSON.stringify(saves));
-      localStorage.setItem('voland_active', String(activeIdx));
-    } else {
-      if(saves.length>=1){ saves.shift(); }
-      saves.push(newSave);
-      localStorage.setItem('voland_saves', JSON.stringify(saves));
-      localStorage.setItem('voland_active', String(saves.length-1));
-    }
-    localStorage.setItem('voland_hero', selectedId);
-    localStorage.setItem('voland_name', name);
-    localStorage.setItem('voland_hero', selectedId);
-    localStorage.setItem('voland_name', name);
-    localStorage.setItem('voland_created', String(now));
-  } catch(e){
-    console.error(e);
-    localStorage.setItem('voland_hero', selectedId);
-    localStorage.setItem('voland_name', name);
-  }
-  location.href = './page3.html';
+  const res = await fetch('/api/save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:name, token:'', hero:selectedId }) });
+  const data = await res.json();
+  if(!data.ok){ inp.placeholder = data.error; return; }
+  location.href = './page3.html?user=' + encodeURIComponent(name);
 };
-renderGrid();
-loadHero(selectedId);
-try{ if(typeof volandT==='function'){ document.getElementById('nameIn').placeholder = volandT('Твое имя...','Your name...'); } }catch(e){}
-chk();
+async function start(){
+  const res = await fetch('/api/heroes');
+  const data = await res.json();
+  heroes = data.heroes;
+  selectedId = heroes[0].id;
+  renderGrid();
+  loadHero(selectedId);
+  chk();
+}
+start();
 </script>
 </body>
 </html>

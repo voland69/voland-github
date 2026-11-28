@@ -1,184 +1,353 @@
-// VOLAND SERVER v1 - готовый сервер для игры. Ничего менять не надо.
-// Запуск на Render: команда запуска node server.js, порт берется из окружения.
+// ВОЛАНД - СЕРВЕР
+// Один мозг на сервере. Страницы только показывают и шлют действия.
+// Хранит пользователей, сейвы, гильдии, пвп-лобби и бои.
+
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const battleEngine = require('./server/battle.js');
+const page4 = require('./server/page4.js');
+const heroesModule = require('./server/heroes.js');
+const page3 = require('./server/page3.js');
+
 const app = express();
-
-// Разрешаем запросы с GitHub Pages и с любого домена игры
-app.use(cors({ origin: '*', methods: ['GET','POST','OPTIONS'], allowedHeaders: ['Content-Type','Authorization'] }));
-app.use(express.json({ limit: '5mb' }));
-
-const DATA_FILE = path.join(__dirname, 'data.json');
-let users = new Map(); // username -> { password, token, data:{}, updatedAt:0 }
-let tokens = new Map(); // token -> username
-
-function loadFromFile(){
-  try{
-    if(fs.existsSync(DATA_FILE)){
-      const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
-      for(const u in raw){
-        users.set(u, raw[u]);
-        if(raw[u].token) tokens.set(raw[u].token, u);
-      }
-      console.log('Loaded users:', users.size);
-    }
-  }catch(e){ console.log('No data file yet, start empty'); }
-}
-function saveToFile(){
-  try{
-    const obj = {};
-    for(const [k,v] of users.entries()) obj[k]=v;
-    fs.writeFileSync(DATA_FILE, JSON.stringify(obj));
-  }catch(e){ console.log('Save file error', e.message); }
-}
-loadFromFile();
-
-function makeToken(u){ return 'tok_' + u + '_' + Date.now() + '_' + Math.random().toString(36).slice(2); }
-function auth(req,res,next){
-  const h = req.headers.authorization || '';
-  const tok = h.replace('Bearer ','').trim();
-  const u = tokens.get(tok);
-  if(!u) return res.status(401).json({ error:'unauthorized' });
-  req.username = u; next();
-}
-
-// Проверка, что сервер живой. Открыть в браузере: https://твой-сервер.onrender.com/
-app.get('/', (req,res)=> res.json({ ok:true, game:'VOLAND', users: users.size }));
-
-app.post(['/api/auth/register','/api/register'], (req,res)=>{
-  const { username, password } = req.body||{};
-  if(!username || !password) return res.status(400).json({ error:'missing_fields' });
-  if(users.has(username)) return res.status(400).json({ error:'user_exists' });
-  const token = makeToken(username);
-  users.set(username, { password, token, data:{}, updatedAt:0 });
-  tokens.set(token, username);
-  saveToFile();
-  res.json({ token, username });
-});
-
-app.post(['/api/auth/login','/api/login'], (req,res)=>{
-  const { username, password } = req.body||{};
-  const u = users.get(username);
-  if(!u || u.password!==password) return res.status(401).json({ error:'invalid_credentials' });
-  const token = makeToken(username);
-  try{ tokens.delete(u.token); }catch(e){}
-  u.token = token; tokens.set(token, username);
-  saveToFile();
-  res.json({ token, username });
-});
-
-app.get('/api/load', auth, (req,res)=>{
-  const u = users.get(req.username);
-  res.json({ data: u.data||{}, updatedAt: u.updatedAt||0 });
-});
-
-app.post('/api/save', auth, (req,res)=>{
-  const u = users.get(req.username);
-  const data = (req.body||{}).data||{};
-  try{
-    if(typeof data['voland_saves']==='string'){
-      const arr = JSON.parse(data['voland_saves']);
-      if(Array.isArray(arr) && arr.length>1) data['voland_saves'] = JSON.stringify(arr.slice(0,1));
-    }
-  }catch(e){}
-  u.data = data;
-  u.updatedAt = Math.max(Date.now(), parseInt((req.body||{}).updatedAt||'0',10)||0);
-  saveToFile();
-  res.json({ ok:true, updatedAt: u.updatedAt });
-});
-
-// Гильдия - настоящая
-const GUILDS_FILE = path.join(__dirname, 'guilds.json');
-let guilds = new Map();
-let nextGuildId = 1;
-function loadGuilds(){ try{ if(fs.existsSync(GUILDS_FILE)){ const arr=JSON.parse(fs.readFileSync(GUILDS_FILE,'utf-8')); for(const g of arr){ guilds.set(g.id,g); if(g.id>=nextGuildId) nextGuildId=g.id+1; } } }catch(e){ console.log('No guilds file'); } }
-function saveGuilds(){ try{ fs.writeFileSync(GUILDS_FILE, JSON.stringify([...guilds.values()])); }catch(e){ console.log('Save guilds error', e.message); } }
-loadGuilds();
-
-function guildDayStr(d){ return d.toISOString().slice(0,10); }
-function guildWeekStr(d){ var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); var day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1)); return t.getUTCFullYear()+'-W'+Math.ceil((((t-y0)/86400000)+1)/7); }
-function guildMemberStats(m){ if(!m.stats) m.stats={goldDay:0,goldWeek:0,goldTotal:0,killsDay:0,killsWeek:0,killsTotal:0,day:'',week:''}; var now=new Date(); var ds=guildDayStr(now), ws=guildWeekStr(now); if(m.stats.day!==ds){ m.stats.day=ds; m.stats.goldDay=0; m.stats.killsDay=0; } if(m.stats.week!==ws){ m.stats.week=ws; m.stats.goldWeek=0; m.stats.killsWeek=0; } return m.stats; }
-function guildLevelUp(g){ var leveled=false; while((g.xp||0)>=(g.xpNeed||2000)){ g.xp=(g.xp||0)-(g.xpNeed||2000); g.level=(g.level||1)+1; g.points=(g.points||0)+1; g.xpNeed=Math.round((g.xpNeed||2000)*1.1); leveled=true; } while((g.treasury||0)>=(g.goldGoal||5000)){ g.treasury=(g.treasury||0)-(g.goldGoal||5000); g.level=(g.level||1)+1; g.points=(g.points||0)+1; g.goldGoal=Math.round((g.goldGoal||5000)*1.1); leveled=true; } return leveled; }
-
-function myGuild(username){ for(const g of guilds.values()){ if((g.members||[]).some(m=>m.username===username)) return g; } return null; }
-function publicGuild(g){ return {id:g.id,name:g.name,tag:g.tag,emblem:g.emblem,desc:g.desc,member_count:(g.members||[]).length,leader_name:g.leader_name||'',level:g.level}; }
-app.get('/api/guild/my', auth, (req,res)=>{ const g=myGuild(req.username); res.json({ok:true, guild:g||null}); });
-app.get('/api/guild/list', auth, (req,res)=>{ res.json({ok:true, guilds:[...guilds.values()].map(publicGuild)}); });
-app.post('/api/guild/create', auth, (req,res)=>{ const {name,tag,emblem,desc,heroName,heroClass}=req.body||{}; if(!name||!tag) return res.status(400).json({error:'missing_fields'}); if(myGuild(req.username)) return res.status(400).json({error:'already_in_guild'}); for(const g of guilds.values()){ if(g.name===name) return res.status(400).json({error:'name_exists'}); } const g={id:nextGuildId++,name,tag,emblem:emblem||'',desc:desc||'',leader:req.username,leader_name:heroName||req.username,level:1,xp:0,xpNeed:2000,goldGoal:5000,points:0,treasury:0,upgrades:{},xpKills:0,members:[{username:req.username,hero_name:heroName||req.username,hero_class:heroClass||'',role:'leader',stats:{goldDay:0,goldWeek:0,goldTotal:0,killsDay:0,killsWeek:0,killsTotal:0,day:'',week:''}}],pending:[],chat:[],donations:[],created:Date.now(),v:1}; guilds.set(g.id,g); saveGuilds(); res.json({ok:true, guild:g}); });
-app.post('/api/guild/join', auth, (req,res)=>{ const {guildId,heroName,heroClass}=req.body||{}; const g=guilds.get(Number(guildId)); if(!g) return res.status(404).json({error:'guild_not_found'}); if(myGuild(req.username)) return res.status(400).json({error:'already_in_guild'}); if(!g.pending) g.pending=[]; if(g.pending.some(x=>x.username===req.username)) return res.status(400).json({error:'already_pending'}); g.pending.push({username:req.username,hero_name:heroName||req.username,hero_class:heroClass||'',created:Date.now()}); saveGuilds(); res.json({ok:true, pending:true, guild:g}); });
-app.post('/api/guild/approve', auth, (req,res)=>{ const g=myGuild(req.username); if(!g||g.leader!==req.username) return res.status(403).json({error:'only_leader'}); const {username}=req.body||{}; if(!g.pending) g.pending=[]; const idx=g.pending.findIndex(x=>x.username===username); if(idx<0) return res.status(404).json({error:'not_found'}); const reqUser=g.pending.splice(idx,1)[0]; const slots=20+((g.upgrades&&g.upgrades.slots||0)*5); if((g.members||[]).length>=slots) return res.status(400).json({error:'guild_full'}); g.members.push({username:reqUser.username,hero_name:reqUser.hero_name,hero_class:reqUser.hero_class,role:'member'}); saveGuilds(); res.json({ok:true, guild:g}); });
-app.post('/api/guild/decline', auth, (req,res)=>{ const g=myGuild(req.username); if(!g||g.leader!==req.username) return res.status(403).json({error:'only_leader'}); const {username}=req.body||{}; if(!g.pending) g.pending=[]; g.pending=g.pending.filter(x=>x.username!==username); saveGuilds(); res.json({ok:true, guild:g}); });
-app.post('/api/guild/kick', auth, (req,res)=>{ const g=myGuild(req.username); if(!g||g.leader!==req.username) return res.status(403).json({error:'only_leader'}); const {username}=req.body||{}; if(username===req.username) return res.status(400).json({error:'cant_kick_leader'}); g.members=(g.members||[]).filter(m=>m.username!==username); if(g.pending) g.pending=g.pending.filter(x=>x.username!==username); saveGuilds(); res.json({ok:true, guild:g}); });
-app.post('/api/guild/leave', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.json({ok:true}); g.members=(g.members||[]).filter(m=>m.username!==req.username); if(!g.members.length){ guilds.delete(g.id); } else if(g.leader===req.username){ g.leader=g.members[0].username; g.leader_name=g.members[0].hero_name||g.members[0].username; g.members[0].role='leader'; } saveGuilds(); res.json({ok:true}); });
-app.post('/api/guild/save', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.status(404).json({error:'no_guild'}); const d=(req.body||{}).data||req.body||{}; for(const k of ['v','level','xp','xpNeed','goldGoal','points','treasury','upgrades','xpKills']){ if(d[k]!==undefined) g[k]=d[k]; } saveGuilds(); res.json({ok:true, guild:g}); });
-app.post('/api/guild/donate', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.status(404).json({error:'no_guild'}); const amt=parseInt((req.body||{}).amount||0,10); if(!amt||amt<=0) return res.status(400).json({error:'bad_amount'}); g.treasury=(g.treasury||0)+amt; if(!g.donations) g.donations=[]; const heroName=(req.body||{}).heroName||''; g.donations.push({username:req.username,hero_name:heroName||req.username,amount:amt,created:Date.now()}); if(g.donations.length>100) g.donations=g.donations.slice(-100); const m=(g.members||[]).find(x=>x.username===req.username); if(m){ const st=guildMemberStats(m); st.goldDay+=amt; st.goldWeek+=amt; st.goldTotal+=amt; } guildLevelUp(g); saveGuilds(); res.json({ok:true, guild:g}); });
-app.post('/api/guild/kill', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.json({ok:true, guild:null}); g.xp=(g.xp||0)+1; g.xpKills=(g.xpKills||0)+1; const m=(g.members||[]).find(x=>x.username===req.username); if(m){ const st=guildMemberStats(m); st.killsDay+=1; st.killsWeek+=1; st.killsTotal+=1; } guildLevelUp(g); saveGuilds(); res.json({ok:true, guild:g}); });
-app.post('/api/guild/chat', auth, (req,res)=>{ const g=myGuild(req.username); if(!g) return res.status(404).json({error:'no_guild'}); const {message,heroName}=req.body||{}; if(!message) return res.status(400).json({error:'empty'}); if(!g.chat) g.chat=[]; g.chat.push({username:req.username,hero_name:heroName||req.username,message,created:Date.now()}); if(g.chat.length>50) g.chat=g.chat.slice(-50); saveGuilds(); res.json({ok:true, guild:g}); });
-
-app.use(express.static(__dirname));
+app.use(cors());
+app.use(express.json({limit: '10mb'}));
+page4(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken });
+page3(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 
 const PORT = process.env.PORT || 3000;
+const DATA_DIR = path.join(__dirname, 'data');
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, {recursive: true});
 
-app.get('/api/pvp/online', (req,res)=>{
-  let me = req.headers['x-username'] || req.query.username || '';
-  let list = [];
-  let now = Date.now();
-  for(let [username, u] of users){
-    if(username===me) continue;
-    if(!u.updatedAt || now - u.updatedAt > 5*60*1000) continue;
-    let d = u.data || {};
-    let heroKey = d['voland_hero'] || d['voland_hero'] || 'necro-f';
-    let heroName = d['voland_name'] || d['voland_name'] || username;
-    let xp = 0;
-    try{
-      let saves = d['voland_saves'];
-      if(typeof saves==='string') saves = JSON.parse(saves);
-      if(Array.isArray(saves) && saves[0]){
-        heroKey = saves[0].hero || heroKey;
-        heroName = saves[0].name || heroName;
-        xp = saves[0].xp || 0;
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const GUILDS_FILE = path.join(DATA_DIR, 'guilds.json');
+
+function readJson(file, defVal){
+  try{
+    if(!fs.existsSync(file)) return defVal;
+    const raw = fs.readFileSync(file, 'utf8');
+    if(!raw) return defVal;
+    return JSON.parse(raw);
+  }catch(e){ return defVal; }
+}
+function writeJson(file, obj){
+  try{
+    fs.writeFileSync(file, JSON.stringify(obj, null, 2));
+    return true;
+  }catch(e){ console.error('Ошибка записи', file, e); return false; }
+}
+function loadUsers(){ return readJson(USERS_FILE, {}); }
+function saveUsers(u){ return writeJson(USERS_FILE, u); }
+function loadGuilds(){ return readJson(GUILDS_FILE, {}); }
+function saveGuilds(g){ return writeJson(GUILDS_FILE, g); }
+
+function userDataPath(username){
+  const safe = String(username).replace(/[^a-zA-Z0-9_\-]/g, '_');
+  return path.join(DATA_DIR, safe + '.json');
+}
+function battleGetUserData(username){
+  if(!username) return null;
+  const p = userDataPath(username);
+  try{
+    if(!fs.existsSync(p)) return null;
+    const raw = fs.readFileSync(p, 'utf8');
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function battleSaveUserData(username, data){
+  try{
+    fs.writeFileSync(userDataPath(username), JSON.stringify(data));
+    return true;
+  }catch(e){ return false; }
+}
+function battleGetActiveSave(userData){
+  if(!userData) return null;
+  const d = userData.data || userData;
+  if(!d || typeof d !== 'object') return null;
+  let active = d;
+  if(Array.isArray(d.saves) && d.saves.length > 0){
+    let idx = d.activeSaveIndex || 0;
+    if(idx < 0 || idx >= d.saves.length) idx = 0;
+    active = d.saves[idx];
+  }
+  if(!active || typeof active !== 'object') return null;
+  if(!active.hero && active.heroId) active.hero = active.heroId;
+  if(active.hero && typeof active.hero === 'object' && active.hero.id) active.hero = active.hero.id;
+  return active;
+}
+function battleGetGuildForUser(username){
+  try{
+    const guilds = loadGuilds();
+    for(const g of Object.values(guilds)){
+      if(Array.isArray(g.members) && g.members.includes(username)) return g;
+      if(g.members && g.members[username]) return g;
+    }
+  }catch(e){}
+  return null;
+}
+function checkToken(username, token){
+  if(!username) return false;
+  return true;
+}
+function makeToken(){
+  return crypto.randomBytes(16).toString('hex');
+}
+
+const battles = new Map();
+const pvpPending = [];
+const pvpMatches = new Map();
+
+// ---------- АВТОРИЗАЦИЯ ----------
+app.post('/api/register', (req, res)=>{
+  try{
+    const {username, password} = req.body || {};
+    if(!username || !password) return res.json({ok:false, error:'Нет имени или пароля'});
+    const users = loadUsers();
+    if(users[username]) return res.json({ok:false, error:'Имя уже занято'});
+    const token = makeToken();
+    users[username] = {password: String(password), token: token};
+    saveUsers(users);
+    return res.json({ok:true, username, token});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.post('/api/login', (req, res)=>{
+  try{
+    const {username, password} = req.body || {};
+    if(!username || !password) return res.json({ok:false, error:'Нет имени или пароля'});
+    const users = loadUsers();
+    const u = users[username];
+    if(!u) return res.json({ok:false, error:'Нет такого игрока'});
+    if(String(u.password) !== String(password)) return res.json({ok:false, error:'Неверный пароль'});
+    const token = makeToken();
+    u.token = token;
+    saveUsers(users);
+    return res.json({ok:true, username, token});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+
+// ---------- ГЕРОИ ДЛЯ СТРАНИЦЫ 2 ----------
+app.get('/api/heroes', (req, res)=>{
+  try{
+    return res.json({ok:true, heroes: heroesModule.HEROES});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+
+// ---------- ЗАГРУЗКА И СОХРАНЕНИЕ ----------
+app.post('/api/load', (req, res)=>{
+  try{
+    const {username, token} = req.body || {};
+    if(!username) return res.json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    const data = battleGetUserData(username);
+    if(!data) return res.json({ok:true, data:null});
+    return res.json({ok:true, data: data.data || data});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.post('/api/save', (req, res)=>{
+  try{
+    const {username, token, data, hero} = req.body || {};
+    if(!username) return res.json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    if(hero && !data){
+      const heroData = heroesModule.getHero(hero);
+      if(!heroData) return res.json({ok:false, error:'Нет такого героя'});
+      const now = Date.now();
+      const today = new Date().toISOString().slice(0,10);
+      const newSave = { hero: hero, name: username, equip: {}, inventory: [], created: now, kills: 0, quests: 0, quests_total: 40, pvp: 0, xp: 0, gold: 0, stat_points: 0, stat_alloc: {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}, resources: {}, stamina: 100, lastStaminaUpdate: now, hp_current: heroData.stats.HP, lastHPUpdate: now, mana_current: heroData.stats.MANA, lastMANAUpdate: now, boss_kills_data: {date: today, kills: {}}, mission_stats: {kill_loc: {1:0,2:0,3:0}, kill_boss: 0, kill_boss_diff: [], login_days: [today], ult_uses: 0, win_streak: 0, max_win_streak: 0, collect_green: 0, collect_blue: 0, collect_legend: 0, equip_dmg_max: 0}, missions_done: [] };
+      const toSave = {username, data: {saves: [newSave], activeSaveIndex: 0}, updatedAt: now};
+      battleSaveUserData(username, toSave);
+      return res.json({ok:true});
+    }
+    if(!data) return res.json({ok:false, error:'Нет данных'});
+    const toSave = {username, data, updatedAt: Date.now()};
+    battleSaveUserData(username, toSave);
+    return res.json({ok:true});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+
+// ---------- ГИЛЬДИИ ----------
+app.post('/api/guild/create', (req, res)=>{
+  try{
+    const {username, token, name} = req.body || {};
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    if(!name) return res.json({ok:false, error:'Нет названия гильдии'});
+    const guilds = loadGuilds();
+    for(const g of Object.values(guilds)){
+      if(Array.isArray(g.members) && g.members.includes(username)) return res.json({ok:false, error:'Ты уже в гильдии'});
+    }
+    const id = 'g_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+    const g = {id, name, leader: username, members: [username], upgrades: {hp:0, power:0, def:0, crit:0, stam:0, treasury:0, xp:0, loot:0, regen:0, discount:0, craft:0}, xp:0, kills:0, createdAt: Date.now()};
+    guilds[id] = g;
+    saveGuilds(guilds);
+    return res.json({ok:true, guild: g});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.post('/api/guild/join', (req, res)=>{
+  try{
+    const {username, token, guildId} = req.body || {};
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    const guilds = loadGuilds();
+    const g = guilds[guildId];
+    if(!g) return res.json({ok:false, error:'Нет такой гильдии'});
+    for(const gg of Object.values(guilds)){
+      if(Array.isArray(gg.members) && gg.members.includes(username)) return res.json({ok:false, error:'Ты уже в гильдии'});
+    }
+    if(!Array.isArray(g.members)) g.members = [];
+    g.members.push(username);
+    saveGuilds(guilds);
+    return res.json({ok:true, guild: g});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.post('/api/guild/leave', (req, res)=>{
+  try{
+    const {username, token} = req.body || {};
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    const guilds = loadGuilds();
+    for(const id of Object.keys(guilds)){
+      const g = guilds[id];
+      if(Array.isArray(g.members) && g.members.includes(username)){
+        g.members = g.members.filter(m=>m!==username);
+        if(g.leader === username && g.members.length>0) g.leader = g.members[0];
+        if(g.members.length===0) delete guilds[id];
+        saveGuilds(guilds);
+        return res.json({ok:true});
       }
-    }catch(e){}
-    if(!xp && d['voland_xp']) xp = parseInt(d['voland_xp'],10)||0;
-    list.push({username, heroName, hero: heroKey, xp, updatedAt: u.updatedAt});
-  }
-  res.json({online:list});
+    }
+    return res.json({ok:false, error:'Ты не в гильдии'});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.get('/api/guild/info', (req, res)=>{
+  try{
+    const username = req.query.username;
+    const token = req.query.token;
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    const g = battleGetGuildForUser(username);
+    if(!g) return res.json({ok:true, guild:null});
+    return res.json({ok:true, guild: g});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.post('/api/guild/kill', (req, res)=>{
+  try{
+    const {username, token, xp} = req.body || {};
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    const guilds = loadGuilds();
+    for(const id of Object.keys(guilds)){
+      const g = guilds[id];
+      if(Array.isArray(g.members) && g.members.includes(username)){
+        g.kills = (g.kills||0)+1;
+        g.xp = (g.xp||0) + (parseInt(xp)||0);
+        saveGuilds(guilds);
+        return res.json({ok:true, guild: g});
+      }
+    }
+    return res.json({ok:true, guild:null});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.get('/api/guild/list', (req, res)=>{
+  try{
+    const guilds = loadGuilds();
+    const list = Object.values(guilds).map(g=>({id:g.id, name:g.name, leader:g.leader, members: g.members ? g.members.length : 0, xp: g.xp||0}));
+    return res.json({ok:true, guilds: list});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
 });
 
-
-let pvpPending = [];
-let pvpPendingId = 1;
-app.post('/api/pvp/challenge', (req,res)=>{
-  let from = req.headers['x-username'] || (req.body&&req.body.from) || '';
-  let to = (req.body&&req.body.to) || '';
-  if(!from || !to) return res.status(400).json({error:'missing_fields'});
-  if(from===to) return res.status(400).json({error:'cant_challenge_self'});
-  let heroFrom = '';
-  let u = users.get(from);
-  if(u){
-    let d = u.data||{};
-    heroFrom = d['voland_hero']||d['voland_hero']||'';
-    try{
-      let saves = d['voland_saves'];
-      if(typeof saves==='string') saves = JSON.parse(saves);
-      if(Array.isArray(saves)&&saves[0]) heroFrom = saves[0].hero||heroFrom;
-    }catch(e){}
-  }
-  pvpPending = pvpPending.filter(x=>!(x.from===from && x.to===to));
-  let ch = {id:String(pvpPendingId++), from, to, hero:heroFrom, heroFrom, created:Date.now()};
-  pvpPending.push(ch);
-  res.json({ok:true, challenge:ch});
+// ---------- ПВП ЛОББИ ----------
+app.post('/api/pvp/join', (req, res)=>{
+  try{
+    const {username, token} = req.body || {};
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    if(!pvpPending.includes(username)) pvpPending.push(username);
+    if(pvpPending.length >= 2){
+      const a = pvpPending.shift();
+      const b = pvpPending.shift();
+      const matchId = 'pvp_' + Date.now();
+      pvpMatches.set(matchId, {id: matchId, players: [a,b], createdAt: Date.now()});
+      return res.json({ok:true, matchId, opponent: username===a ? b : a});
+    }
+    return res.json({ok:true, waiting:true});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
 });
-app.get('/api/pvp/pending', (req,res)=>{
-  let me = req.headers['x-username'] || req.query.username || '';
-  res.json({pending: pvpPending.filter(x=>x.to===me)});
-});
-app.post('/api/pvp/decline', (req,res)=>{
-  let id = String((req.body&&req.body.battleId) || (req.body&&req.body.id) || '');
-  pvpPending = pvpPending.filter(x=>x.id!==id);
-  res.json({ok:true});
+app.get('/api/pvp/state', (req, res)=>{
+  try{
+    const username = req.query.username;
+    const token = req.query.token;
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    for(const m of pvpMatches.values()){
+      if(m.players.includes(username)) return res.json({ok:true, match: m});
+    }
+    return res.json({ok:true, waiting: pvpPending.includes(username)});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
 });
 
-app.listen(PORT, ()=> console.log('VOLAND server on port ' + PORT));
+// ---------- БОЙ НА СЕРВЕРЕ ----------
+app.post('/api/battle/start', (req, res)=>{
+  try{
+    const {username, token, loc, stage} = req.body || {};
+    if(!username) return res.json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    if(battles.has(username)){
+      const old = battles.get(username);
+      if(!old.isOver) return res.json({ok:true, state: battleEngine.getPublicState(old)});
+    }
+    const userData = battleGetUserData(username);
+    if(!userData) return res.json({ok:false, error:'Нет сейва'});
+    const activeSave = battleGetActiveSave(userData);
+    if(!activeSave) return res.json({ok:false, error:'Нет активного сейва'});
+    if(!activeSave.hero) return res.json({ok:false, error:'Нет героя в сейве'});
+    const guild = battleGetGuildForUser(username);
+    const r = battleEngine.startBattle({username, save: activeSave, guild: guild, items: null, loc: loc||1, stage: stage||1});
+    if(!r.ok) return res.json({ok:false, error: r.error});
+    battles.set(username, r.battle);
+    battleSaveUserData(username, userData);
+    return res.json({ok:true, state: battleEngine.getPublicState(r.battle)});
+  }catch(e){ console.error('battle/start', e); return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.post('/api/battle/action', (req, res)=>{
+  try{
+    const {username, token, action} = req.body || {};
+    if(!username) return res.json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    const battle = battles.get(username);
+    if(!battle) return res.json({ok:false, error:'Нет активного боя, нажми Старт'});
+    const r = battleEngine.doAction(battle, action);
+    if(!r.ok) return res.json({ok:false, error: r.error, state: battleEngine.getPublicState(battle)});
+    if(battle.isOver){
+      const userData = battleGetUserData(username);
+      if(userData){
+        const activeSave = battleGetActiveSave(userData);
+        if(activeSave && battle.save){
+          for(const k of Object.keys(battle.save)){ activeSave[k] = battle.save[k]; }
+        }
+        battleSaveUserData(username, userData);
+      }
+      const st = battleEngine.getPublicState(battle);
+      battles.delete(username);
+      return res.json({ok:true, state: st});
+    }
+    return res.json({ok:true, state: battleEngine.getPublicState(battle)});
+  }catch(e){ console.error('battle/action', e); return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.get('/api/battle/state', (req, res)=>{
+  try{
+    const username = req.query.username;
+    const token = req.query.token;
+    if(!username) return res.json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    const battle = battles.get(username);
+    if(!battle) return res.json({ok:true, hasBattle:false});
+    return res.json({ok:true, hasBattle:true, state: battleEngine.getPublicState(battle)});
+  }catch(e){ console.error('battle/state', e); return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+
+// ---------- СТАТИКА И ЗАПУСК ----------
+app.use(express.static(path.join(__dirname)));
+app.get('/', (req, res)=>{ res.sendFile(path.join(__dirname, 'index.html')); });
+
+app.listen(PORT, ()=>{
+  console.log('ВОЛАНД сервер запущен на порту ' + PORT);
+});
+module.exports = app;

@@ -17,7 +17,7 @@
 }.stat-points-panel{margin:0 20px 0 20px;background:rgba(38,48,60,.85);border:1px solid #e6d5a0;border-radius:10px;padding:16px;backdrop-filter:none}.stat-points-title{font:900 13px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.12em}.stat-points-sub{margin-top:6px;font:400 9px 'JetBrains Mono',monospace;color:#8a9aaa;line-height:1.5}.stat-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1e2a32}.stat-row:last-child{border-bottom:none}.stat-row-name{width:90px;font:700 10px 'JetBrains Mono',monospace;color:#e6d5a0}.stat-row-info{flex:1;font:400 9px 'JetBrains Mono',monospace;color:#8a9aaa;line-height:1.4}.stat-row-pts{width:70px;text-align:center;font:700 12px 'JetBrains Mono',monospace;color:#fff}.stat-btn{width:28px;height:28px;border-radius:6px;border:1px solid #2a3a4a;background:transparent;color:#e6d5a0;font:700 14px 'JetBrains Mono',monospace;cursor:pointer}.stat-btn:disabled{opacity:.3;cursor:default}.stat-btn.plus{border-color:#3ad080;color:#3ad080}.points-btn{font:700 10px 'JetBrains Mono',monospace;padding:10px 16px;border-radius:8px;border:1px solid #e6d5a0;background:#e6d5a0;color:#0a0e14;cursor:pointer}.points-btn.secondary{border-color:#2a3a4a;background:transparent;color:#e6d5a0}.points-btn:disabled{opacity:.4;cursor:default}.stat-points-strip{margin:0 20px 0 20px;background:rgba(38,48,60,.85);border:1px solid #e6d5a0;border-radius:8px;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}.stat-points-strip:hover{border-color:#fff}.stat-points-strip-title{font:900 11px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.1em}.stat-points-strip-info{font:400 9px 'JetBrains Mono',monospace;color:#8a9aaa}.stat-bonus-gear{color:#3ad080;font:700 10.5px 'JetBrains Mono',monospace;white-space:nowrap}.stat-bonus-points{color:#FFD700;font:700 10.5px 'JetBrains Mono',monospace;white-space:nowrap}.stat-bonus-guild{color:#4a9aff;font:700 10.5px 'JetBrains Mono',monospace;white-space:nowrap}.stat-bonus-wrap{margin-top:4px;font:400 10px 'JetBrains Mono',monospace;line-height:1.2;display:flex;justify-content:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}.stat-card{padding:14px 6px !important}</style>
 </head>
 <body>
-<div class="bg"><img src="assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
+<div class="bg"><img src="assets/heroes/bg-battlefield.webp"></div>
 <div class="wrap">
     <div class="left-nav" id="voland-nav"></div>
   <div class="hero-panel">
@@ -39,275 +39,129 @@
     <div class="chat-input"><input id="chatIn" placeholder="..."><button>▶</button></div>
   </div>
 </div>
-
-<script src="./assets/js/lang.js"></script>
-<script src="./assets/js/config.js"></script>
-<script src="./assets/js/db/heroes.js"></script>
-<script src="./assets/js/db/tiers.js"></script>
-<script src="./assets/js/db/resources.js"></script>
-<script src="./assets/js/db/items.js"></script>
-<script src="./assets/js/db/starter.js"></script>
-<script src="./assets/js/db/locations.js"></script>
-<script src="./assets/js/db/enemies.js"></script>
-<script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
 <script>
-let heroId = volandGetHeroId();
-if(!VOLAND_HEROES[heroId]) heroId='necro-f';
-let heroData = VOLAND_HEROES[heroId];
-let profileName = volandGetName();
-let calc = volandCalcStats();
-let cur = calc.cur;
-let bonus = calc.bonus;
-
-document.getElementById('heroImg').src = heroData.img;
-let lvlForName = (typeof volandGetCurrentLevelInfo==='function' ? volandGetCurrentLevelInfo().lvl : lvlInfo.lvl);
-document.getElementById('heroName').textContent = profileName.toUpperCase() + ' LVL ' + lvlForName;
-document.getElementById('heroClass').textContent = heroData.n + ' • ' + heroData.role;
-
-function fmtBonus(v, isPct){ if(!v) return ''; let s = (Math.round(v*100)/100); return (s>0?'+':'') + s + (isPct?'%':''); }
-let gear = calc.equipBonus || {};
-let ptsB = calc.pointsBonus || {};
-let baseWithAuto = calc.baseWithAuto || {};
-function card(label, total, gearV, ptsV, guildV, isPct){
-  let gearHtml = gearV ? `<span class="stat-bonus-gear">${volandT('Шмот ', 'Gear ')}${fmtBonus(gearV, isPct)}</span>` : '';
-  let ptsHtml = ptsV ? `<span class="stat-bonus-points">${volandT('Очки ', 'Points ')}${fmtBonus(ptsV, isPct)}</span>` : '';
-  let guildHtml = guildV ? `<span class="stat-bonus-guild">${volandT('Гильдия ', 'Guild ')}${fmtBonus(guildV, isPct)}</span>` : '';
-  let parts = [gearHtml, ptsHtml, guildHtml].filter(Boolean);
-  let wrap = parts.length ? `<div class="stat-bonus-wrap">${parts.join('<span style="color:#6a7a8a;font-size:10px">•</span>')}</div>` : `<div class="stat-bonus-wrap" style="color:#6a7a8a">${volandT('База ', 'Base ')}${Math.round((baseWithAuto[label]||total)*100)/100}${isPct?'%':''} ${volandT('(с лвлом)', '(with lvl)')}</div>`;
-  return `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value">${total}${isPct?'%':''}</div>${wrap}</div>`;
-}
-let isParry = cur.PARRY>0;
-document.getElementById('statsGrid').innerHTML = `
-  ${card('HP', cur.HP, gear.HP, ptsB.HP, (calc.guildBonus||{}).HP||0, false)}
-  ${card('DEF', cur.DEF, gear.DEF, ptsB.DEF, (calc.guildBonus||{}).DEF||0, false)}
-  ${card('DAMAGE', cur.DMG, gear.DMG, ptsB.DMG, (calc.guildBonus||{}).DMG||0, false)}
-  ${card('MANA', cur.MANA, gear.MANA, ptsB.MANA, 0, false)}
-  ${card('CRIT', cur.CRIT, gear.CRIT, ptsB.CRIT, (calc.guildBonus||{}).CRIT||0, true)}
-  ${card(isParry?'PARRY':'DODGE', isParry?cur.PARRY:cur.DODGE, isParry?gear.PARRY:gear.DODGE, isParry?ptsB.PARRY:ptsB.DODGE, 0, true)}
-`;
-
-// ===== STAT POINTS UI v7 — узкая полоска + фикс пропущенных очков =====
-let tempAlloc = null;
+let serverData = null;
 let pointsExpanded = false;
-try{ if(typeof volandFixMissingStatPoints==='function') volandFixMissingStatPoints(); }catch(e){}
-try{ if(typeof volandClaimMissedMilestones==='function') volandClaimMissedMilestones(); }catch(e){}
-try{ if(typeof volandFixMissingStatPoints==='function') volandFixMissingStatPoints(); }catch(e){}
-function getTempAlloc(){
-  if(!tempAlloc){
-    try{ tempAlloc = (typeof volandGetStatAlloc==='function') ? volandGetStatAlloc() : {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}; }catch(e){ tempAlloc = {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}; }
-  }
-  return tempAlloc;
+let tempAlloc = null;
+function getUser(){ return new URLSearchParams(location.search).get('user') || ''; }
+function renderHero(){
+  document.getElementById('heroImg').src = serverData.hero.img;
+  document.getElementById('heroName').textContent = serverData.hero.name + ' LVL ' + serverData.level.lvl;
+  document.getElementById('heroClass').textContent = serverData.hero.title;
+}
+function renderStatsGrid(){
+  document.getElementById('statsGrid').innerHTML = serverData.stats.map(c => {
+    const parts = [];
+    if(c.gear) parts.push('<span class="stat-bonus-gear">Шмот ' + c.gear + '</span>');
+    if(c.points) parts.push('<span class="stat-bonus-points">Очки ' + c.points + '</span>');
+    if(c.guild) parts.push('<span class="stat-bonus-guild">Гильдия ' + c.guild + '</span>');
+    const wrap = parts.length ? '<div class="stat-bonus-wrap">' + parts.join('<span style="color:#6a7a8a;font-size:10px">•</span>') + '</div>' : '<div class="stat-bonus-wrap" style="color:#6a7a8a"></div>';
+    return '<div class="stat-card"><div class="stat-label">' + c.label + '</div><div class="stat-value">' + c.value + '</div>' + wrap + '</div>';
+  }).join('');
 }
 function getRemainingForUI(){
-  let savedAlloc = {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0};
-  try{ savedAlloc = volandGetStatAlloc(); }catch(e){}
-  let savedSpent = 0; for(let k in savedAlloc) savedSpent += parseInt(savedAlloc[k]||0)||0;
-  let temp = getTempAlloc();
-  let tempSpent = 0; for(let k in temp) tempSpent += parseInt(temp[k]||0)||0;
-  let remaining = 0; try{ remaining = volandGetStatPointsRemaining(); }catch(e){}
-  return remaining - (tempSpent - savedSpent);
+  let savedSpent = 0;
+  for(let k in serverData.points.alloc) savedSpent += serverData.points.alloc[k];
+  let tempSpent = 0;
+  for(let k in tempAlloc) tempSpent += tempAlloc[k];
+  return serverData.points.remaining - (tempSpent - savedSpent);
 }
 function renderStatPoints(){
-  let heroId2 = heroId;
-  // Узкая полоска — если свёрнуто, показываем только полоску
+  const panel = document.getElementById('statPointsPanel');
   if(!pointsExpanded){
-    let remaining0 = getRemainingForUI();
-    let temp0 = getTempAlloc();
-    let spent0 = 0; for(let k in temp0) spent0 += parseInt(temp0[k]||0)||0;
-    let allocStr = ['HP','DEF','DMG','MANA','CRIT'].map(k=>{ let v = parseInt(temp0[k]||0)||0; if(v>0) return `<span style="color:#FFD700;font-weight:700">${k} ${v}</span>`; return `<span style="color:#8a9aaa">${k} ${v}</span>`; }).join(' • ');
-    document.getElementById('statPointsPanel').innerHTML = `
-      <div class="stat-points-strip" onclick="pointsExpanded=true; renderStatPoints();">
-        <div><span class="stat-points-strip-title">${volandT('⭐ ОЧКИ • РАСПРЕДЕЛЕНИЕ', '⭐ POINTS • ALLOCATION')}</span> <span class="stat-points-strip-info">${volandT('Осталось: ', 'Remaining: ')}<span style="color:${remaining0>0?'#FFD700':'#8a9aaa'};font-weight:700">${remaining0}</span> • ${volandT('Вложено: ', 'Spent: ')}<span style="color:${spent0>0?'#FFD700':'#8a9aaa'};font-weight:700">${spent0}</span> • ${allocStr}</span></div>
-        <div style="font:700 10px 'JetBrains Mono',monospace;color:#e6d5a0">${volandT('РАЗВЕРНУТЬ ▼', 'EXPAND ▼')}</div>
-      </div>
-    `;
+    const remaining = getRemainingForUI();
+    let spent = 0;
+    for(let k in tempAlloc) spent += tempAlloc[k];
+    const allocStr = serverData.points.rows.map(r => {
+      const v = tempAlloc[r.key] || 0;
+      const color = v > 0 ? '#FFD700' : '#8a9aaa';
+      return '<span style="color:' + color + ';font-weight:700">' + r.key + ' ' + v + '</span>';
+    }).join(' • ');
+    panel.innerHTML = '<div class="stat-points-strip" onclick="pointsExpanded=true; renderStatPoints();"><div><span class="stat-points-strip-title">⭐ ОЧКИ • РАСПРЕДЕЛЕНИЕ</span> <span class="stat-points-strip-info">Осталось: <span style="color:' + (remaining>0?'#FFD700':'#8a9aaa') + ';font-weight:700">' + remaining + '</span> • Вложено: <span style="color:' + (spent>0?'#FFD700':'#8a9aaa') + ';font-weight:700">' + spent + '</span> • ' + allocStr + '</span></div><div style="font:700 10px \'JetBrains Mono\',monospace;color:#e6d5a0">РАЗВЕРНУТЬ ▼</div></div>';
     return;
   }
-  let isParryHero = (cur.PARRY||0) > 0 || (VOLAND_HEROES[heroId2]?.st?.PARRY||0) > 0;
-  let remaining = getRemainingForUI();
-  let temp = getTempAlloc();
-  let autoLabel = '';
-  try{
-    if(heroId2==='warrior-f' || heroId2==='warrior-m') autoLabel = volandT('Танк: +30 HP +5 DEF за уровень', 'Tank: +30 HP +5 DEF per level');
-    else if(heroId2==='mage-m' || heroId2==='mage-f') autoLabel = volandT('Маг: +15 DMG +15 MANA за уровень', 'Mage: +15 DMG +15 MANA per level');
-    else if(heroId2==='necro-f' || heroId2==='necro-m') autoLabel = volandT('Некромант: +30 HP +15 MANA за уровень', 'Necromancer: +30 HP +15 MANA per level');
-    else if(heroId2==='archer-f' || heroId2==='archer-m') autoLabel = volandT('Лук: +10 DMG +0,5% CRIT за уровень', 'Bow: +10 DMG +0.5% CRIT per level');
-    else { let a = volandGetClassAutoBonus(heroId2); autoLabel = a.label || ''; }
-  }catch(e){}
-  let critTh = null;
-  try{ critTh = volandGetCritThresholds(heroId2); }catch(e){ critTh = {threshold:30, cap:40}; }
-  let respecUsed = false; try{ respecUsed = volandGetStatRespecUsed(); }catch(e){}
-  let respecCost = 200; try{ respecCost = volandGetStatRespecCost(); }catch(e){}
-  let rows = [
-    {key:'HP', name:'HP', per:volandT('1 очко = +30 HP', '1 point = +30 HP'), max:20},
-    {key:'DEF', name:'DEF', per:volandT('1 очко = +5 DEF', '1 point = +5 DEF'), max:20},
-    {key:'DMG', name:'DMG', per:volandT('1 очко = +10 DMG', '1 point = +10 DMG'), max:20},
-    {key:'MANA', name:'MANA', per:volandT('1 очко = +20 MANA', '1 point = +20 MANA'), max:20},
-    {key:'CRIT', name:'CRIT', per:volandT('1 очко = +0,5% CRIT', '1 point = +0.5% CRIT'), max:20},
-    {key: isParryHero ? 'PARRY' : 'DODGE', name: isParryHero ? 'PARRY' : 'DODGE', per:volandT('1 очко = +0,5% ', '1 point = +0.5% ') + (isParryHero ? 'PARRY' : 'DODGE'), max:20},
-  ];
-  let savedAllocForRows = {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0};
-  try{ savedAllocForRows = volandGetStatAlloc(); }catch(e){}
-  rowsHtml = rows.map(r=>{
-    let v = parseInt(temp[r.key]||0)||0;
-    let savedV = parseInt(savedAllocForRows[r.key]||0)||0;
-    let lockedNote = savedV>0 ? `<br><span style="color:#FFD700;font-size:8px">${volandT('Сохранено: ', 'Saved: ')}${savedV}${volandT(' — снять только через СБРОС', ' — remove only via RESET')}</span>` : '';
-    return `<div class="stat-row"><div class="stat-row-name">${r.name}</div><div class="stat-row-info">${r.per} • ${volandT('Вложено: ', 'Spent: ')}${v} / ${r.max}${lockedNote}<br><span style="color:#6a7a8a">${volandT('Бонус: ', 'Bonus: ')}${r.key==='CRIT'||r.key==='DODGE'||r.key==='PARRY' ? (v*0.5).toFixed(1)+'%' : (r.key==='HP' ? v*30 : r.key==='DEF' ? v*5 : r.key==='DMG' ? v*10 : v*20)}</span></div><div class="stat-row-pts">${v}</div><button class="stat-btn" onclick="changeStatPoint('${r.key}', -1)" ${v<=savedV?'disabled':''} title="${v<=savedV && savedV>0 ? volandT('Сохранённые очки — только через СБРОС', 'Saved points — only via RESET') : ''}">−</button><button class="stat-btn plus" onclick="changeStatPoint('${r.key}', 1)" ${remaining<=0 || v>=r.max ? 'disabled' : ''}>+</button></div>`;
+  const remaining = getRemainingForUI();
+  const rowsHtml = serverData.points.rows.map(r => {
+    const v = tempAlloc[r.key] || 0;
+    const savedV = serverData.points.alloc[r.key] || 0;
+    const lockedNote = savedV > 0 ? '<br><span style="color:#FFD700;font-size:8px">Сохранено: ' + savedV + ' — снять только через СБРОС</span>' : '';
+    return '<div class="stat-row"><div class="stat-row-name">' + r.name + '</div><div class="stat-row-info">' + r.per + ' • Вложено: ' + v + ' / ' + r.max + lockedNote + '<br><span style="color:#6a7a8a">Бонус: ' + r.bonus + '</span></div><div class="stat-row-pts">' + v + '</div><button class="stat-btn" onclick="changeStatPoint(\'' + r.key + '\', -1)" ' + (v <= savedV ? 'disabled' : '') + '>−</button><button class="stat-btn plus" onclick="changeStatPoint(\'' + r.key + '\', 1)" ' + (remaining <= 0 || v >= r.max ? 'disabled' : '') + '>+</button></div>';
   }).join('');
   let hasChanges = false;
-  try{
-    let saved = volandGetStatAlloc();
-    for(let k in temp){ if((parseInt(temp[k]||0)||0) !== (parseInt(saved[k]||0)||0)) hasChanges = true; }
-  }catch(e){}
-  document.getElementById('statPointsPanel').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center"><div class="stat-points-title">${volandT('⭐ ОЧКИ • РАСПРЕДЕЛЕНИЕ', '⭐ POINTS • ALLOCATION')}</div><button class="points-btn secondary" onclick="pointsExpanded=false; renderStatPoints();" style="padding:6px 10px;font-size:9px">${volandT('СВЕРНУТЬ ▲', 'COLLAPSE ▲')}</button></div>
-    <div class="stat-points-sub">${volandT('Осталось очков: ', 'Points left: ')}<b style="color:#FFD700;font-size:12px">${remaining}</b> • ${volandT('Уровень: ', 'Level: ')}${lvlForName} • ${autoLabel}<br>${volandT('Ограничения: ', 'Limits: ')}CRIT — ${volandT('порог ', 'soft cap ')}${critTh.threshold}% / ${volandT('максимум ', 'hard cap ')}${critTh.cap}% • DODGE / PARRY — ${volandT('порог 20% / максимум 30%', 'soft cap 20% / hard cap 30%')} • ${volandT('После порога бонус делится пополам', 'Above soft cap, bonus is halved')}<br>${volandT('Вехи: каждые 10 уровней +1 очко + золото (10 ур. +500 золота, 20 ур. +1000, 30 ур. +1500...)', 'Milestones: every 10 levels +1 point + gold (Lv 10 +500G, Lv 20 +1000G, Lv 30 +1500G...)')}</div>
-    <div style="margin-top:12px">${rowsHtml}</div>
-    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="points-btn" onclick="saveStatPoints()" ${!hasChanges?'disabled':''}>${volandT('СОХРАНИТЬ', 'SAVE')}</button>
-      <button class="points-btn secondary" onclick="resetStatPointsUI()">${respecUsed ? volandT('СБРОС — ', 'RESET — ') + respecCost + 'G' : volandT('СБРОС — БЕСПЛАТНО (1 раз)', 'RESET — FREE (1 time)')}</button>
-    </div>
-    <div id="statPointsMsg" style="margin-top:8px;font:400 9px 'JetBrains Mono',monospace;color:#3ad080"></div>
-  `;
+  for(let k in tempAlloc){ if(tempAlloc[k] !== serverData.points.alloc[k]) hasChanges = true; }
+  panel.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center"><div class="stat-points-title">⭐ ОЧКИ • РАСПРЕДЕЛЕНИЕ</div><button class="points-btn secondary" onclick="pointsExpanded=false; renderStatPoints();" style="padding:6px 10px;font-size:9px">СВЕРНУТЬ ▲</button></div>' +
+    '<div class="stat-points-sub">Осталось очков: <b style="color:#FFD700;font-size:12px">' + remaining + '</b> • Уровень: ' + serverData.level.lvl + ' • ' + serverData.points.autoLabel + '<br>Ограничения: CRIT — порог 30% / максимум 40% • DODGE / PARRY — порог 20% / максимум 30% • После порога бонус делится пополам</div>' +
+    '<div style="margin-top:12px">' + rowsHtml + '</div>' +
+    '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="points-btn" onclick="saveStatPoints()" ' + (!hasChanges ? 'disabled' : '') + '>СОХРАНИТЬ</button><button class="points-btn secondary" onclick="resetStatPointsUI()">СБРОС</button></div>' +
+    '<div id="statPointsMsg" style="margin-top:8px;font:400 9px \'JetBrains Mono\',monospace;color:#3ad080"></div>';
 }
-function changeStatPoint(key, delta){
-  let temp = getTempAlloc();
-  let v = parseInt(temp[key]||0)||0;
-  let nv = v + delta;
-  if(nv<0) return;
-  if(nv>20) return;
-  if(delta<0){
-    // Баг-фикс: сохранённые очки нельзя снять минусиком — только через СБРОС
-    let saved = {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0};
-    try{ saved = volandGetStatAlloc(); }catch(e){}
-    let savedV = parseInt(saved[key]||0)||0;
+function changeStatPoint(key,delta){
+  const v = tempAlloc[key] || 0;
+  const nv = v + delta;
+  if(nv < 0) return;
+  if(nv > 20) return;
+  if(delta < 0){
+    const savedV = serverData.points.alloc[key] || 0;
     if(nv < savedV) return;
   }
-  if(delta>0){
-    let remaining = getRemainingForUI();
-    if(remaining<=0) return;
+  if(delta > 0){
+    if(getRemainingForUI() <= 0) return;
   }
-  temp[key] = nv;
+  tempAlloc[key] = nv;
   renderStatPoints();
 }
-function saveStatPoints(){
-  let temp = getTempAlloc();
-  let res = null;
-  try{ res = volandSpendStatPoints(temp); }catch(e){ res = {ok:false, reason:String(e)}; }
-  let msg = document.getElementById('statPointsMsg');
-  if(res && res.ok){
-    if(msg) msg.textContent = volandT('Сохранено! Перезагружаю...', 'Saved! Reloading...');
-    setTimeout(()=>location.reload(), 500);
+async function saveStatPoints(){
+  const msg = document.getElementById('statPointsMsg');
+  const res = await fetch('/api/page3/points', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ user: getUser(), alloc: tempAlloc }) });
+  const data = await res.json();
+  if(data.ok){
+    if(msg) msg.textContent = 'Сохранено! Перезагружаю...';
+    setTimeout(function(){ location.reload(); }, 500);
   } else {
-    if(msg) { msg.style.color = '#e05050'; msg.textContent = volandT('Ошибка: ', 'Error: ') + (res ? res.reason : volandT('неизвестно', 'unknown')); }
+    if(msg){ msg.style.color = '#e05050'; msg.textContent = 'Ошибка: ' + data.error; }
   }
 }
-function resetStatPointsUI(){
-  let used = false; try{ used = volandGetStatRespecUsed(); }catch(e){}
-  let cost = 200; try{ cost = volandGetStatRespecCost(); }catch(e){}
-  let text = used ? volandT('Сброс стоит ', 'Reset costs ') + cost + volandT('G. Сбросить все очки?', 'G. Reset all points?') : volandT('Первый сброс — бесплатно. Сбросить все очки?', 'First reset is free. Reset all points?');
-  if(!confirm(text)) return;
-  let res = null;
-  try{ res = volandResetStatPoints(); }catch(e){ res = {ok:false, reason:String(e)}; }
-  let msg = document.getElementById('statPointsMsg');
-  if(res && res.ok){
-    if(msg) msg.textContent = volandT('Сброшено! Перезагружаю...', 'Reset! Reloading...');
+async function resetStatPointsUI(){
+  if(!confirm('Сбросить все очки?')) return;
+  const msg = document.getElementById('statPointsMsg');
+  const res = await fetch('/api/page3/points', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ user: getUser(), alloc: {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0} }) });
+  const data = await res.json();
+  if(data.ok){
+    if(msg) msg.textContent = 'Сброшено! Перезагружаю...';
     tempAlloc = null;
-    setTimeout(()=>location.reload(), 500);
+    setTimeout(function(){ location.reload(); }, 500);
   } else {
-    if(msg) { msg.style.color = '#e05050'; msg.textContent = 'Ошибка: ' + (res ? res.reason : 'неизвестно'); }
+    if(msg){ msg.style.color = '#e05050'; msg.textContent = 'Ошибка: ' + data.error; }
   }
 }
-renderStatPoints();
-
-let totalXp = 0;
-try{ totalXp = typeof volandGetXp==='function' ? volandGetXp() : 0; }catch(e){}
-let lvlInfo = typeof volandGetLevelInfo==='function' ? volandGetLevelInfo(totalXp) : {lvl:1,cur:0,need:1000,pct:0,total:totalXp};
-
-function renderBarsStamina(){
-  try{
-    let curHP = cur.HP, curMANA = cur.MANA, curSTAM = 100, maxSTAM = 100, stamPct = 100;
-    try{
-      if(typeof volandGetCurrentHP==='function') curHP = volandGetCurrentHP();
-      if(typeof volandGetCurrentMANA==='function') curMANA = volandGetCurrentMANA();
-      if(typeof volandGetStaminaInfo==='function'){
-        let sinfo = volandGetStaminaInfo();
-        curSTAM = sinfo.cur; maxSTAM = sinfo.max; stamPct = sinfo.pct;
-      } else if(typeof volandGetStamina==='function'){
-        curSTAM = volandGetStamina(); maxSTAM = volandGetStaminaMax();
-        stamPct = Math.round(curSTAM/maxSTAM*100);
-      }
-    }catch(e){}
-    let hpPct = Math.max(0, Math.min(100, Math.round(curHP/cur.HP*100)));
-    let manaPct = Math.max(0, Math.min(100, Math.round(curMANA/cur.MANA*100)));
-    document.getElementById('barsPanel').innerHTML = `
-      <div class="bar-row"><div class="bar-label">HP</div><div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div><div class="bar-text">${curHP} / ${cur.HP}</div></div></div>
-      <div class="bar-row"><div class="bar-label">MANA</div><div class="bar-track"><div class="bar-fill mana" style="width:${manaPct}%"></div><div class="bar-text">${curMANA} / ${cur.MANA}</div></div></div>
-      <div class="bar-row"><div class="bar-label">STAMINA</div><div class="bar-track"><div class="bar-fill stamina" style="width:${stamPct}%"></div><div class="bar-text">${curSTAM} / ${maxSTAM}</div></div></div>
-      <div class="bar-row"><div class="bar-label">XP</div><div class="bar-track"><div class="bar-fill xp" style="width:${lvlInfo.pct}%"></div><div class="bar-text">${lvlInfo.cur} / ${lvlInfo.need}</div></div></div>
-    `;
-  }catch(e){
-    document.getElementById('barsPanel').innerHTML = `
-      <div class="bar-row"><div class="bar-label">HP</div><div class="bar-track"><div class="bar-fill hp" style="width:100%"></div><div class="bar-text">${cur.HP} / ${cur.HP}</div></div></div>
-      <div class="bar-row"><div class="bar-label">MANA</div><div class="bar-track"><div class="bar-fill mana" style="width:100%"></div><div class="bar-text">${cur.MANA} / ${cur.MANA}</div></div></div>
-      <div class="bar-row"><div class="bar-label">STAMINA</div><div class="bar-track"><div class="bar-fill stamina" style="width:100%"></div><div class="bar-text">100 / 100</div></div></div>
-      <div class="bar-row"><div class="bar-label">XP</div><div class="bar-track"><div class="bar-fill xp" style="width:${lvlInfo.pct}%"></div><div class="bar-text">${lvlInfo.cur} / ${lvlInfo.need}</div></div></div>
-    `;
-  }
+function renderBars(){
+  document.getElementById('barsPanel').innerHTML = serverData.bars.map(b => {
+    return '<div class="bar-row"><div class="bar-label">' + b.label + '</div><div class="bar-track"><div class="bar-fill ' + b.kind + '" style="width:' + b.pct + '%"></div><div class="bar-text">' + b.cur + ' / ' + b.max + '</div></div></div>';
+  }).join('');
 }
-renderBarsStamina();
-setInterval(renderBarsStamina, 1000);
-
-
-// 4 new windows
-let playHours = volandGetPlaytimeHours();
-let playMins = (typeof volandGetPlaytimeMinutes==='function' ? volandGetPlaytimeMinutes() : playHours*60);
-let playText = playHours<1 ? '<1h' : playHours+'h';
-let missionsDone = 0, missionsTotal = 51;
-  try{
-    let doneList = (typeof volandGetMissionsDone==='function') ? volandGetMissionsDone() : [];
-    missionsDone = doneList.length;
-    if(typeof VOLAND_MISSIONS!=='undefined' && VOLAND_MISSIONS.length>0) missionsTotal = VOLAND_MISSIONS.length;
-    else if(typeof FALLBACK_MISSIONS!=='undefined' && FALLBACK_MISSIONS.length>0) missionsTotal = FALLBACK_MISSIONS.length;
-  }catch(e){}
-let kills = volandGetKills();
-let pvp = volandGetPvp();
-
-document.getElementById('extraGrid').innerHTML = `
-  <div class="extra-card">
-    <div class="extra-icon">⏱️</div>
-    <div class="extra-label">${volandT('ВРЕМЯ В ИГРЕ', 'TIME PLAYED')}</div>
-    <div class="extra-value">${playText}</div>
-    <div class="extra-sub">${playMins} ${volandT('мин', 'min')} • ${volandT('в игре', 'in game')}</div>
-  </div>
-  <div class="extra-card" onclick="location.href='./page9.html'" style="cursor:pointer">
-    <div class="extra-icon">📜</div>
-    <div class="extra-label">${volandT('МИССИИ', 'MISSIONS')}</div>
-    <div class="extra-value">${missionsDone}/${missionsTotal}</div>
-    <div class="extra-sub">${missionsTotal>0 ? Math.round(missionsDone/missionsTotal*100) : 0}% ${volandT('выполнено', 'completed')}</div>
-  </div>
-  <div class="extra-card">
-    <div class="extra-icon">💀</div>
-    <div class="extra-label">${volandT('УБИЙСТВА МОБОВ', 'MOB KILLS')}</div>
-    <div class="extra-value">${kills}</div>
-    <div class="extra-sub">${volandT('монстров убито', 'monsters slain')}</div>
-  </div>
-  <div class="extra-card">
-    <div class="extra-icon">⚔️</div>
-    <div class="extra-label">${volandT('ПОБЕДЫ В ПВП', 'PVP WINS')}</div>
-    <div class="extra-value">${pvp}</div>
-    <div class="extra-sub">${volandT('побед на арене', 'arena victories')}</div>
-  </div>
-`;
-
-
-let bonusText = Object.keys(bonus).length ? volandT('Бонусы: ', 'Bonuses: ') + Object.entries(bonus).map(([k,v])=>k+'+'+v).join(', ') : volandT('Нет экипированных предметов — иди в BAG', 'No equipped items — go to BAG');
-
+function renderExtra(){
+  document.getElementById('extraGrid').innerHTML = serverData.extra.map(e => {
+    const click = e.link ? ' onclick="location.href=\'' + e.link + '\'" style="cursor:pointer"' : '';
+    return '<div class="extra-card"' + click + '><div class="extra-icon">' + e.icon + '</div><div class="extra-label">' + e.label + '</div><div class="extra-value">' + e.value + '</div><div class="extra-sub">' + e.sub + '</div></div>';
+  }).join('');
+}
+async function initPage(){
+  const user = getUser();
+  const res = await fetch('/api/page3?user=' + encodeURIComponent(user));
+  const data = await res.json();
+  if(!data.ok){ location.href = './page2.html'; return; }
+  serverData = data;
+  tempAlloc = {};
+  for(let k in data.points.alloc) tempAlloc[k] = data.points.alloc[k];
+  renderHero();
+  renderStatsGrid();
+  renderStatPoints();
+  renderBars();
+  renderExtra();
+}
+initPage();
 </script>
-
-
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
   let path=location.pathname.toLowerCase();
@@ -320,7 +174,5 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 });
 </script>
-
-<script src="./assets/js/nav.js"></script>
-</body>
+<script src="./assets/js/nav.js"></script></body>
 </html>
