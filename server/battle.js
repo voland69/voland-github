@@ -1185,7 +1185,7 @@ function handleWin(battle){
     if(!save.boss_kills_data || save.boss_kills_data.date!==today) save.boss_kills_data = {date:today, kills:{}};
     save.boss_kills_data.kills[String(l)] = (parseInt(save.boss_kills_data.kills[String(l)]||0)||0)+1;
   }
-  if(battle.lastActionIdx===4) ms.ult_uses = (ms.ult_uses||0)+1;
+  // ульта уже посчитана в doAction при каждом использовании
   ms.win_streak = (ms.win_streak||0)+1;
   if(ms.win_streak > (ms.max_win_streak||0)) ms.max_win_streak = ms.win_streak;
   save.mission_stats = ms;
@@ -1232,6 +1232,13 @@ function doAction(battle, idx){
   var p = battle.player;
   var e = battle.enemy;
   battle.lastActionIdx = idx;
+  if(idx===4){
+    try{
+      var _ms = ensureMissionStats(battle.save);
+      _ms.ult_uses = (_ms.ult_uses||0)+1;
+      battle.save.mission_stats = _ms;
+    }catch(e){}
+  }
   if(p.hp<=0){ handleLose(battle); return {ok:true, state:getPublicState(battle)}; }
   if(e.hp<=0){ handleWin(battle); return {ok:true, state:getPublicState(battle)}; }
   // Ход игрока

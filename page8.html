@@ -24,7 +24,7 @@
 </div>
 </div>
 <div class="modal-overlay" id="leaveModal"><div class="modal"><div style="font-size:36px">⚠️</div><div class="modal-title">ПОКИНУТЬ БОЙ??</div><div class="modal-sub">Вы хотите покинуть бой??<br>Текущие HP и мана сохранятся.</div><div class="modal-btns"><button class="btn" onclick="hideLeaveModal()">✕ НЕТ, ОСТАТЬСЯ</button><button class="btn gold" onclick="confirmLeaveBattle()">✓ ДА, ВЫЙТИ</button></div></div></div>
-<div class="modal-overlay" id="victoryModal"><div class="modal"><div id="modalIcon" style="font-size:36px">🏆</div><div class="modal-title" id="modalTitle">ПОБЕДА!</div><div class="modal-sub" id="modalSub">Ты победил</div><div class="rewards" id="victoryRewards"><div class="reward"><div><img src="./assets/ui/loot/gold.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val gold" id="rewGold">+0</div><div class="reward-guild" id="rewGoldGuild"></div><div class="reward-lbl">GOLD</div></div><div class="reward"><div>⭐</div><div class="reward-val xp" id="rewXp">+0</div><div class="reward-guild" id="rewXpGuild"></div><div class="reward-lbl">XP</div></div><div id="lootBoxes" style="display:contents"><div class="reward"><div><img src="./assets/ui/loot/essence.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val" id="rewLoot">0</div><div class="reward-lbl" id="noLootLbl">Нет лута</div></div></div></div><div class="modal-btns"><button class="btn" id="btnAgain" onclick="volandAgain()">✕ БИТЬ СНОВА</button><button class="btn gold" onclick="let _loc=getLocStage().loc; location.href='./page7.html?user='+encodeURIComponent(getUser().username)+'&loc='+_loc">✓ <span id="btnToMobsLbl">К МОБАМ</span></button></div></div></div>
+<div class="modal-overlay" id="victoryModal"><div class="modal"><div id="modalIcon" style="font-size:36px">🏆</div><div class="modal-title" id="modalTitle">ПОБЕДА!</div><div class="modal-sub" id="modalSub">Ты победил</div><div class="rewards" id="victoryRewards"><div class="reward"><div><img src="./assets/ui/loot/gold.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val gold" id="rewGold">+0</div><div class="reward-guild" id="rewGoldGuild"></div><div class="reward-lbl">GOLD</div></div><div class="reward"><div>⭐</div><div class="reward-val xp" id="rewXp">+0</div><div class="reward-guild" id="rewXpGuild"></div><div class="reward-lbl">XP</div></div><div id="lootBoxes" style="display:contents"></div></div><div class="modal-btns"><button class="btn" id="btnAgain" onclick="volandAgain()">✕ БИТЬ СНОВА</button><button class="btn gold" onclick="let _loc=getLocStage().loc; location.href='./page7.html?user='+encodeURIComponent(getUser().username)+'&loc='+_loc">✓ <span id="btnToMobsLbl">К МОБАМ</span></button></div></div></div>
 
 <script src="./assets/js/nav.js"></script>
 <script>
@@ -194,21 +194,42 @@ function renderState(state){
     document.getElementById('modalSub').textContent = state.result==='win' ? 'Ты победил' : 'Ты проиграл';
     document.getElementById('rewGold').textContent = '+' + (r.gold||0);
     document.getElementById('rewXp').textContent = '+' + (r.xp||0);
-    let lootCount = 0;
-    if(r.drops){
-      lootCount = (r.drops.resources||[]).length + (r.drops.potions||[]).length;
-      var _lootParts = [];
-      if(r.drops.resources && r.drops.resources.length>0){
-        _lootParts = _lootParts.concat(r.drops.resources.map(function(x){ return x.id + ' x' + x.count; }));
+    // Каждый ресурс — своё окошко со своей иконкой, зелья — тоже своё
+    var lootEl = document.getElementById('lootBoxes');
+    if(lootEl){
+      lootEl.innerHTML = '';
+      var resNames = {quartz:'КВАРЦ', wood:'ДЕРЕВО', diamond:'АЛМАЗ', fang:'КЛЫК', essence:'ЭССЕНЦИЯ', water:'ВОДА', stone:'КАМЕНЬ', bone:'КОСТЬ', gold:'ЗОЛОТО'};
+      var hasLoot = false;
+      if(r.drops && r.drops.resources){
+        r.drops.resources.forEach(function(x){
+          hasLoot = true;
+          var div = document.createElement('div');
+          div.className = 'reward';
+          div.innerHTML = '<div><img src="./assets/ui/loot/' + x.id + '.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val">x' + (x.count||1) + '</div><div class="reward-lbl">' + (resNames[x.id] || String(x.id).toUpperCase()) + '</div>';
+          lootEl.appendChild(div);
+        });
       }
-      if(r.drops.potions && r.drops.potions.length>0){
-        _lootParts = _lootParts.concat(r.drops.potions.map(function(x){ return x.id + ' x' + (x.count||1); }));
+      if(r.drops && r.drops.potions){
+        r.drops.potions.forEach(function(x){
+          hasLoot = true;
+          var pid = String(x.id||'').replace('potion-','');
+          var parts = pid.split('-');
+          var pType = parts[0] || 'hp';
+          var pSize = parts[1] || 'xs';
+          var pName = (pType==='hp' ? 'ЗЕЛЬЕ HP' : pType==='mana' ? 'ЗЕЛЬЕ MANA' : 'ЗЕЛЬЕ STAM') + ' ' + pSize.toUpperCase();
+          var div2 = document.createElement('div');
+          div2.className = 'reward';
+          div2.innerHTML = '<div><img src="./assets/ui/potions/' + pid + '.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val">x' + (x.count||1) + '</div><div class="reward-lbl">' + pName + '</div>';
+          lootEl.appendChild(div2);
+        });
       }
-      if(_lootParts.length>0){
-        document.getElementById('noLootLbl').textContent = _lootParts.join(', ');
+      if(!hasLoot){
+        var empty = document.createElement('div');
+        empty.className = 'reward';
+        empty.innerHTML = '<div style="font-size:28px">📦</div><div class="reward-val">0</div><div class="reward-lbl">Нет лута</div>';
+        lootEl.appendChild(empty);
       }
     }
-    document.getElementById('rewLoot').textContent = lootCount;
     if(r.levelUp && r.levelUp.leveled) document.getElementById('modalSub').textContent += ' • Новый уровень: ' + r.levelUp.newLvl;
     modal.classList.add('show');
   } else {

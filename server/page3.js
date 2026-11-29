@@ -145,11 +145,35 @@ function buildPage3(username, userData, active, helpers){
     { label: 'STAMINA', kind: 'stamina', cur: curSTAM, max: maxSTAM, pct: pctOf(curSTAM, maxSTAM) },
     { label: 'XP', kind: 'xp', cur: lvlInfo.cur, max: lvlInfo.need, pct: lvlInfo.pct }
   ];
-  const missionsDone = Array.isArray(active.missions_done) ? active.missions_done.length : (Array.isArray(active.missionsDone) ? active.missionsDone.length : 0);
-  const missionsTotal = 40;
+  // Миссии: берём объединение обоих полей, иначе клейм из page9 не виден
+  const _doneSet = new Set();
+  if (Array.isArray(active.missions_done)) active.missions_done.forEach(function(x){ _doneSet.add(parseInt(x)); });
+  if (Array.isArray(active.missionsDone)) active.missionsDone.forEach(function(x){ _doneSet.add(parseInt(x)); });
+  if (Array.isArray(active.doneMissions)) active.doneMissions.forEach(function(x){ _doneSet.add(parseInt(x)); });
+  const missionsDone = _doneSet.size;
+  const missionsTotal = 51;
   const kills = typeof active.kills === 'number' ? active.kills : 0;
   const pvp = typeof active.pvp === 'number' ? active.pvp : 0;
-  const playMins = typeof active.playMinutes === 'number' ? active.playMinutes : 0;
+  // Время в игре: добавляем время с прошлого захода на страницу 3
+  let playMins = typeof active.playMinutes === 'number' ? active.playMinutes : 0;
+  try{
+    const nowMs = Date.now();
+    const lastMs = typeof active.lastPlayUpdate === 'number' ? active.lastPlayUpdate : null;
+    if(lastMs){
+      let deltaMs = nowMs - lastMs;
+      if(deltaMs < 0) deltaMs = 0;
+      let addMin = 0;
+      if(deltaMs > 30*60*1000){ addMin = 1; } // вернулся после долгого перерыва — считаем как заход, а не как сутки игры
+      else { addMin = Math.floor(deltaMs / 60000); }
+      if(addMin > 0){
+        playMins = playMins + addMin;
+        active.playMinutes = playMins;
+        try{ if(helpers.battleSaveUserData) helpers.battleSaveUserData(username, userData); }catch(e){}
+      }
+    }
+    active.lastPlayUpdate = nowMs;
+    try{ if(helpers.battleSaveUserData) helpers.battleSaveUserData(username, userData); }catch(e){}
+  }catch(e){}
   const playText = playMins < 60 ? '<1h' : Math.floor(playMins / 60) + 'h';
   const extra = [
     { icon: '⏱', label: 'ВРЕМЯ В ИГРЕ', value: playText, sub: playMins + ' мин • в игре', link: '' },

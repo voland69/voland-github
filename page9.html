@@ -3,17 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VOLAND - MISSIONS</title>
+<title>ВОЛАНД - МИССИИ</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/nav.css">
-<style>*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}.wrap{position:fixed;inset:0;display:flex;z-index:2}.center{flex:1;padding:20px;overflow:auto;display:flex;flex-direction:column;align-items:center}.miss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:1100px;margin-top:16px}.miss-card{background:rgba(20,26,34,.9);border:1px solid rgba(122,144,168,.2);border-radius:12px;padding:14px;transition:.2s}.miss-card:hover{border-color:#e6d5a0;transform:translateY(-2px)}.miss-card.done{border-color:#3ad080;opacity:.6}.miss-card.locked{opacity:.9;background:rgba(18,18,18,.9);border-style:dashed;pointer-events:none}.miss-card.ready{border-color:#e6d5a0;box-shadow:0 0 18px rgba(230,213,160,.4)}.miss-card.progress{border-color:#5a6a7a;opacity:.85}.claim-btn{margin-top:10px;width:100%;height:32px;background:linear-gradient(180deg,#e6d5a0,#c9b86e);border:1px solid #e6d5a0;border-radius:8px;color:#0a0e14;font:800 10px 'JetBrains Mono',monospace;cursor:pointer}.claim-btn:disabled{background:#2a2a2a;border-color:#444;color:#666;cursor:not-allowed}.miss-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.miss-icon{font-size:22px}.miss-title{font:700 12px 'Cinzel Decorative',serif;color:#e6d5a0}.miss-desc{font-size:11px;color:#a8a090;margin:6px 0}.miss-reward{font-size:10px;color:#ffd700}.miss-progress{margin-top:8px;height:6px;background:#1a1a1a;border-radius:3px;overflow:hidden}.miss-progress-fill{height:100%;background:linear-gradient(90deg,#e6d5a0,#c9b86e);transition:.3s}.miss-progress-text{font-size:9px;color:#8a9aaa;margin-top:4px;font-family:'JetBrains Mono',monospace}.main,.center,.center-col,.hero-panel{
-  position:relative !important;
-  z-index:1 !important;
-}.wrap{
-  display:flex !important;
-  position:fixed !important;
-  inset:0 !important;
-}.right{width:200px;min-width:200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}</style>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.wrap{position:fixed;inset:0;display:flex;z-index:2}
+.center{flex:1;padding:20px;overflow:auto;display:flex;flex-direction:column;align-items:center}
+.miss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:1100px;margin-top:16px}
+.miss-card{background:rgba(20,26,34,.9);border:1px solid rgba(122,144,168,.2);border-radius:12px;padding:14px;transition:.2s}
+.miss-card:hover{border-color:#e6d5a0;transform:translateY(-2px)}
+.miss-card.done{border-color:#3ad080;opacity:.6}
+.miss-card.locked{opacity:.9;background:rgba(18,18,18,.9);border-style:dashed;pointer-events:none}
+.miss-card.ready{border-color:#e6d5a0;box-shadow:0 0 18px rgba(230,213,160,.4)}
+.miss-card.progress{border-color:#5a6a7a;opacity:.85}
+.claim-btn{margin-top:10px;width:100%;height:32px;background:linear-gradient(180deg,#e6d5a0,#c9b86e);border:1px solid #e6d5a0;border-radius:8px;color:#0a0e14;font:800 10px 'JetBrains Mono',monospace;cursor:pointer}
+.claim-btn:disabled{background:#2a2a2a;border-color:#444;color:#666;cursor:not-allowed}
+.miss-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.miss-icon{font-size:22px}
+.miss-title{font:700 12px 'Cinzel Decorative',serif;color:#e6d5a0}
+.miss-desc{font-size:11px;color:#a8a090;margin:6px 0}
+.miss-reward{font-size:10px;color:#ffd700}
+.miss-progress{margin-top:8px;height:6px;background:#1a1a1a;border-radius:3px;overflow:hidden}
+.miss-progress-fill{height:100%;background:linear-gradient(90deg,#e6d5a0,#c9b86e);transition:.3s}
+.miss-progress-text{font-size:9px;color:#8a9aaa;margin-top:4px;font-family:'JetBrains Mono',monospace}
+.main,.center,.center-col,.hero-panel{position:relative !important;z-index:1 !important}
+.wrap{display:flex !important;position:fixed !important;inset:0 !important}
+.right{width:200px;min-width:200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}
+.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}
+.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}
+.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}
+.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}
+.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}
+.claim-overlay{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center}
+.claim-overlay.show{display:flex}
+.claim-box{background:rgba(20,26,34,.98);border:1px solid #e6d5a0;border-radius:14px;padding:24px 28px;max-width:340px;width:90%;text-align:center;box-shadow:0 0 30px rgba(230,213,160,.35)}
+.claim-box h2{font:900 18px 'Cinzel Decorative',serif;color:#e6d5a0;margin-bottom:10px}
+.claim-box p{font-size:12px;color:#d8d2b8;line-height:1.5;margin-bottom:16px}
+.claim-ok{width:100%;height:36px;background:linear-gradient(180deg,#e6d5a0,#c9b86e);border:1px solid #e6d5a0;border-radius:8px;color:#0a0e14;font:800 12px 'JetBrains Mono',monospace;cursor:pointer}
+.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -21,184 +55,106 @@
 <div class="left-nav" id="voland-nav"></div>
 <div class="center">
 <h1 style="font:900 24px 'Cinzel Decorative';color:#e6d5a0">МИССИИ • 51</h1>
-<div id="missGrid" class="miss-grid"></div>
+<div id="missGrid" class="miss-grid"><div style="padding:20px;color:#8a9aaa">Загрузка с сервера</div></div>
 </div>
 <div class="right">
-<div class="chat-header"><div class="dot"></div><div class="chat-title">CHAT</div></div>
-<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат — заглушка. Мультиплеер будет с сервером.</div></div>
+<div class="chat-header"><div class="dot"></div><div class="chat-title">ЧАТ</div></div>
+<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат, заглушка. Мультиплеер будет с сервером.</div></div>
 <div class="chat-input"><input id="chatIn" placeholder="..."><button id="chatBtn">▶</button></div>
 </div>
 </div>
-<script>(function(){var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');if(!b||!i||!body)return;function send(){var v=i.value.trim();if(!v)return;var d=document.createElement('div');d.className='sys-msg';d.textContent='Ты: '+v;body.appendChild(d);body.scrollTop=9999;i.value='';}b.onclick=send;i.addEventListener('keydown',function(e){if(e.key==='Enter')send();});})();</script>
-<script src="./assets/js/lang.js"></script>
-<script src="./assets/js/config.js"></script>
-<script src="./assets/js/db/heroes.js"></script>
-<script src="./assets/js/db/tiers.js"></script>
-<script src="./assets/js/db/resources.js"></script>
-<script src="./assets/js/db/items.js"></script>
-<script src="./assets/js/db/starter.js"></script>
-<script src="./assets/js/db/locations.js"></script>
-<script src="./assets/js/db/enemies.js"></script>
-<script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
+<div class="claim-overlay" id="claimOverlay"><div class="claim-box"><h2 id="claimTitle">НАГРАДА</h2><p id="claimText"></p><button class="claim-ok" onclick="closeClaimModal()">OK</button></div></div>
 <script>
-const FALLBACK_MISSIONS=[
-// --- DESERT — ПЕСЧАНАЯ РЕЗНЯ — 5+10 за моба ---
- {id:1, name:'ПЕСЧАНАЯ РЕЗНЯ I', eng:'Sand Slayer I', icon:'🏜️', chain:'desert', prev:null, type:'kill_mob', loc:1, target:20, reward:{gold:100,xp:200}, desc:'Убей 20 мобов в Пустыне'},
- {id:2, name:'ПЕСЧАНАЯ РЕЗНЯ II', eng:'Sand Slayer II', icon:'🏜️', chain:'desert', prev:1, type:'kill_mob', loc:1, target:50, reward:{gold:250,xp:500}, desc:'Убей 50 мобов в Пустыне'},
- {id:3, name:'ПЕСЧАНАЯ РЕЗНЯ III', eng:'Sand Slayer III', icon:'🏜️', chain:'desert', prev:2, type:'kill_mob', loc:1, target:100, reward:{gold:500,xp:1000,title:'ПЕСЧАНЫЙ СТРАННИК',titleColor:'green'}, desc:'Убей 100 мобов в Пустыне'},
- {id:4, name:'ПЕСЧАНАЯ РЕЗНЯ IV', eng:'Sand Slayer IV', icon:'🏜️', chain:'desert', prev:3, type:'kill_mob', loc:1, target:200, reward:{gold:1000,xp:2000,title:'ПЕСЧАНЫЙ ОХОТНИК',titleColor:'blue'}, desc:'Убей 200 мобов в Пустыне'},
- {id:5, name:'ПЕСЧАНАЯ РЕЗНЯ V', eng:'Sand Slayer V', icon:'🏜️', chain:'desert', prev:4, type:'kill_mob', loc:1, target:300, reward:{gold:1500,xp:3000,title:'ПЕСЧАНЫЙ ДЕМОН',titleColor:'red'}, desc:'Убей 300 мобов в Пустыне'},
- {id:6, name:'ПЕСЧАНАЯ РЕЗНЯ VI', eng:'Sand Slayer VI', icon:'🏜️', chain:'desert', prev:5, type:'kill_mob', loc:1, target:500, reward:{gold:2500,xp:5000,title:'ВЛАДЫКА ПУСТЫНИ',titleColor:'yellow'}, desc:'Убей 500 мобов в Пустыне'},
- // --- FOREST — ЛЕСНОЙ ОХОТНИК — 10+15 за моба ---
- {id:7, name:'ЛЕСНОЙ ОХОТНИК I', eng:'Forest Hunter I', icon:'🌲', chain:'forest', prev:null, type:'kill_mob', loc:2, target:20, reward:{gold:200,xp:300}, desc:'Убей 20 мобов в Темном Лесу'},
- {id:8, name:'ЛЕСНОЙ ОХОТНИК II', eng:'Forest Hunter II', icon:'🌲', chain:'forest', prev:7, type:'kill_mob', loc:2, target:50, reward:{gold:500,xp:750}, desc:'Убей 50 мобов в Темном Лесу'},
- {id:9, name:'ЛЕСНОЙ ОХОТНИК III', eng:'Forest Hunter III', icon:'🌲', chain:'forest', prev:8, type:'kill_mob', loc:2, target:100, reward:{gold:1000,xp:1500,title:'ЛЕСНОЙ СТРАННИК',titleColor:'green'}, desc:'Убей 100 мобов в Темном Лесу'},
- {id:10, name:'ЛЕСНОЙ ОХОТНИК IV', eng:'Forest Hunter IV', icon:'🌲', chain:'forest', prev:9, type:'kill_mob', loc:2, target:200, reward:{gold:2000,xp:3000,title:'ЛЕСНОЙ ОХОТНИК',titleColor:'blue'}, desc:'Убей 200 мобов в Темном Лесу'},
- {id:11, name:'ЛЕСНОЙ ОХОТНИК V', eng:'Forest Hunter V', icon:'🌲', chain:'forest', prev:10, type:'kill_mob', loc:2, target:300, reward:{gold:3000,xp:4500,title:'ЛЕСНОЙ ПРИЗРАК',titleColor:'red'}, desc:'Убей 300 мобов в Темном Лесу'},
- {id:12, name:'ЛЕСНОЙ ОХОТНИК VI', eng:'Forest Hunter VI', icon:'🌲', chain:'forest', prev:11, type:'kill_mob', loc:2, target:500, reward:{gold:5000,xp:7500,title:'ВЛАДЫКА ЛЕСА',titleColor:'yellow'}, desc:'Убей 500 мобов в Темном Лесу'},
- // --- FROST — МОРОЗНЫЙ УБИЙЦА — 13+20 за моба ---
- {id:13, name:'МОРОЗНЫЙ УБИЙЦА I', eng:'Frost Slayer I', icon:'❄️', chain:'frost', prev:null, type:'kill_mob', loc:3, target:20, reward:{gold:260,xp:400}, desc:'Убей 20 мобов в Ледяных Землях'},
- {id:14, name:'МОРОЗНЫЙ УБИЙЦА II', eng:'Frost Slayer II', icon:'❄️', chain:'frost', prev:13, type:'kill_mob', loc:3, target:50, reward:{gold:650,xp:1000}, desc:'Убей 50 мобов в Ледяных Землях'},
- {id:15, name:'МОРОЗНЫЙ УБИЙЦА III', eng:'Frost Slayer III', icon:'❄️', chain:'frost', prev:14, type:'kill_mob', loc:3, target:100, reward:{gold:1300,xp:2000,title:'ЛЕДЯНОЙ СТРАННИК',titleColor:'green'}, desc:'Убей 100 мобов в Ледяных Землях'},
- {id:16, name:'МОРОЗНЫЙ УБИЙЦА IV', eng:'Frost Slayer IV', icon:'❄️', chain:'frost', prev:15, type:'kill_mob', loc:3, target:200, reward:{gold:2600,xp:4000,title:'ЛЕДЯНОЙ ВОИН',titleColor:'blue'}, desc:'Убей 200 мобов в Ледяных Землях'},
- {id:17, name:'МОРОЗНЫЙ УБИЙЦА V', eng:'Frost Slayer V', icon:'❄️', chain:'frost', prev:16, type:'kill_mob', loc:3, target:300, reward:{gold:3900,xp:6000,title:'ЛЕДЯНОЙ ПАЛАЧ',titleColor:'red'}, desc:'Убей 300 мобов в Ледяных Землях'},
- {id:18, name:'МОРОЗНЫЙ УБИЙЦА VI', eng:'Frost Slayer VI', icon:'❄️', chain:'frost', prev:17, type:'kill_mob', loc:3, target:500, reward:{gold:6500,xp:10000,title:'ВЛАДЫКА ЛЬДА',titleColor:'yellow'}, desc:'Убей 500 мобов в Ледяных Землях'},
- // --- SWAMP — БОЛОТНЫЙ ОХОТНИК — 15+25 за моба ---
- {id:19, name:'БОЛОТНЫЙ ОХОТНИК I', eng:'Swamp Hunter I', icon:'🐊', chain:'swamp', prev:null, type:'kill_mob', loc:4, target:20, reward:{gold:300,xp:500}, desc:'Убей 20 мобов в Болоте'},
- {id:20, name:'БОЛОТНЫЙ ОХОТНИК II', eng:'Swamp Hunter II', icon:'🐊', chain:'swamp', prev:19, type:'kill_mob', loc:4, target:50, reward:{gold:750,xp:1250}, desc:'Убей 50 мобов в Болоте'},
- {id:21, name:'БОЛОТНЫЙ ОХОТНИК III', eng:'Swamp Hunter III', icon:'🐊', chain:'swamp', prev:20, type:'kill_mob', loc:4, target:100, reward:{gold:1500,xp:2500,title:'ТОПНИК',titleColor:'green'}, desc:'Убей 100 мобов в Болоте'},
- {id:22, name:'БОЛОТНЫЙ ОХОТНИК IV', eng:'Swamp Hunter IV', icon:'🐊', chain:'swamp', prev:21, type:'kill_mob', loc:4, target:200, reward:{gold:3000,xp:5000,title:'ЯДОВИТЫЙ ДУХ',titleColor:'blue'}, desc:'Убей 200 мобов в Болоте'},
- {id:23, name:'БОЛОТНЫЙ ОХОТНИК V', eng:'Swamp Hunter V', icon:'🐊', chain:'swamp', prev:22, type:'kill_mob', loc:4, target:300, reward:{gold:4500,xp:7500,title:'КОШМАР БОЛОТА',titleColor:'red'}, desc:'Убей 300 мобов в Болоте'},
- {id:24, name:'БОЛОТНЫЙ ОХОТНИК VI', eng:'Swamp Hunter VI', icon:'🐊', chain:'swamp', prev:23, type:'kill_mob', loc:4, target:500, reward:{gold:7500,xp:12500,title:'ВЛАДЫКА БОЛОТА',titleColor:'yellow'}, desc:'Убей 500 мобов в Болоте'},
- // --- VOLCANO — ОГНЕННЫЙ ОХОТНИК — 20+35 за моба ---
- {id:25, name:'ОГНЕННЫЙ ОХОТНИК I', eng:'Fire Hunter I', icon:'🌋', chain:'volcano', prev:null, type:'kill_mob', loc:5, target:20, reward:{gold:400,xp:700}, desc:'Убей 20 мобов в Вулкане'},
- {id:26, name:'ОГНЕННЫЙ ОХОТНИК II', eng:'Fire Hunter II', icon:'🌋', chain:'volcano', prev:25, type:'kill_mob', loc:5, target:50, reward:{gold:1000,xp:1750}, desc:'Убей 50 мобов в Вулкане'},
- {id:27, name:'ОГНЕННЫЙ ОХОТНИК III', eng:'Fire Hunter III', icon:'🌋', chain:'volcano', prev:26, type:'kill_mob', loc:5, target:100, reward:{gold:2000,xp:3500,title:'ДИТЯ МАГМЫ',titleColor:'green'}, desc:'Убей 100 мобов в Вулкане'},
- {id:28, name:'ОГНЕННЫЙ ОХОТНИК IV', eng:'Fire Hunter IV', icon:'🌋', chain:'volcano', prev:27, type:'kill_mob', loc:5, target:200, reward:{gold:4000,xp:7000,title:'КУЗНЕЦ ОГНЯ',titleColor:'blue'}, desc:'Убей 200 мобов в Вулкане'},
- {id:29, name:'ОГНЕННЫЙ ОХОТНИК V', eng:'Fire Hunter V', icon:'🌋', chain:'volcano', prev:28, type:'kill_mob', loc:5, target:300, reward:{gold:6000,xp:10500,title:'СЕРДЦЕ ВУЛКАНА',titleColor:'red'}, desc:'Убей 300 мобов в Вулкане'},
- {id:30, name:'ОГНЕННЫЙ ОХОТНИК VI', eng:'Fire Hunter VI', icon:'🌋', chain:'volcano', prev:29, type:'kill_mob', loc:5, target:500, reward:{gold:10000,xp:17500,title:'ВЛАДЫКА ВУЛКАНА',titleColor:'yellow'}, desc:'Убей 500 мобов в Вулкане'},
- // --- RUINS — СТРАЖ РУИН — 25+50 за моба ---
- {id:31, name:'СТРАЖ РУИН I', eng:'Ruin Guardian I', icon:'🏛️', chain:'ruins', prev:null, type:'kill_mob', loc:6, target:20, reward:{gold:500,xp:1000}, desc:'Убей 20 мобов в Руинах'},
- {id:32, name:'СТРАЖ РУИН II', eng:'Ruin Guardian II', icon:'🏛️', chain:'ruins', prev:31, type:'kill_mob', loc:6, target:50, reward:{gold:1250,xp:2500}, desc:'Убей 50 мобов в Руинах'},
- {id:33, name:'СТРАЖ РУИН III', eng:'Ruin Guardian III', icon:'🏛️', chain:'ruins', prev:32, type:'kill_mob', loc:6, target:100, reward:{gold:2500,xp:5000,title:'КОСТЯНОЙ СТРАЖ',titleColor:'green'}, desc:'Убей 100 мобов в Руинах'},
- {id:34, name:'СТРАЖ РУИН IV', eng:'Ruin Guardian IV', icon:'🏛️', chain:'ruins', prev:33, type:'kill_mob', loc:6, target:200, reward:{gold:5000,xp:10000,title:'РЫЦАРЬ РУИН',titleColor:'blue'}, desc:'Убей 200 мобов в Руинах'},
- {id:35, name:'СТРАЖ РУИН V', eng:'Ruin Guardian V', icon:'🏛️', chain:'ruins', prev:34, type:'kill_mob', loc:6, target:300, reward:{gold:7500,xp:15000,title:'ПОВЕЛИТЕЛЬ КОСТЕЙ',titleColor:'red'}, desc:'Убей 300 мобов в Руинах'},
- {id:36, name:'СТРАЖ РУИН VI', eng:'Ruin Guardian VI', icon:'🏛️', chain:'ruins', prev:35, type:'kill_mob', loc:6, target:500, reward:{gold:12500,xp:25000,title:'ВЛАДЫКА РУИН',titleColor:'yellow'}, desc:'Убей 500 мобов в Руинах'},
- // --- BOSS ---
- {id:37, name:'ПЕРВЫЙ ТРОФЕЙ', eng:'First Trophy', icon:'👹', chain:'boss', prev:null, type:'kill_boss', target:1, reward:{gold:200,xp:500}, desc:'Убей 1 босса'},
- {id:38, name:'ОХОТНИК НА БОССОВ', eng:'Boss Hunter', icon:'💀', chain:'boss', prev:37, type:'kill_boss_diff', target:3, reward:{gold:400,xp:1000}, desc:'Убей 3 разных боссов'},
- {id:39, name:'ПОВЕЛИТЕЛЬ БОССОВ', eng:'Boss Lord', icon:'👑', chain:'boss', prev:38, type:'kill_boss_diff', target:6, reward:{gold:1000,xp:2500,title:'Убийца Титанов'}, desc:'Убей 6 разных боссов'},
- // --- LOGIN ---
- {id:40, name:'НОВИЧОК', eng:'Newcomer', icon:'📅', chain:'login', prev:null, type:'login', target:7, reward:{gold:500,xp:500}, desc:'Зайди 7 разных дней в игру'},
- {id:41, name:'ВЕТЕРАН', eng:'Veteran', icon:'📅', chain:'login', prev:40, type:'login', target:30, reward:{gold:2000,xp:2000,title:'Ветеран VOLAND'}, desc:'Зайди 30 разных дней'},
- // --- EQUIP — по тирам ---
- {id:42, name:'СОБИРАТЕЛЬ', eng:'Collector', icon:'🟢', chain:'equip', prev:null, type:'collect_green', target:5, reward:{gold:1000,xp:1000}, desc:'Собери хотя бы 5 предметов экипировки зеленого тира'},
- {id:43, name:'КОЛЛЕКЦИОНЕР', eng:'Hoarder', icon:'🔵', chain:'equip', prev:42, type:'collect_blue', target:4, reward:{gold:2000,xp:2000}, desc:'Собери хотя бы 4 предмета синего тира'},
- {id:44, name:'ХРАНИТЕЛИ', eng:'Keepers', icon:'🔴', chain:'equip', prev:43, type:'collect_red', target:3, reward:{gold:3000,xp:3000}, desc:'Собери хотя бы 3 предмета красного тира'},
- {id:45, name:'ЛЕГЕНДА', eng:'Legend', icon:'🟣', chain:'equip', prev:44, type:'collect_gold', target:1, reward:{gold:5000,xp:5000}, desc:'Собери 1 предмет золотого тира'},
- // --- ULT — ульта на T, 6 фаз, та же логика 7+18 ---
- {id:46, name:'УЧЕНИК МАГИИ I', eng:'Apprentice I', icon:'🌌', chain:'ult', prev:null, type:'ult', target:20, reward:{gold:150,xp:400}, desc:'Используй ульту (T) 20 раз'},
- {id:47, name:'УЧЕНИК МАГИИ II', eng:'Apprentice II', icon:'🌌', chain:'ult', prev:46, type:'ult', target:50, reward:{gold:350,xp:900}, desc:'Используй ульту (T) 50 раз'},
- {id:48, name:'УЧЕНИК МАГИИ III', eng:'Apprentice III', icon:'🌌', chain:'ult', prev:47, type:'ult', target:100, reward:{gold:700,xp:1800,title:'Архимаг'}, desc:'Используй ульту (T) 100 раз'},
- {id:49, name:'УЧЕНИК МАГИИ IV', eng:'Apprentice IV', icon:'🌌', chain:'ult', prev:48, type:'ult', target:300, reward:{gold:2100,xp:5400}, desc:'Используй ульту (T) 300 раз'},
- {id:50, name:'УЧЕНИК МАГИИ V', eng:'Apprentice V', icon:'🌌', chain:'ult', prev:49, type:'ult', target:600, reward:{gold:4200,xp:10800}, desc:'Используй ульту (T) 600 раз'},
- {id:51, name:'УЧЕНИК МАГИИ VI', eng:'Apprentice VI', icon:'🌌', chain:'ult', prev:50, type:'ult', target:1000, reward:{gold:7000,xp:18000}, desc:'Используй ульту (T) 1000 раз'},
-];
-function getMissions(){try{if(typeof VOLAND_MISSIONS!=='undefined'&&VOLAND_MISSIONS.length>0)return VOLAND_MISSIONS;}catch(e){}return FALLBACK_MISSIONS;}
-function isLocked(m){
-  try{
-    let done=[];
-    try{done=typeof volandGetMissionsDone==='function'?volandGetMissionsDone():[];}catch(e){}
-    if(typeof volandIsMissionUnlocked==='function'){
-      try{let res=volandIsMissionUnlocked(m, done);if(typeof res==='boolean'&&!res)return true;}catch(e){}
-      try{let res=volandIsMissionUnlocked(m.id, done);if(typeof res==='boolean'&&!res)return true;}catch(e){}
-    }
-    if(m.prev){return !done.includes(m.prev);}
-    return false;
-  }catch(e){return false;}
-}
-function isDone(m){try{return volandGetMissionsDone().includes(m.id);}catch(e){return false;}}
-function getProgress(m){try{if(typeof volandGetMissionProgress==='function')return volandGetMissionProgress(m);}catch(e){}return 0;}
-function render(){
-  let g=document.getElementById('missGrid');g.innerHTML='';
-  // Только активная фаза на цепочку: первая не сделанная в каждой цепочке.
-  // Если цепочка вся пройдена — показываем последнюю карточку как DONE для истории.
-  let allMissions = getMissions();
-  let byChain = {};
-  let chainOrder = [];
-  allMissions.forEach(m=>{
-    let ch = m.chain || ('single_'+m.id);
-    if(!byChain[ch]){ byChain[ch]=[]; chainOrder.push(ch); }
-    byChain[ch].push(m);
-  });
-  let visible = [];
-  chainOrder.forEach(ch=>{
-    let list = byChain[ch].slice().sort((a,b)=>a.id-b.id);
-    let active = list.find(m=>!isDone(m));
-    if(active) visible.push(active);
-    else if(list.length) visible.push(list[list.length-1]);
-  });
-  visible.forEach(m=>{
-    let locked=isLocked(m);
-    let done=isDone(m);
-    let prog=getProgress(m);
-    let target=m.target||1;
-    let pct=Math.min(100, Math.floor((prog/target)*100));
-    let c=document.createElement('div');
-    if(done){c.className='miss-card done';}
-    else if(locked){c.className='miss-card locked';}
-    else if(prog>=target){c.className='miss-card ready';}
-    else{c.className='miss-card progress';}
+const params = new URLSearchParams(location.search);
+const username = params.get('user') || params.get('username') || localStorage.getItem('voland_username') || localStorage.getItem('name') || '';
+if(!username) window.location.href = './index.html';
+const token = localStorage.getItem('voland_token') || localStorage.getItem('token') || '';
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function getLang(){ return localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru'; }
+function renderMissions(missions){
+  const g = document.getElementById('missGrid');
+  if(!g) return;
+  g.innerHTML = '';
+  const lang = getLang();
+  (missions||[]).forEach(function(m){
+    const c = document.createElement('div');
+    if(m.done) c.className = 'miss-card done';
+    else if(m.locked) c.className = 'miss-card locked';
+    else if(m.ready) c.className = 'miss-card ready';
+    else c.className = 'miss-card progress';
     let titleHtml = '';
     if(m.reward && m.reward.title){
-      let tc = m.reward.titleColor||'green';
-      let col = tc==='green' ? '#3ad080' : tc==='blue' ? '#6ab0ff' : tc==='red' ? '#e05050' : tc==='yellow' ? '#e6d5a0' : '#e6d5a0';
-      titleHtml = `<div style="color:${col};font-size:10px;margin-top:4px;text-shadow:0 0 8px ${col}">👑 ${volandT('ТИТУЛ', 'TITLE')}: ${volandMissionTitle(m.reward.title)}</div>`;
+      const tc = m.reward.titleColor || 'green';
+      const col = tc === 'green' ? '#3ad080' : tc === 'blue' ? '#6ab0ff' : tc === 'red' ? '#e05050' : '#e6d5a0';
+      titleHtml = '<div style="color:' + col + ';font-size:10px;margin-top:4px;text-shadow:0 0 8px ' + col + '">👑 ' + (lang === 'en' ? 'TITLE' : 'ТИТУЛ') + ': ' + esc(m.reward.title) + '</div>';
     }
-    let html=`<div class="miss-top"><div class="miss-icon">${m.icon}</div><div class="miss-title">${volandMissionName(m)}</div></div><div class="miss-desc">${volandMissionDesc(m)}</div><div class="miss-reward">💰 ${Math.round(m.reward.gold*((typeof volandGetGuildMultiplier==='function'?volandGetGuildMultiplier().goldMissions:1)||1))} • XP ${Math.round(m.reward.xp*((typeof volandGetGuildMultiplier==='function'?volandGetGuildMultiplier().xp:1)||1))}</div>${titleHtml}`;
-    if(!done){
-      html+=`<div class="miss-progress"><div class="miss-progress-fill" style="width:${pct}%"></div></div><div class="miss-progress-text">${prog}/${target} (${pct}%)</div>`;
+    const name = lang === 'en' ? (m.eng || m.name) : m.name;
+    let html = '<div class="miss-top"><div class="miss-icon">' + esc(m.icon || '⭐') + '</div><div class="miss-title">' + esc(name) + '</div></div><div class="miss-desc">' + esc(m.desc) + '</div><div class="miss-reward">💰 ' + (m.reward ? m.reward.gold : 0) + ' • XP ' + (m.reward ? m.reward.xp : 0) + '</div>' + titleHtml;
+    if(!m.done){
+      html += '<div class="miss-progress"><div class="miss-progress-fill" style="width:' + (m.pct||0) + '%"></div></div><div class="miss-progress-text">' + m.prog + '/' + m.target + ' (' + (m.pct||0) + '%)</div>';
     }
-    if(done){
-      html+=`<div style="color:#3ad080;font-size:10px;margin-top:6px">✅ DONE</div>`;
-    }else if(locked){
-      html+=`<div style="color:#666;font-size:10px;margin-top:6px">🔒 LOCKED — нужен ${m.prev||'prev'}</div>`;
-    }else if(prog>=target){
-      html+=`<button class="claim-btn" onclick="claim(${m.id})">CLAIM</button>`;
-    }else{
-      html+=`<button class="claim-btn" disabled>${prog}/${target}</button>`;
+    if(m.done){
+      html += '<div style="color:#3ad080;font-size:10px;margin-top:6px">✅ DONE</div>';
+    } else if(m.locked){
+      html += '<div style="color:#666;font-size:10px;margin-top:6px">🔒 LOCKED, нужен ' + (m.prev || 'prev') + '</div>';
+    } else if(m.ready){
+      html += '<button class="claim-btn" onclick="claim(' + m.id + ')">CLAIM</button>';
+    } else {
+      html += '<button class="claim-btn" disabled>' + m.prog + '/' + m.target + '</button>';
     }
-    c.innerHTML=html;
+    c.innerHTML = html;
     g.appendChild(c);
   });
 }
-function claim(id){
-  try{
-    let missions=getMissions();
-    let m=missions.find(x=>x.id===id);
-    if(m){
-      let prog=getProgress(m);
-      if(prog < m.target){return;}
-    }
-    if(typeof volandClaimMission==='function'){if(volandClaimMission(id))render();}
-    else{let d=volandGetMissionsDone();if(!d.includes(id)){d.push(id);volandSaveMissionsDone(d);}render();}
-  }catch(e){}
+function showClaimModal(title, text){
+  const o = document.getElementById('claimOverlay');
+  const ti = document.getElementById('claimTitle');
+  const tx = document.getElementById('claimText');
+  if(ti) ti.textContent = title;
+  if(tx) tx.textContent = text;
+  if(o) o.classList.add('show');
 }
-document.addEventListener('DOMContentLoaded',()=>{
-  try{volandMigrate();}catch(e){}
-  render();
-  // active nav
-  let path=location.pathname.toLowerCase();
-  document.querySelectorAll('.nav-item').forEach(el=>{
-    let pg=el.dataset.page;
-    if(pg && path.includes(pg)){
-      el.classList.add('active');
-      el.closest('.nav-group')?.classList.add('active');
-    }
-  });
-});
+function closeClaimModal(){
+  const o = document.getElementById('claimOverlay');
+  if(o) o.classList.remove('show');
+}
+async function claim(id){
+  try{
+    const res = await fetch('/api/page9/claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: username, token: token, missionId: id }) });
+    const data = await res.json();
+    if(!data.ok){ showClaimModal('ОШИБКА', data.error || 'Не удалось забрать'); return; }
+    renderMissions(data.missions);
+    if(data.gained) showClaimModal('НАГРАДА ПОЛУЧЕНА', '+' + data.gained.gold + ' gold, +' + data.gained.xp + ' XP');
+  }catch(e){ showClaimModal('ОШИБКА', 'Ошибка сервера'); }
+}
+async function initPage(){
+  try{
+    const res = await fetch('/api/page9?user=' + encodeURIComponent(username) + '&token=' + encodeURIComponent(token));
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || 'Нет данных');
+    renderMissions(data.missions);
+  }catch(e){
+    const g = document.getElementById('missGrid');
+    if(g) g.innerHTML = '<div style="padding:20px;color:#e05050">Не удалось загрузить миссии с сервера</div>';
+  }
+}
+initPage();
+(function(){
+  var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');
+  if(!b||!i||!body) return;
+  function send(){
+    var v=i.value.trim();
+    if(!v) return;
+    var d=document.createElement('div');
+    d.className='sys-msg';
+    d.textContent='Ты: '+v;
+    body.appendChild(d);
+    body.scrollTop=9999;
+    i.value='';
+  }
+  b.onclick=send;
+  i.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+})();
 </script>
 <script src="./assets/js/nav.js"></script>
 </body>
