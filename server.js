@@ -15,6 +15,7 @@ const page5 = require('./server/page5.js');
 const page6 = require('./server/page6.js');
 const page7 = require('./server/page7.js');
 const page9 = require('./server/page9.js');
+const page10 = require('./server/page10.js');
 
 const app = express();
 app.use(cors());
@@ -25,6 +26,7 @@ page5(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkTo
 page6(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 page7(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 page9(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
+page10(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');

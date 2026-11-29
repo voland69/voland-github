@@ -3,85 +3,213 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VOLAND - MARKET V1</title>
+<title>ВОЛАНД - РЫНОК</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/nav.css">
-<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}.wrap{position:fixed;inset:0;display:flex;z-index:2}.wrap{display:flex !important;position:fixed !important;inset:0 !important}.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.22)}.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px}.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}.top-res{display:flex;gap:12px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa}.top-res span{color:#d0b040}.main-area{flex:1;display:flex;overflow:hidden;gap:16px;padding-right:16px}.left-list{width:280px;min-width:280px;background:transparent;border-right:none;display:flex;flex-direction:column;overflow:hidden;margin-left:16px}.list-header{padding:12px 14px;border-bottom:1px solid rgba(30,42,50,.3);font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#ffffff;display:flex;justify-content:space-between}.res-list{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}.res-row{display:flex;gap:10px;align-items:center;padding:8px 10px;background:linear-gradient(180deg,#1e2a3a,#1a242f);border:1px solid #2a3a4a;border-radius:8px;cursor:default;transition:.15s}.res-row:hover{border-color:rgba(230,213,160,.4)}.res-icon{width:36px;height:36px;min-width:36px;border-radius:6px;background:#0a0e14;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center}.res-icon img{width:28px;height:28px;object-fit:contain;display:block}.res-info{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}.res-name{font:700 10px Inter,sans-serif;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.res-tier{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8a9aaa}.res-amount{font:700 9px 'JetBrains Mono',monospace;color:#3ad080}.right-preview{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:12px 16px;overflow:auto;background:radial-gradient(ellipse at center, rgba(230,213,160,.05), transparent 70%)}.tabs{display:flex;gap:6px;margin-bottom:12px;width:100%;max-width:800px}.tab{flex:1;padding:8px 10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#8a9aaa;text-align:center;cursor:pointer;transition:.15s}.tab.active{background:#1e2f3e;border-color:#e6d5a0;color:#e6d5a0;box-shadow:0 0 10px rgba(230,213,160,.15)}.tab:hover{border-color:#e6d5a0;color:#e6d5a0}.market-card{width:100%;max-width:800px;background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.5)}.card-title{font:900 12px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.15em;text-align:center}.filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:4px}.filter-group{display:flex;gap:6px;flex-wrap:wrap}.filter-btn{padding:6px 12px;background:#1a242f;border:1px solid #2a3a4a;border-radius:20px;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8a9aaa;cursor:pointer;transition:.15s}.filter-btn.active{background:#1e2f3e;border-color:#e6d5a0;color:#e6d5a0;box-shadow:0 0 8px rgba(230,213,160,.2)}.filter-btn:hover{border-color:#e6d5a0;color:#e6d5a0}.sort-group{display:flex;gap:6px}.sort-btn{padding:6px 10px;background:rgba(10,14,20,.6);border:1px solid #2a3a4a;border-radius:6px;font:700 7px 'JetBrains Mono',monospace;color:#6a7a8a;cursor:pointer}.sort-btn.active{border-color:#e6d5a0;color:#e6d5a0}.backpack-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(100px, 100px));gap:8px;justify-content:start;width:100%}.bag-slot{width:100px;height:100px;background:linear-gradient(180deg,#1e2a3a,#151e2a);border:1px solid #2a3a4a;border-radius:10px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;overflow:hidden}.bag-slot:hover{border-color:#e6d5a0;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.4), 0 0 10px rgba(230,213,160,.15)}.bag-slot.res-type{border-color:rgba(80,180,255,.2)}.bag-slot.potion-type{border-color:rgba(80,255,150,.2)}.bag-slot.res-type:hover{border-color:#5abaff}.bag-slot.potion-type:hover{border-color:#3ad080}.bag-slot img{width:82px;height:82px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}.bag-slot .qty-badge{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.85);color:#e6d5a0;border:1px solid rgba(230,213,160,.4);font:700 11px 'JetBrains Mono',monospace;padding:3px 6px;border-radius:6px;min-width:22px;text-align:center}.bag-slot .qty-badge.zero{color:#6a7a8a;border-color:rgba(100,100,100,.3)}.bag-slot .type-dot{position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%}.bag-slot.res-type .type-dot{background:#5abaff;box-shadow:0 0 6px #5abaff}.bag-slot.potion-type .type-dot{background:#3ad080;box-shadow:0 0 6px #3ad080}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}.modal-overlay.open{display:flex}.modal-box{width:100%;max-width:380px;background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.3);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:pop .2s ease}@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}.modal-header{display:flex;gap:12px;align-items:center}.modal-icon{width:64px;height:64px;min-width:64px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}.modal-icon img{width:48px;height:48px;object-fit:contain}.modal-info{flex:1}.modal-name{font:900 13px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.1em}.modal-desc{font:700 8px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:2px}.modal-have{font:700 10px 'JetBrains Mono',monospace;color:#3ad080;margin-top:4px}.modal-prices{display:flex;gap:8px}.price-chip{flex:1;padding:8px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;text-align:center}.price-chip.buy{border-color:rgba(58,208,128,.3)}.price-chip.sell{border-color:rgba(224,80,80,.3)}.price-label{font:700 7px 'JetBrains Mono',monospace;color:#6a7a8a;letter-spacing:.1em}.price-val{font:700 12px 'JetBrains Mono',monospace;color:#e6d5a0;margin-top:2px}.price-val.buy{color:#3ad080}.guild-discount{color:#4a9aff;font:700 8px 'JetBrains Mono',monospace}.price-old{text-decoration:line-through;color:#6a7a8a;font-weight:400}.guild-badge{display:inline-block;font:700 7px 'JetBrains Mono',monospace;color:#4a9aff;border:1px solid #4a9aff;border-radius:4px;padding:2px 6px;letter-spacing:.1em}.price-val.sell{color:#e08080}.qty-row{display:flex;gap:8px;align-items:center}.qty-btn{width:36px;height:36px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;color:#d8d2b8;font:700 14px 'JetBrains Mono';cursor:pointer;transition:.15s}.qty-btn:hover{border-color:#e6d5a0;color:#e6d5a0}.qty-input{flex:1;height:36px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:700 14px 'JetBrains Mono',monospace;text-align:center}.action-row{display:flex;gap:8px}.btn{padding:10px 14px;border-radius:8px;border:1px solid #2a3a4a;background:#1a242f;color:#d8d2b8;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer;transition:.15s;flex:1;text-align:center}.btn:hover{border-color:#e6d5a0;color:#e6d5a0}.btn.buy{background:linear-gradient(180deg,#1a3a2a,#123a22);border-color:#2a6a4a;color:#3ad080}.btn.buy:hover{background:#1e4a32;border-color:#3ad080;box-shadow:0 0 12px rgba(58,208,128,.2)}.btn.sell{background:linear-gradient(180deg,#3a1a1a,#2a1212);border-color:#6a2a2a;color:#e08080}.btn.sell:hover{background:#4a1e1e;border-color:#e05050;box-shadow:0 0 12px rgba(224,80,80,.2)}.btn.close{background:rgba(10,14,20,.8)}.log{margin-top:4px;font:700 9px 'JetBrains Mono',monospace;min-height:16px;text-align:center}.log.ok{color:#3ad080}.log.err{color:#e05050}.preview-empty{font:400 11px 'JetBrains Mono',monospace;color:#5a6a7a;text-align:center;padding:20px}.market-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.market-item{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px}.market-item-icon{width:36px;height:36px;min-width:36px;border-radius:6px;background:#0a0e14;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center}.market-item-icon img{width:100%;height:100%;object-fit:cover}.market-item-info{flex:1;display:flex;flex-direction:column;gap:2px}.market-item-name{font:700 9px Inter,sans-serif;color:#e6d5a0;text-transform:uppercase}.market-item-price{font:700 8px 'JetBrains Mono',monospace;color:#d0b040}.market-actions{display:flex;gap:6px;margin-top:4px}.select-row{display:flex;gap:8px;align-items:center}.select{flex:1;padding:8px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;color:#d8d2b8;font:700 9px 'JetBrains Mono',monospace}.input{width:80px;padding:8px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;color:#e6d5a0;font:700 10px 'JetBrains Mono',monospace;text-align:center}.p2p-list{width:100%;max-width:620px;margin-top:12px;display:flex;flex-direction:column;gap:6px}.p2p-item{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px}.p2p-item-info{flex:1;font:700 8px 'JetBrains Mono',monospace;color:#8a9aaa}.right{width:200px;min-width:200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.wrap{position:fixed;inset:0;display:flex;z-index:2}
+.wrap{display:flex !important;position:fixed !important;inset:0 !important}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.22)}
+.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}
+.top-res{display:flex;gap:12px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa}
+.top-res span{color:#d0b040}
+.main-area{flex:1;display:flex;overflow:hidden;gap:16px;padding-right:16px}
+.left-list{width:280px;min-width:280px;background:transparent;border-right:none;display:flex;flex-direction:column;overflow:hidden;margin-left:16px}
+.list-header{padding:12px 14px;border-bottom:1px solid rgba(30,42,50,.3);font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#ffffff;display:flex;justify-content:space-between}
+.res-list{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.res-row{display:flex;gap:10px;align-items:center;padding:8px 10px;background:linear-gradient(180deg,#1e2a3a,#1a242f);border:1px solid #2a3a4a;border-radius:8px;cursor:default;transition:.15s}
+.res-row:hover{border-color:rgba(230,213,160,.4)}
+.res-icon{width:36px;height:36px;min-width:36px;border-radius:6px;background:#0a0e14;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.res-icon img{width:28px;height:28px;object-fit:contain;display:block}
+.res-info{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.res-name{font:700 10px Inter,sans-serif;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.res-tier{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8a9aaa}
+.res-amount{font:700 9px 'JetBrains Mono',monospace;color:#3ad080}
+.right-preview{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:12px 16px;overflow:auto;background:radial-gradient(ellipse at center, rgba(230,213,160,.05), transparent 70%)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;width:100%;max-width:800px}
+.tab{flex:1;padding:8px 10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#8a9aaa;text-align:center;cursor:pointer;transition:.15s}
+.tab.active{background:#1e2f3e;border-color:#e6d5a0;color:#e6d5a0;box-shadow:0 0 10px rgba(230,213,160,.15)}
+.tab:hover{border-color:#e6d5a0;color:#e6d5a0}
+.market-card{width:100%;max-width:800px;background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.card-title{font:900 12px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.15em;text-align:center}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:4px}
+.filter-group{display:flex;gap:6px;flex-wrap:wrap}
+.filter-btn{padding:6px 12px;background:#1a242f;border:1px solid #2a3a4a;border-radius:20px;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8a9aaa;cursor:pointer;transition:.15s}
+.filter-btn.active{background:#1e2f3e;border-color:#e6d5a0;color:#e6d5a0;box-shadow:0 0 8px rgba(230,213,160,.2)}
+.filter-btn:hover{border-color:#e6d5a0;color:#e6d5a0}
+.sort-group{display:flex;gap:6px}
+.sort-btn{padding:6px 10px;background:rgba(10,14,20,.6);border:1px solid #2a3a4a;border-radius:6px;font:700 7px 'JetBrains Mono',monospace;color:#6a7a8a;cursor:pointer}
+.sort-btn.active{border-color:#e6d5a0;color:#e6d5a0}
+.backpack-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(100px, 100px));gap:8px;justify-content:start;width:100%}
+.bag-slot{width:100px;height:100px;background:linear-gradient(180deg,#1e2a3a,#151e2a);border:1px solid #2a3a4a;border-radius:10px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;overflow:hidden}
+.bag-slot:hover{border-color:#e6d5a0;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.4), 0 0 10px rgba(230,213,160,.15)}
+.bag-slot.res-type{border-color:rgba(80,180,255,.2)}
+.bag-slot.potion-type{border-color:rgba(80,255,150,.2)}
+.bag-slot.res-type:hover{border-color:#5abaff}
+.bag-slot.potion-type:hover{border-color:#3ad080}
+.bag-slot img{width:82px;height:82px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.bag-slot .qty-badge{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.85);color:#e6d5a0;border:1px solid rgba(230,213,160,.4);font:700 11px 'JetBrains Mono',monospace;padding:3px 6px;border-radius:6px;min-width:22px;text-align:center}
+.bag-slot .qty-badge.zero{color:#6a7a8a;border-color:rgba(100,100,100,.3)}
+.bag-slot .type-dot{position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%}
+.bag-slot.res-type .type-dot{background:#5abaff;box-shadow:0 0 6px #5abaff}
+.bag-slot.potion-type .type-dot{background:#3ad080;box-shadow:0 0 6px #3ad080}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-box{width:100%;max-width:380px;background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.3);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-header{display:flex;gap:12px;align-items:center}
+.modal-icon{width:64px;height:64px;min-width:64px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.modal-icon img{width:48px;height:48px;object-fit:contain}
+.modal-info{flex:1}
+.modal-name{font:900 13px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.1em}
+.modal-desc{font:700 8px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:2px}
+.modal-have{font:700 10px 'JetBrains Mono',monospace;color:#3ad080;margin-top:4px}
+.modal-prices{display:flex;gap:8px}
+.price-chip{flex:1;padding:8px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;text-align:center}
+.price-chip.buy{border-color:rgba(58,208,128,.3)}
+.price-chip.sell{border-color:rgba(224,80,80,.3)}
+.price-label{font:700 7px 'JetBrains Mono',monospace;color:#6a7a8a;letter-spacing:.1em}
+.price-val{font:700 12px 'JetBrains Mono',monospace;color:#e6d5a0;margin-top:2px}
+.price-val.buy{color:#3ad080}
+.guild-discount{color:#4a9aff;font:700 8px 'JetBrains Mono',monospace}
+.price-old{text-decoration:line-through;color:#6a7a8a;font-weight:400}
+.guild-badge{display:inline-block;font:700 7px 'JetBrains Mono',monospace;color:#4a9aff;border:1px solid #4a9aff;border-radius:4px;padding:2px 6px;letter-spacing:.1em}
+.price-val.sell{color:#e08080}
+.qty-row{display:flex;gap:8px;align-items:center}
+.qty-btn{width:36px;height:36px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;color:#d8d2b8;font:700 14px 'JetBrains Mono';cursor:pointer;transition:.15s}
+.qty-btn:hover{border-color:#e6d5a0;color:#e6d5a0}
+.qty-input{flex:1;height:36px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:700 14px 'JetBrains Mono',monospace;text-align:center}
+.action-row{display:flex;gap:8px}
+.btn{padding:10px 14px;border-radius:8px;border:1px solid #2a3a4a;background:#1a242f;color:#d8d2b8;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer;transition:.15s;flex:1;text-align:center}
+.btn:hover{border-color:#e6d5a0;color:#e6d5a0}
+.btn.buy{background:linear-gradient(180deg,#1a3a2a,#123a22);border-color:#2a6a4a;color:#3ad080}
+.btn.buy:hover{background:#1e4a32;border-color:#3ad080;box-shadow:0 0 12px rgba(58,208,128,.2)}
+.btn.sell{background:linear-gradient(180deg,#3a1a1a,#2a1212);border-color:#6a2a2a;color:#e08080}
+.btn.sell:hover{background:#4a1e1e;border-color:#e05050;box-shadow:0 0 12px rgba(224,80,80,.2)}
+.btn.close{background:rgba(10,14,20,.8)}
+.log{margin-top:4px;font:700 9px 'JetBrains Mono',monospace;min-height:16px;text-align:center}
+.log.ok{color:#3ad080}
+.log.err{color:#e05050}
+.preview-empty{font:400 11px 'JetBrains Mono',monospace;color:#5a6a7a;text-align:center;padding:20px}
+.market-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.market-item{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px}
+.market-item-icon{width:36px;height:36px;min-width:36px;border-radius:6px;background:#0a0e14;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.market-item-icon img{width:100%;height:100%;object-fit:cover}
+.market-item-info{flex:1;display:flex;flex-direction:column;gap:2px}
+.market-item-name{font:700 9px Inter,sans-serif;color:#e6d5a0;text-transform:uppercase}
+.market-item-price{font:700 8px 'JetBrains Mono',monospace;color:#d0b040}
+.market-actions{display:flex;gap:6px;margin-top:4px}
+.select-row{display:flex;gap:8px;align-items:center}
+.select{flex:1;padding:8px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;color:#d8d2b8;font:700 9px 'JetBrains Mono',monospace}
+.input{width:80px;padding:8px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;color:#e6d5a0;font:700 10px 'JetBrains Mono',monospace;text-align:center}
+.p2p-list{width:100%;max-width:620px;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.p2p-item{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px}
+.p2p-item-info{flex:1;font:700 8px 'JetBrains Mono',monospace;color:#8a9aaa}
+.right{width:200px;min-width:200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}
+.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}
+.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}
+.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}
+.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}
+.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}
+.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}
+</style>
 </head>
 <body>
 <div class="bg"></div>
 <div class="wrap">
 <div class="left-nav" id="voland-nav"></div>
 <div class="center">
-  <div class="top-bar">
-    <div class="top-title">РЫНОК • 3 ВКЛАДКИ</div>
-    <div class="top-res">
-      <div>ЗОЛОТО: <span id="goldDisplay">0</span></div>
-      <div>РЕС: <span id="resDisplay">0</span></div>
-    </div>
-  </div>
-  <div class="main-area">
-    <div class="left-list">
-      <div class="list-header"><span>РЕСУРСЫ В СУМКЕ</span><span id="countDisplay">0</span></div>
-      <div class="res-list" id="resList"></div>
-    </div>
-    <div class="right-preview" id="previewArea">
-      <div class="tabs">
-        <div class="tab active" data-tab="market" onclick="switchTab('market')">1 • РЫНОК</div>
-        <div class="tab" data-tab="exchange" onclick="switchTab('exchange')">2 • ОБМЕН</div>
-        <div class="tab" data-tab="p2p" onclick="switchTab('p2p')">3 • P2P</div>
-      </div>
-      <div id="tabMarket" style="width:100%;max-width:800px"></div>
-      <div id="tabExchange" style="display:none;width:100%;max-width:800px"></div>
-      <div id="tabP2P" style="display:none;width:100%;max-width:800px"></div>
-    </div>
-  </div>
+<div class="top-bar">
+<div class="top-title">РЫНОК • 3 ВКЛАДКИ</div>
+<div class="top-res">
+<div>ЗОЛОТО: <span id="goldDisplay">0</span></div>
+<div>РЕС: <span id="resDisplay">0</span></div>
+</div>
+</div>
+<div class="main-area">
+<div class="left-list">
+<div class="list-header"><span>РЕСУРСЫ В СУМКЕ</span><span id="countDisplay">0</span></div>
+<div class="res-list" id="resList"></div>
+</div>
+<div class="right-preview" id="previewArea">
+<div class="tabs">
+<div class="tab active" data-tab="market" onclick="switchTab('market')">1 • РЫНОК</div>
+<div class="tab" data-tab="exchange" onclick="switchTab('exchange')">2 • ОБМЕН</div>
+<div class="tab" data-tab="p2p" onclick="switchTab('p2p')">3 • P2P</div>
+</div>
+<div id="tabMarket" style="width:100%;max-width:800px"></div>
+<div id="tabExchange" style="display:none;width:100%;max-width:800px"></div>
+<div id="tabP2P" style="display:none;width:100%;max-width:800px"></div>
+</div>
+</div>
 </div>
 <div class="right">
-<div class="chat-header"><div class="dot"></div><div class="chat-title">CHAT</div></div>
-<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат — заглушка. Мультиплеер будет с сервером.</div></div>
+<div class="chat-header"><div class="dot"></div><div class="chat-title">ЧАТ</div></div>
+<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат, заглушка. Мультиплеер будет с сервером.</div></div>
 <div class="chat-input"><input id="chatIn" placeholder="..."><button id="chatBtn">▶</button></div>
 </div>
 </div>
-
-<script>(function(){var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');if(!b||!i||!body)return;function send(){var v=i.value.trim();if(!v)return;var d=document.createElement('div');d.className='sys-msg';d.textContent='Ты: '+v;body.appendChild(d);body.scrollTop=9999;i.value='';}b.onclick=send;i.addEventListener('keydown',function(e){if(e.key==='Enter')send();});})();</script>
+<script>
+(function(){
+  var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');
+  if(!b||!i||!body) return;
+  function send(){
+    var v=i.value.trim();
+    if(!v) return;
+    var d=document.createElement('div');
+    d.className='sys-msg';
+    d.textContent='Ты: '+v;
+    body.appendChild(d);
+    body.scrollTop=9999;
+    i.value='';
+  }
+  b.onclick=send;
+  i.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+})();
+</script>
 <div class="modal-overlay" id="marketModal" onclick="if(event.target===this) closeModal()">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-icon" id="modalIcon"><img src="" alt=""></div>
-      <div class="modal-info">
-        <div class="modal-name" id="modalName">КВАРЦ</div>
-        <div class="modal-desc" id="modalDesc">РЕСУРС</div>
-        <div class="modal-have" id="modalHave">В рюкзаке: x0</div>
-      </div>
-    </div>
-    <div class="modal-prices">
-      <div class="price-chip buy">
-        <div class="price-label">ЦЕНА ПОКУПКИ</div>
-        <div class="price-val buy" id="modalBuyPrice">50g</div>
-      </div>
-      <div class="price-chip sell">
-        <div class="price-label">ЦЕНА ПРОДАЖИ</div>
-        <div class="price-val sell" id="modalSellPrice">25g</div>
-      </div>
-    </div>
-    <div class="qty-row">
-      <button class="qty-btn" onclick="changeQty(-10)">-10</button>
-      <button class="qty-btn" onclick="changeQty(-1)">-</button>
-      <input class="qty-input" id="modalQty" type="number" min="1" max="999" value="1" oninput="updateModalPrices()">
-      <button class="qty-btn" onclick="changeQty(1)">+</button>
-      <button class="qty-btn" onclick="changeQty(10)">+10</button>
-    </div>
-    <div class="action-row">
-      <button class="btn buy" id="modalBuyBtn" onclick="confirmBuy()">КУПИТЬ</button>
-      <button class="btn sell" id="modalSellBtn" onclick="confirmSell()">ПРОДАТЬ</button>
-    </div>
-    <button class="btn close" onclick="closeModal()" style="width:100%">ЗАКРЫТЬ</button>
-    <div class="log" id="modalLog"></div>
-  </div>
+<div class="modal-box">
+<div class="modal-header">
+<div class="modal-icon" id="modalIcon"><img src="" alt=""></div>
+<div class="modal-info">
+<div class="modal-name" id="modalName">КВАРЦ</div>
+<div class="modal-desc" id="modalDesc">РЕСУРС</div>
+<div class="modal-have" id="modalHave">В рюкзаке: x0</div>
 </div>
-
+</div>
+<div class="modal-prices">
+<div class="price-chip buy">
+<div class="price-label">ЦЕНА ПОКУПКИ</div>
+<div class="price-val buy" id="modalBuyPrice">50g</div>
+</div>
+<div class="price-chip sell">
+<div class="price-label">ЦЕНА ПРОДАЖИ</div>
+<div class="price-val sell" id="modalSellPrice">25g</div>
+</div>
+</div>
+<div class="qty-row">
+<button class="qty-btn" onclick="changeQty(-10)">-10</button>
+<button class="qty-btn" onclick="changeQty(-1)">-</button>
+<input class="qty-input" id="modalQty" type="number" min="1" max="999" value="1" oninput="updateModalPrices()">
+<button class="qty-btn" onclick="changeQty(1)">+</button>
+<button class="qty-btn" onclick="changeQty(10)">+10</button>
+</div>
+<div class="action-row">
+<button class="btn buy" id="modalBuyBtn" onclick="confirmBuy()">КУПИТЬ</button>
+<button class="btn sell" id="modalSellBtn" onclick="confirmSell()">ПРОДАТЬ</button>
+</div>
+<button class="btn close" onclick="closeModal()" style="width:100%">ЗАКРЫТЬ</button>
+<div class="log" id="modalLog"></div>
+</div>
+</div>
 <script src="./assets/js/lang.js"></script>
 <script src="./assets/js/config.js"></script>
 <script src="./assets/js/db/heroes.js"></script>
@@ -92,514 +220,316 @@
 <script src="./assets/js/db/locations.js"></script>
 <script src="./assets/js/db/enemies.js"></script>
 <script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
 <script>
-const MARKET_PRICES = {
-  quartz: {buy:50, sell:20},
-  wood: {buy:50, sell:20},
-  diamond: {buy:50, sell:20},
-  water: {buy:50, sell:20},
-  stone: {buy:50, sell:20},
-  bone: {buy:50, sell:20},
-  fang: {buy:100, sell:40},
-  essence: {buy:100, sell:40}
-};
-// Скидка гильдии - канон в storage.js: volandGetGuildDiscount / volandGetDiscountedBuy / volandGuildDiscountLabel
-const POTION_PRICES = {
-  'potion-hp-xs':{buy:50,sell:20,desc:'+250 HP'},
-  'potion-hp-s':{buy:150,sell:60,desc:'+500 HP'},
-  'potion-hp-m':{buy:400,sell:160,desc:'+1000 HP'},
-  'potion-hp-l':{buy:1000,sell:400,desc:'100% HP'},
-  'potion-hp-xl':{buy:2500,sell:1000,desc:volandT('200% HP 1ч', '200% HP 1h')},
-  'potion-mana-xs':{buy:50,sell:20,desc:'+100 MANA'},
-  'potion-mana-s':{buy:150,sell:60,desc:'+200 MANA'},
-  'potion-mana-m':{buy:400,sell:160,desc:'+400 MANA'},
-  'potion-mana-l':{buy:1000,sell:400,desc:'100% MANA'},
-  'potion-mana-xl':{buy:2500,sell:1000,desc:volandT('100% MANA +100% HP 1ч', '100% MANA +100% HP 1h')},
-  'potion-stam-xs':{buy:50,sell:20,desc:'+10 STAM'},
-  'potion-stam-s':{buy:150,sell:60,desc:'+20 STAM'},
-  'potion-stam-m':{buy:400,sell:160,desc:'+30 STAM'},
-  'potion-stam-l':{buy:1000,sell:400,desc:'100% STAM'},
-  'potion-stam-xl':{buy:2500,sell:1000,desc:volandT('100% STAM +1000% реген 1ч', '100% STAM +1000% regen 1h')},
-};
-const RES_ICONS = {
-  quartz:'./assets/ui/loot/quartz.webp',
-  wood:'./assets/ui/loot/wood.webp',
-  diamond:'./assets/ui/loot/diamond.webp',
-  water:'./assets/ui/loot/water.webp',
-  stone:'./assets/ui/loot/stone.webp',
-  bone:'./assets/ui/loot/bone.webp',
-  fang:'./assets/ui/loot/fang.webp',
-  essence:'./assets/ui/loot/essence.webp'
-};
-const RES_NAMES = {
-  quartz:volandT('КВАРЦ','QUARTZ'), wood:volandT('ДЕРЕВО','WOOD'), diamond:volandT('АЛМАЗ','DIAMOND'), water:volandT('ВОДА','WATER'), stone:volandT('КАМЕНЬ','STONE'), bone:volandT('КОСТЬ','BONE'), fang:volandT('КЛЫК','FANG'), essence:volandT('ЭССЕНЦИЯ','ESSENCE')
-};
-
+// Тонкая страница. Сервер считает, страница только показывает.
+const params = new URLSearchParams(location.search);
+const username = params.get('user') || params.get('username') || localStorage.getItem('voland_username') || localStorage.getItem('name') || '';
+const token = localStorage.getItem('voland_token') || localStorage.getItem('token') || '';
+if(!username) window.location.href = './index.html';
+function txtRu(ru, en){ try{ if(typeof volandT==='function') return volandT(ru,en); }catch(e){} return ru; }
+function getLang(){ try{ if(typeof volandGetLang==='function') return volandGetLang(); }catch(e){} return localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru'; }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let serverData = null;
 let currentFilter = 'all';
 let currentSort = 'price-asc';
+let p2pFilter = 'all';
+let p2pSort = 'price-asc';
 let currentModalItem = null;
-
+let selectedResId = null;
+let currentTab = 'market';
 function getExchangeRate(fromId, toId){
   if(fromId===toId) return 1;
   const base = ['quartz','wood','diamond','water','stone','bone'];
   const rare = ['fang','essence'];
-  const isBaseFrom = base.includes(fromId);
-  const isBaseTo = base.includes(toId);
-  const isRareFrom = rare.includes(fromId);
-  const isRareTo = rare.includes(toId);
-  if(isBaseFrom && isBaseTo) return 2;
-  if(isRareFrom && isRareTo) return 1;
-  if(isBaseFrom && isRareTo) return 4;
-  if(isRareFrom && isBaseTo) return 0.25;
+  const a = base.includes(fromId), b = base.includes(toId), c = rare.includes(fromId), d = rare.includes(toId);
+  if(a && b) return 2;
+  if(c && d) return 1;
+  if(a && d) return 4;
+  if(c && b) return 0.25;
   return 2;
 }
-
-let selectedResId = null;
-
+function resName(id){
+  const m = serverData && serverData.resList ? serverData.resList.find(function(x){ return x.id===id; }) : null;
+  if(m) return m.name;
+  const it = serverData && serverData.items ? serverData.items.find(function(x){ return x.id===id; }) : null;
+  if(it) return it.name;
+  return String(id||'').toUpperCase();
+}
+async function loadPage10(){
+  try{
+    const res = await fetch('/api/page10?user=' + encodeURIComponent(username) + '&token=' + encodeURIComponent(token));
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || 'Нет данных');
+    serverData = data;
+    renderAll();
+  }catch(e){
+    const el = document.getElementById('tabMarket');
+    if(el) el.innerHTML = '<div style="padding:20px;color:#e05050">Не удалось загрузить рынок с сервера</div>';
+  }
+}
+function renderAll(){
+  refreshTop();
+  renderResList();
+  if(currentTab==='market') renderMarket();
+  else if(currentTab==='exchange') renderExchange();
+  else if(currentTab==='p2p') renderP2P();
+}
 function refreshTop(){
   try{
-    document.getElementById('goldDisplay').textContent = volandGetGold();
-    let res = volandGetResources();
-    let total = Object.values(res).reduce((a,b)=>a+b,0);
-    document.getElementById('resDisplay').textContent = total;
+    if(!serverData) return;
+    document.getElementById('goldDisplay').textContent = serverData.gold;
+    document.getElementById('resDisplay').textContent = serverData.totalRes;
   }catch(e){}
 }
-
 function renderResList(){
-  let listEl = document.getElementById('resList');
-  let countEl = document.getElementById('countDisplay');
-  let res = {};
-  try{ res = volandGetResources(); }catch(e){}
-  let entries = Object.keys(RES_NAMES).map(id=>({id, amount: res[id]||0}));
-  entries.sort((a,b)=> b.amount - a.amount);
-  countEl.textContent = entries.length;
-  listEl.innerHTML='';
-  entries.forEach(entry=>{
-    let div = document.createElement('div');
+  const listEl = document.getElementById('resList');
+  const countEl = document.getElementById('countDisplay');
+  if(!serverData || !listEl) return;
+  // Сумка слева: ресурсы + зелья (bagList с сервера), сортируем по количеству
+  const entries = (serverData.bagList || serverData.resList || []).slice().sort(function(a,b){ return b.amount - a.amount; });
+  if(countEl) countEl.textContent = entries.length;
+  listEl.innerHTML = '';
+  entries.forEach(function(entry){
+    const div = document.createElement('div');
     div.className = 'res-row';
-    let icon = RES_ICONS[entry.id] || '';
-    let iconHtml = icon ? `<img src="${icon}" onerror="this.style.display='none'">` : '💎';
-    let price = MARKET_PRICES[entry.id];
-    div.innerHTML = `
-      <div class="res-icon">${iconHtml}</div>
-      <div class="res-info">
-        <div class="res-name">${RES_NAMES[entry.id]} <span style="color:#3ad080">x${entry.amount}</span></div>
-        <div class="res-tier">${price ? volandGetDiscountedBuy(price.buy)+'g '+volandT('ПОКУПКА','BUY') + (volandGetGuildDiscount()>0 ? ' <span class="price-old">'+price.buy+'g</span> <span class="guild-discount">'+volandT('Гильдия','Guild')+' -'+volandGetGuildDiscount()+'%</span>' : '') + ' / '+price.sell+'g '+volandT('ПРОДАЖА','SELL') : ''}</div>
-      </div>
-    `;
+    const disc = serverData.discount||0;
+    let priceLine = entry.buy + 'g ' + txtRu('ПОКУПКА','BUY');
+    if(disc>0) priceLine += ' <span class="price-old">' + entry.baseBuy + 'g</span> <span class="guild-discount">' + txtRu('Гильдия','Guild') + ' -' + disc + '%</span>';
+    priceLine += ' / ' + entry.sell + 'g ' + txtRu('ПРОДАЖА','SELL');
+    const typeLabel = entry.type==='potion' ? ' • ' + txtRu('ЗЕЛЬЕ','POTION') : ' • ' + txtRu('РЕСУРС','RES');
+    div.innerHTML = '<div class="res-icon"><img src="' + esc(entry.icon) + '" onerror="this.style.display=\'none\'"></div><div class="res-info"><div class="res-name">' + esc(entry.name) + ' <span style="color:#3ad080">x' + entry.amount + '</span></div><div class="res-tier">' + priceLine + typeLabel + '</div></div>';
     listEl.appendChild(div);
   });
   refreshTop();
 }
-
-let currentTab = 'market';
 function switchTab(tab){
   currentTab = tab;
-  document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t.dataset.tab===tab));
-  document.getElementById('tabMarket').style.display = tab==='market' ? 'block':'none';
-  document.getElementById('tabExchange').style.display = tab==='exchange' ? 'block':'none';
-  document.getElementById('tabP2P').style.display = tab==='p2p' ? 'block':'none';
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.dataset.tab===tab); });
+  document.getElementById('tabMarket').style.display = tab==='market' ? 'block' : 'none';
+  document.getElementById('tabExchange').style.display = tab==='exchange' ? 'block' : 'none';
+  document.getElementById('tabP2P').style.display = tab==='p2p' ? 'block' : 'none';
   if(tab==='market') renderMarket();
   if(tab==='exchange') renderExchange();
   if(tab==='p2p') renderP2P();
 }
-
-function getMarketItems(){
-  let res = {};
-  try{ res = volandGetResources(); }catch(e){}
-  let inv = [];
-  try{ inv = volandGetInventory ? volandGetInventory() : []; }catch(e){}
-  let items = [];
-  Object.keys(RES_NAMES).forEach(id=>{
-    let have = res[id]||0;
-    let baseBuy = MARKET_PRICES[id].buy;
-    items.push({
-      id, type:'res', name:RES_NAMES[id], icon:RES_ICONS[id],
-      buy:volandGetDiscountedBuy(baseBuy), baseBuy:baseBuy, sell:MARKET_PRICES[id].sell,
-      have, desc:volandT('РЕСУРС','RESOURCE'), price:volandGetDiscountedBuy(baseBuy)
-    });
-  });
-  Object.keys(POTION_PRICES).forEach(id=>{
-    let have = inv.filter(x=> (x.id||x)===id).length;
-    let itemData = (typeof VOLAND_ITEMS!=='undefined') ? VOLAND_ITEMS.find(x=>x.id===id) : null;
-    let icon = itemData ? itemData.icon : `./assets/ui/potions/${id.replace('potion-','').replace('-','-')}.webp`;
-    let map = {
-      'potion-hp-xs':'./assets/ui/potions/hp-xs.webp','potion-hp-s':'./assets/ui/potions/hp-s.webp','potion-hp-m':'./assets/ui/potions/hp-m.webp','potion-hp-l':'./assets/ui/potions/hp-l.webp','potion-hp-xl':'./assets/ui/potions/hp-xl.webp',
-      'potion-mana-xs':'./assets/ui/potions/mana-xs.webp','potion-mana-s':'./assets/ui/potions/mana-s.webp','potion-mana-m':'./assets/ui/potions/mana-m.webp','potion-mana-l':'./assets/ui/potions/mana-l.webp','potion-mana-xl':'./assets/ui/potions/mana-xl.webp',
-      'potion-stam-xs':'./assets/ui/potions/stam-xs.webp','potion-stam-s':'./assets/ui/potions/stam-s.webp','potion-stam-m':'./assets/ui/potions/stam-m.webp','potion-stam-l':'./assets/ui/potions/stam-l.webp','potion-stam-xl':'./assets/ui/potions/stam-xl.webp',
-    };
-    icon = map[id] || './assets/ui/potions/hp-xs.webp';
-    items.push({
-      id, type:'potion', name:itemData ? itemData.name.toUpperCase() : id.toUpperCase(),
-      icon, buy:volandGetDiscountedBuy(POTION_PRICES[id].buy), baseBuy:POTION_PRICES[id].buy, sell:POTION_PRICES[id].sell,
-      have, desc:POTION_PRICES[id].desc, price:volandGetDiscountedBuy(POTION_PRICES[id].buy)
-    });
-  });
-  return items;
-}
-
-function renderMarket(){
-  let el = document.getElementById('tabMarket');
-  let items = getMarketItems();
-  if(currentFilter==='res') items = items.filter(x=>x.type==='res');
-  if(currentFilter==='potion') items = items.filter(x=>x.type==='potion');
-  if(currentSort==='price-asc') items.sort((a,b)=>a.buy-b.buy);
-  else if(currentSort==='price-desc') items.sort((a,b)=>b.buy-a.buy);
-  else if(currentSort==='name') items.sort((a,b)=>a.name.localeCompare(b.name));
-  else if(currentSort==='have-desc') items.sort((a,b)=>b.have-a.have);
-
-  let filterHtml = `
-    <div class="market-card">
-      <div class="card-title">${volandT('РЫНОК • ПОКУПКА / ПРОДАЖА ЗА ЗОЛОТО','MARKET • BUY / SELL FOR GOLD')} ${volandGetGuildDiscount()>0 ? '<span class="guild-badge">'+volandT('ГИЛЬДИЯ','GUILD')+' -'+volandGetGuildDiscount()+'% '+volandT('ПОКУПКА','BUY')+'</span>' : ''}</div>
-      <div class="filter-bar">
-        <div class="filter-group">
-          <button class="filter-btn ${currentFilter==='all'?'active':''}" onclick="setFilter('all')">${volandT('ВСЕ','ALL')} • ${getMarketItems().length}</button>
-          <button class="filter-btn ${currentFilter==='res'?'active':''}" onclick="setFilter('res')">${volandT('РЕС','RES')} • ${getMarketItems().filter(x=>x.type==='res').length}</button>
-          <button class="filter-btn ${currentFilter==='potion'?'active':''}" onclick="setFilter('potion')">${volandT('ЗЕЛЬЯ','POTIONS')} • ${getMarketItems().filter(x=>x.type==='potion').length}</button>
-        </div>
-        <div class="sort-group">
-          <button class="sort-btn ${currentSort==='price-asc'?'active':''}" onclick="setSort('price-asc')">${volandT('ЦЕНА','PRICE')} ↑</button>
-          <button class="sort-btn ${currentSort==='price-desc'?'active':''}" onclick="setSort('price-desc')">${volandT('ЦЕНА','PRICE')} ↓</button>
-          <button class="sort-btn ${currentSort==='name'?'active':''}" onclick="setSort('name')">${volandT('ИМЯ','NAME')}</button>
-          <button class="sort-btn ${currentSort==='have-desc'?'active':''}" onclick="setSort('have-desc')">${volandT('В СУМКЕ','HAVE')}</button>
-        </div>
-      </div>
-      <div class="backpack-grid" id="marketGrid">
-  `;
-
-  items.forEach(it=>{
-    let haveClass = it.have>0 ? '' : 'zero';
-    filterHtml += `
-      <div class="bag-slot ${it.type}-type" onclick="openModal('${it.id}')" title="${it.name} • BUY ${it.buy}g / SELL ${it.sell}g">
-        <div class="type-dot"></div>
-        <img src="${it.icon}" onerror="this.style.display='none'; this.parentElement.textContent='💎'">
-        <div class="qty-badge ${haveClass}">x${it.have}</div>
-      </div>
-    `;
-  });
-
-  filterHtml += `</div><div class="log" id="marketLog"></div></div>`;
-  el.innerHTML = filterHtml;
-  renderResList();
-}
-
 function setFilter(f){ currentFilter=f; renderMarket(); }
 function setSort(s){ currentSort=s; renderMarket(); }
-
+function setP2PFilter(f){ p2pFilter=f; renderP2P(); }
+function setP2PSort(s){ p2pSort=s; renderP2P(); }
+function renderMarket(){
+  const el = document.getElementById('tabMarket');
+  if(!el || !serverData) return;
+  let items = (serverData.items||[]).slice();
+  if(currentFilter==='res') items = items.filter(function(x){ return x.type==='res'; });
+  if(currentFilter==='potion') items = items.filter(function(x){ return x.type==='potion'; });
+  if(currentSort==='price-asc') items.sort(function(a,b){ return a.buy-b.buy; });
+  else if(currentSort==='price-desc') items.sort(function(a,b){ return b.buy-a.buy; });
+  else if(currentSort==='name') items.sort(function(a,b){ return a.name.localeCompare(b.name); });
+  else if(currentSort==='have-desc') items.sort(function(a,b){ return b.have-a.have; });
+  const all = serverData.items||[];
+  const disc = serverData.discount||0;
+  const guildBadge = disc>0 ? '<span class="guild-badge">' + txtRu('ГИЛЬДИЯ','GUILD') + ' -' + disc + '% ' + txtRu('ПОКУПКА','BUY') + '</span>' : '';
+  let html = '<div class="market-card"><div class="card-title">' + txtRu('РЫНОК • ПОКУПКА / ПРОДАЖА ЗА ЗОЛОТО','MARKET • BUY / SELL FOR GOLD') + ' ' + guildBadge + '</div><div class="filter-bar"><div class="filter-group"><button class="filter-btn ' + (currentFilter==='all'?'active':'') + '" onclick="setFilter(\'all\')">' + txtRu('ВСЕ','ALL') + ' • ' + all.length + '</button><button class="filter-btn ' + (currentFilter==='res'?'active':'') + '" onclick="setFilter(\'res\')">' + txtRu('РЕС','RES') + ' • ' + all.filter(function(x){ return x.type==='res'; }).length + '</button><button class="filter-btn ' + (currentFilter==='potion'?'active':'') + '" onclick="setFilter(\'potion\')">' + txtRu('ЗЕЛЬЯ','POTIONS') + ' • ' + all.filter(function(x){ return x.type==='potion'; }).length + '</button></div><div class="sort-group"><button class="sort-btn ' + (currentSort==='price-asc'?'active':'') + '" onclick="setSort(\'price-asc\')">' + txtRu('ЦЕНА','PRICE') + ' ↑</button><button class="sort-btn ' + (currentSort==='price-desc'?'active':'') + '" onclick="setSort(\'price-desc\')">' + txtRu('ЦЕНА','PRICE') + ' ↓</button><button class="sort-btn ' + (currentSort==='name'?'active':'') + '" onclick="setSort(\'name\')">' + txtRu('ИМЯ','NAME') + '</button><button class="sort-btn ' + (currentSort==='have-desc'?'active':'') + '" onclick="setSort(\'have-desc\')">' + txtRu('В СУМКЕ','HAVE') + '</button></div></div><div class="backpack-grid" id="marketGrid">';
+  items.forEach(function(it){
+    const haveClass = it.have>0 ? '' : 'zero';
+    html += '<div class="bag-slot ' + it.type + '-type" onclick="openModal(\'' + it.id + '\')" title="' + esc(it.name) + ' • BUY ' + it.buy + 'g / SELL ' + it.sell + 'g"><div class="type-dot"></div><img src="' + esc(it.icon) + '" onerror="this.style.display=\'none\'"><div class="qty-badge ' + haveClass + '">x' + it.have + '</div></div>';
+  });
+  html += '</div><div class="log" id="marketLog"></div></div>';
+  el.innerHTML = html;
+  renderResList();
+}
 function openModal(id){
-  let items = getMarketItems();
-  let it = items.find(x=>x.id===id);
+  const items = serverData.items||[];
+  let it = null;
+  for(let i=0;i<items.length;i++){ if(items[i].id===id){ it=items[i]; break; } }
   if(!it) return;
   currentModalItem = it;
-  document.getElementById('modalIcon').innerHTML = `<img src="${it.icon}" onerror="this.parentElement.textContent='💎'">`;
+  document.getElementById('modalIcon').innerHTML = '<img src="' + esc(it.icon) + '" onerror="this.parentElement.textContent=\'💎\'">';
   document.getElementById('modalName').textContent = it.name;
   document.getElementById('modalDesc').textContent = it.desc + ' • ' + it.type.toUpperCase();
-  document.getElementById('modalHave').textContent = `${volandT('В рюкзаке: ', 'In bag: ')}x${it.have}`;
+  document.getElementById('modalHave').textContent = txtRu('В рюкзаке: ','In bag: ') + 'x' + it.have;
   document.getElementById('modalQty').value = 1;
   document.getElementById('modalLog').textContent = '';
   document.getElementById('modalLog').className = 'log';
   updateModalPrices();
   document.getElementById('marketModal').classList.add('open');
 }
-
-function closeModal(){
-  document.getElementById('marketModal').classList.remove('open');
-  currentModalItem = null;
-}
-
+function closeModal(){ document.getElementById('marketModal').classList.remove('open'); currentModalItem=null; }
 function changeQty(delta){
-  let el = document.getElementById('modalQty');
+  const el = document.getElementById('modalQty');
   let v = parseInt(el.value)||1;
-  v += delta;
-  v = Math.max(1, Math.min(999, v));
+  v = Math.max(1, Math.min(999, v+delta));
   el.value = v;
   updateModalPrices();
 }
-
 function updateModalPrices(){
   if(!currentModalItem) return;
   let qty = parseInt(document.getElementById('modalQty').value)||1;
   qty = Math.max(1, Math.min(999, qty));
   document.getElementById('modalQty').value = qty;
-  let baseBuy = currentModalItem.baseBuy || currentModalItem.buy;
-  let disc = volandGetGuildDiscount();
-  let buyTotal = currentModalItem.buy*qty;
-  let baseTotal = baseBuy*qty;
-  let buyEl = document.getElementById('modalBuyPrice');
-  if(disc>0 && baseTotal!==buyTotal){ buyEl.innerHTML = buyTotal+'g <span class="price-old">'+baseTotal+'g</span><br><span class="guild-discount">'+volandT('Гильдия','Guild')+' -'+disc+'% • '+baseBuy+'g → '+currentModalItem.buy+'g</span>'; } else { buyEl.textContent = buyTotal+'g ('+currentModalItem.buy+'g x'+qty+')'; }
-  document.getElementById('modalSellPrice').textContent = (currentModalItem.sell*qty)+'g ('+currentModalItem.sell+'g x'+qty+')';
-  let gold = 0; try{ gold = volandGetGold(); }catch(e){}
-  let buyBtn = document.getElementById('modalBuyBtn');
-  let sellBtn = document.getElementById('modalSellBtn');
-  if(buyBtn) buyBtn.disabled = gold < currentModalItem.buy*qty;
-  if(sellBtn) sellBtn.disabled = currentModalItem.have < qty;
-  if(buyBtn) buyBtn.style.opacity = buyBtn.disabled ? '.4' : '1';
-  if(sellBtn) sellBtn.style.opacity = sellBtn.disabled ? '.4' : '1';
+  const baseBuy = currentModalItem.baseBuy || currentModalItem.buy;
+  const disc = serverData.discount||0;
+  const buyTotal = currentModalItem.buy * qty;
+  const baseTotal = baseBuy * qty;
+  const buyEl = document.getElementById('modalBuyPrice');
+  if(disc>0 && baseTotal!==buyTotal){ buyEl.innerHTML = buyTotal + 'g <span class="price-old">' + baseTotal + 'g</span><br><span class="guild-discount">' + txtRu('Гильдия','Guild') + ' -' + disc + '% • ' + baseBuy + 'g → ' + currentModalItem.buy + 'g</span>'; }
+  else { buyEl.textContent = buyTotal + 'g (' + currentModalItem.buy + 'g x' + qty + ')'; }
+  document.getElementById('modalSellPrice').textContent = (currentModalItem.sell * qty) + 'g (' + currentModalItem.sell + 'g x' + qty + ')';
+  const buyBtn = document.getElementById('modalBuyBtn');
+  const sellBtn = document.getElementById('modalSellBtn');
+  if(buyBtn){ buyBtn.disabled = serverData.gold < currentModalItem.buy * qty; buyBtn.style.opacity = buyBtn.disabled ? '.4' : '1'; }
+  if(sellBtn){ sellBtn.disabled = currentModalItem.have < qty; sellBtn.style.opacity = sellBtn.disabled ? '.4' : '1'; }
 }
-
-function confirmBuy(){
+async function confirmBuy(){
   if(!currentModalItem) return;
-  let qty = parseInt(document.getElementById('modalQty').value)||1;
-  if(currentModalItem.type==='res') buyRes(currentModalItem.id, qty);
-  else buyPotion(currentModalItem.id, qty);
+  const qty = parseInt(document.getElementById('modalQty').value)||1;
+  try{
+    const res = await fetch('/api/page10/buy', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:username, token:token, id:currentModalItem.id, qty:qty})});
+    const data = await res.json();
+    if(!data.ok){ showLog('modalLog', data.error||'Ошибка', 'err'); return; }
+    serverData = data;
+    showLog('modalLog', txtRu('Куплено ','Bought ') + currentModalItem.name + ' x' + qty, 'ok');
+    renderAll(); renderMarket();
+    const it = (serverData.items||[]).find(function(x){ return x.id===currentModalItem.id; });
+    if(it){ currentModalItem = it; document.getElementById('modalHave').textContent = txtRu('В рюкзаке: ','In bag: ') + 'x' + it.have; updateModalPrices(); }
+  }catch(e){ showLog('modalLog', 'Ошибка сервера', 'err'); }
 }
-
-function confirmSell(){
+async function confirmSell(){
   if(!currentModalItem) return;
-  let qty = parseInt(document.getElementById('modalQty').value)||1;
-  if(currentModalItem.type==='res') sellRes(currentModalItem.id, qty);
-  else sellPotion(currentModalItem.id, qty);
+  const qty = parseInt(document.getElementById('modalQty').value)||1;
+  try{
+    const res = await fetch('/api/page10/sell', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:username, token:token, id:currentModalItem.id, qty:qty})});
+    const data = await res.json();
+    if(!data.ok){ showLog('modalLog', data.error||'Ошибка', 'err'); return; }
+    serverData = data;
+    showLog('modalLog', txtRu('Продано ','Sold ') + currentModalItem.name + ' x' + qty, 'ok');
+    renderAll(); renderMarket();
+    const it = (serverData.items||[]).find(function(x){ return x.id===currentModalItem.id; });
+    if(it){ currentModalItem = it; document.getElementById('modalHave').textContent = txtRu('В рюкзаке: ','In bag: ') + 'x' + it.have; updateModalPrices(); }
+  }catch(e){ showLog('modalLog', 'Ошибка сервера', 'err'); }
 }
-
 function showLog(id, msg, type){
   let el = document.getElementById(id);
   if(!el) el = document.getElementById('modalLog');
   if(!el) return;
   el.textContent = msg;
-  el.className = 'log '+(type||'');
-  setTimeout(()=>{ if(el) el.textContent=''; }, 3000);
+  el.className = 'log ' + (type||'');
+  setTimeout(function(){ if(el) el.textContent=''; }, 3000);
 }
-function logMarket(msg){ showLog('marketLog', msg, 'ok'); showLog('modalLog', msg, 'ok'); }
-
-function buyRes(id, qty){
-  try{
-    let _baseBuy = MARKET_PRICES[id].buy; let _disc = volandGetGuildDiscount(); let _unit = volandGetDiscountedBuy(_baseBuy); let price = _unit * qty;
-    let gold = volandGetGold();
-    if(gold < price){ showLog('modalLog',volandT('Недостаточно GOLD: ', 'Not enough GOLD: ')+gold+'/'+price,'err'); return; }
-    volandSetGold(gold - price);
-    volandAddResource(id, qty);
-    showLog('modalLog',volandT('Куплено ', 'Bought ')+RES_NAMES[id]+' x'+qty+volandT(' за ', ' for ')+price+'g'+(_disc>0 ? ' ('+volandT('Гильдия','Guild')+' -'+_disc+'% • '+volandT('было','was')+' '+(_baseBuy*qty)+'g)' : ''),'ok');
-    renderMarket(); refreshTop();
-    if(currentModalItem && currentModalItem.id===id){
-      currentModalItem.have += qty;
-      document.getElementById('modalHave').textContent = `${volandT('В рюкзаке: ', 'In bag: ')}x${currentModalItem.have}`;
-      updateModalPrices();
-    }
-  }catch(e){ showLog('modalLog',volandT('Ошибка: ', 'Error: ')+e.message,'err'); }
-}
-function sellRes(id, qty){
-  try{
-    let res = volandGetResources();
-    let have = res[id]||0;
-    if(have < qty){ showLog('modalLog',volandT('Недостаточно ', 'Not enough ')+RES_NAMES[id],'err'); return; }
-    let price = MARKET_PRICES[id].sell * qty;
-    volandAddResource(id, -qty);
-    let gold = volandGetGold();
-    volandSetGold(gold + price);
-    showLog('modalLog',volandT('Продано ', 'Sold ')+RES_NAMES[id]+' x'+qty+volandT(' за ', ' for ')+price+'g','ok');
-    renderMarket(); refreshTop();
-    if(currentModalItem && currentModalItem.id===id){
-      currentModalItem.have -= qty;
-      document.getElementById('modalHave').textContent = `В рюкзаке: x${currentModalItem.have}`;
-      updateModalPrices();
-    }
-  }catch(e){ showLog('modalLog','Ошибка: '+e.message,'err'); }
-}
-
-function buyPotion(id, qty){
-  try{
-    let _baseBuyP = POTION_PRICES[id].buy; let _discP = volandGetGuildDiscount(); let price = volandGetDiscountedBuy(_baseBuyP)*qty;
-    let gold = volandGetGold();
-    if(gold < price){ showLog('modalLog',volandT('Недостаточно золота', 'Not enough gold'),'err'); return; }
-    volandAddGold(-price);
-    for(let i=0;i<qty;i++){ if(typeof volandAddToInventory==='function') volandAddToInventory(id); }
-    showLog('modalLog','Куплено '+id+' x'+qty+' за '+price+'g'+(_discP>0 ? ' ('+volandT('Гильдия','Guild')+' -'+_discP+'% • '+volandT('было','was')+' '+(_baseBuyP*qty)+'g)' : ''),'ok');
-    renderMarket(); refreshTop();
-    if(currentModalItem && currentModalItem.id===id){
-      currentModalItem.have += qty;
-      document.getElementById('modalHave').textContent = `В рюкзаке: x${currentModalItem.have}`;
-      updateModalPrices();
-    }
-  }catch(e){  showLog('modalLog','Ошибка: '+e.message,'err'); }
-}
-function sellPotion(id, qty){
-  try{
-    let price = POTION_PRICES[id].sell*qty;
-    let inv = volandGetInventory ? volandGetInventory() : [];
-    let have = inv.filter(x=> (x.id||x)===id).length;
-    if(have < qty){ showLog('modalLog',volandT('Недостаточно банок', 'Not enough jars'),'err'); return; }
-    for(let i=0;i<qty;i++){ if(typeof volandRemoveFromInventory==='function') volandRemoveFromInventory(id); }
-    volandAddGold(price);
-    showLog('modalLog','Продано '+id+' x'+qty+volandT(' за ', ' for ')+price+'g','ok');
-    renderMarket(); refreshTop();
-    if(currentModalItem && currentModalItem.id===id){
-      currentModalItem.have -= qty;
-      document.getElementById('modalHave').textContent = `В рюкзаке: x${currentModalItem.have}`;
-      updateModalPrices();
-    }
-  }catch(e){  showLog('modalLog','Ошибка: '+e.message,'err'); }
-}
-
 function renderExchange(){
-  let el = document.getElementById('tabExchange');
-  let res = {}; try{ res = volandGetResources(); }catch(e){}
-  let options = Object.keys(RES_NAMES).map(id=>`<option value="${id}">${RES_NAMES[id]} (x${res[id]||0})</option>`).join('');
-  let fromId = selectedResId || 'quartz';
+  const el = document.getElementById('tabExchange');
+  if(!el || !serverData) return;
+  const options = (serverData.resList||[]).map(function(r){ return '<option value="' + r.id + '">' + esc(r.name) + ' (x' + r.amount + ')</option>'; }).join('');
+  const fromId = selectedResId || 'quartz';
   let toId = 'wood';
-  if(fromId===toId) toId = 'diamond';
-  let rate = getExchangeRate(fromId, toId);
-  let needDesc = rate >=1 ? `${rate} ${RES_NAMES[fromId]} → 1 ${RES_NAMES[toId]}` : `1 ${RES_NAMES[fromId]} → ${Math.round(1/rate)} ${RES_NAMES[toId]}`;
-  el.innerHTML = `
-    <div class="market-card">
-      <div class="card-title">${volandT('EXCHANGE • БЕЗ ЗОЛОТА', 'EXCHANGE • NO GOLD')}</div>
-      <div style="font:400 8px 'JetBrains Mono',monospace;color:#6a7a8a;text-align:center">${volandT('Курс: база quartz/wood/diamond/water/stone/bone между собой 1к2, с fang/essence 1к4', 'Rate: base quartz/wood/diamond/water/stone/bone 1:2, with fang/essence 1:4')}</div>
-      <div class="select-row">
-        <select class="select" id="exFrom" onchange="updateExchangePreview()">${options}</select>
-        <span style="color:#e6d5a0">→</span>
-        <select class="select" id="exTo" onchange="updateExchangePreview()">${options}</select>
-      </div>
-      <div class="select-row" style="margin-top:8px">
-        <input class="input" id="exAmount" type="number" min="1" value="2" oninput="updateExchangePreview()">
-        <button class="btn primary" style="flex:1" onclick="doExchange()">${volandT('ОБМЕНЯТЬ', 'EXCHANGE')}</button>
-      </div>
-      <div class="preview-empty" id="exPreview">${needDesc}</div>
-      <div class="log" id="exLog"></div>
-    </div>
-  `;
+  if(fromId===toId) toId='diamond';
+  el.innerHTML = '<div class="market-card"><div class="card-title">' + txtRu('ОБМЕН • БЕЗ ЗОЛОТА','EXCHANGE • NO GOLD') + '</div><div style="font:400 8px \'JetBrains Mono\',monospace;color:#6a7a8a;text-align:center">' + txtRu('Курс: база между собой 1 к 2, с клыком и эссенцией 1 к 4','Rate: base 1 to 2, with fang and essence 1 to 4') + '</div><div class="select-row"><select class="select" id="exFrom" onchange="updateExchangePreview()">' + options + '</select><span style="color:#e6d5a0">→</span><select class="select" id="exTo" onchange="updateExchangePreview()">' + options + '</select></div><div class="select-row" style="margin-top:8px"><input class="input" id="exAmount" type="number" min="1" value="2" oninput="updateExchangePreview()"><button class="btn primary" style="flex:1" onclick="doExchange()">' + txtRu('ОБМЕНЯТЬ','EXCHANGE') + '</button></div><div class="preview-empty" id="exPreview"></div><div class="log" id="exLog"></div></div>';
   document.getElementById('exFrom').value = fromId;
   document.getElementById('exTo').value = toId;
   updateExchangePreview();
 }
-
 function updateExchangePreview(){
   try{
-    let fromEl = document.getElementById('exFrom');
-    let toEl = document.getElementById('exTo');
-    let amtEl = document.getElementById('exAmount');
+    const fromEl=document.getElementById('exFrom'), toEl=document.getElementById('exTo'), amtEl=document.getElementById('exAmount');
     if(!fromEl||!toEl||!amtEl) return;
-    let fromId = fromEl.value;
-    let toId = toEl.value;
-    let amount = parseInt(amtEl.value)||1;
-    if(fromId===toId){ document.getElementById('exPreview').textContent = volandT('Выбери разные ресурсы', 'Choose different resources'); return; }
-    let rate = getExchangeRate(fromId, toId);
-    let res = volandGetResources();
-    let have = res[fromId]||0;
-    let receive = rate >=1 ? Math.floor(amount / rate) : Math.floor(amount * (1/rate));
-    if(rate >=1){
-      document.getElementById('exPreview').innerHTML = `${volandT('Отдаешь ', 'You give ')}<b style="color:#e6d5a0">${amount} ${RES_NAMES[fromId]}</b> (${volandT('есть ', 'have ')}x${have}) → ${volandT('Получишь ', 'You get ')}<b style="color:#3ad080">${receive} ${RES_NAMES[toId]}</b><br><span style="font-size:8px;color:#6a7a8a">${volandT('Курс: ', 'Rate: ')}${rate}:1 • ${rate} ${RES_NAMES[fromId]} = 1 ${RES_NAMES[toId]}</span>`;
-    } else {
-      document.getElementById('exPreview').innerHTML = `${volandT('Отдаешь ', 'You give ')}<b style="color:#e6d5a0">${amount} ${RES_NAMES[fromId]}</b> (${volandT('есть ', 'have ')}x${have}) → ${volandT('Получишь ', 'You get ')}<b style="color:#3ad080">${receive} ${RES_NAMES[toId]}</b><br><span style="font-size:8px;color:#6a7a8a">${volandT('Курс: ', 'Rate: ')}1:${Math.round(1/rate)} • 1 ${RES_NAMES[fromId]} = ${Math.round(1/rate)} ${RES_NAMES[toId]}</span>`;
-    }
+    const fromId=fromEl.value, toId=toEl.value, amount=parseInt(amtEl.value)||1;
+    if(fromId===toId){ document.getElementById('exPreview').textContent = txtRu('Выбери разные ресурсы','Choose different resources'); return; }
+    const rate=getExchangeRate(fromId,toId);
+    const have = (serverData.resList||[]).find(function(r){ return r.id===fromId; });
+    const haveAmt = have ? have.amount : 0;
+    const receive = rate>=1 ? Math.floor(amount/rate) : Math.floor(amount*(1/rate));
+    document.getElementById('exPreview').innerHTML = txtRu('Отдаешь ','You give ') + '<b style="color:#e6d5a0">' + amount + ' ' + resName(fromId) + '</b> (' + txtRu('есть ','have ') + 'x' + haveAmt + ') → ' + txtRu('Получишь ','You get ') + '<b style="color:#3ad080">' + receive + ' ' + resName(toId) + '</b>';
   }catch(e){}
 }
-
-function doExchange(){
+async function doExchange(){
   try{
-    let fromId = document.getElementById('exFrom').value;
-    let toId = document.getElementById('exTo').value;
-    let amount = parseInt(document.getElementById('exAmount').value)||1;
-    if(fromId===toId){ showLog('exLog', volandT('Выбери разные ресурсы','Choose different resources'),'err'); return; }
-    let res = volandGetResources();
-    let have = res[fromId]||0;
-    if(have < amount){ showLog('exLog','Недостаточно '+RES_NAMES[fromId]+': '+have+'/'+amount,'err'); return; }
-    let rate = getExchangeRate(fromId, toId);
-    let receive = rate >=1 ? Math.floor(amount / rate) : Math.floor(amount * (1/rate));
-    if(receive < 1){ showLog('exLog',volandT('Слишком мало для обмена, увеличь количество', 'Too little for exchange, increase amount'),'err'); return; }
-    volandAddResource(fromId, -amount);
-    volandAddResource(toId, receive);
-    showLog('exLog',volandT('Обмен: -', 'Exchange: -')+amount+' '+RES_NAMES[fromId]+' +'+receive+' '+RES_NAMES[toId],'ok');
-    renderResList(); renderExchange(); refreshTop(); renderMarket();
-  }catch(e){ showLog('exLog','Ошибка: '+e.message,'err'); }
+    const fromId=document.getElementById('exFrom').value;
+    const toId=document.getElementById('exTo').value;
+    const amount=parseInt(document.getElementById('exAmount').value)||1;
+    const res = await fetch('/api/page10/exchange', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:username, token:token, fromId:fromId, toId:toId, amount:amount})});
+    const data = await res.json();
+    if(!data.ok){ showLog('exLog', data.error||'Ошибка', 'err'); return; }
+    serverData = data;
+    showLog('exLog', txtRu('Обмен: -','Exchange: -') + amount + ' ' + resName(fromId) + ' +' + (data.exchanged?data.exchanged.receive:0) + ' ' + resName(toId), 'ok');
+    renderAll();
+  }catch(e){ showLog('exLog','Ошибка сервера','err'); }
 }
-
-function getP2PList(){
-  try{
-    let raw = localStorage.getItem('voland_p2p_listings');
-    if(raw) return JSON.parse(raw);
-    return [];
-  }catch(e){ return []; }
-}
-function setP2PList(list){
-  try{ localStorage.setItem('voland_p2p_listings', JSON.stringify(list)); }catch(e){}
-}
-
 function renderP2P(){
-  let el = document.getElementById('tabP2P');
-  let res = {}; try{ res = volandGetResources(); }catch(e){}
-  let options = Object.keys(RES_NAMES).map(id=>`<option value="${id}">${RES_NAMES[id]} (x${res[id]||0})</option>`).join('');
-  let listings = getP2PList();
-  let html = `
-    <div class="market-card">
-      <div class="card-title">${volandT('P2P • ВЫСТАВИТЬ СВОЙ РЕСУРС ЗА СВОЮ ЦЕНУ', 'P2P • LIST YOUR RESOURCE AT YOUR PRICE')}</div>
-      <div style="font:400 8px 'JetBrains Mono',monospace;color:#6a7a8a;text-align:center">${volandT('Сейчас локальный мок (видишь только свои лоты). Потом подключим сервер без переделки UI.', 'Local mock for now (you see only your listings). Server later without UI changes.')}</div>
-      <div class="select-row">
-        <select class="select" id="p2pRes">${options}</select>
-        <input class="input" id="p2pAmt" type="number" min="1" value="1" placeholder=volandT('кол-во', 'qty')>
-        <input class="input" id="p2pPrice" type="number" min="1" value="50" placeholder=volandT('цена за 1', 'price per 1')>
-      </div>
-      <button class="btn" style="width:100%;margin-top:8px;background:#1e2f3e;border-color:#e6d5a0;color:#e6d5a0" onclick="createP2P()">${volandT('ВЫСТАВИТЬ ЛОТ', 'LIST ITEM')}</button>
-      <div class="log" id="p2pLog"></div>
-    </div>
-    <div class="market-card" style="margin-top:12px">
-      <div class="card-title">${volandT('МОИ ЛОТЫ', 'MY LISTINGS')} (${listings.length})</div>
-      <div class="p2p-list" id="p2pMyList">
-  `;
-  if(listings.length===0){
-    html += `<div class="preview-empty">${volandT('Нет лотов. Выстави свой ресурс выше.', 'No listings. List your resource above.')}</div>`;
-  } else {
-    listings.forEach((lot,idx)=>{
-      let icon = RES_ICONS[lot.resId] || '';
-      html += `
-        <div class="p2p-item">
-          <div class="market-item-icon"><img src="${icon}" onerror="this.parentElement.textContent='💎'"></div>
-          <div class="p2p-item-info">
-            <div style="color:#e6d5a0">${RES_NAMES[lot.resId]} x${lot.amount} ${volandT('за ', 'for ')}${lot.pricePer}g/${volandT('шт', 'pc')} (${volandT('всего ', 'total ')}${lot.amount*lot.pricePer}g)</div>
-            <div>Выставлен: ${new Date(lot.ts).toLocaleTimeString()}</div>
-          </div>
-          <button class="btn sell" onclick="removeP2P(${idx})">${volandT('СНЯТЬ', 'REMOVE')}</button>
-        </div>
-      `;
-    });
-  }
-  html += `</div></div>
-    <div class="market-card" style="margin-top:12px;opacity:.6">
-      <div class="card-title">${volandT('ЧУЖИЕ ЛОТЫ • SOON', 'OTHER LISTINGS • SOON')}</div>
-      <div class="preview-empty">${volandT('С бэком здесь будут лоты других игроков. Сейчас заглушка — место зарезервировано.', 'With backend, other players listings will be here. Placeholder for now.') } </div>
-    </div>
-  `;
+  const el = document.getElementById('tabP2P');
+  if(!el || !serverData) return;
+  const opts = serverData.p2pOptions || serverData.items || [];
+  const options = opts.map(function(r){ return '<option value="' + r.id + '">' + esc(r.name) + ' (' + (r.type==='potion' ? txtRu('ЗЕЛЬЕ','POTION') : txtRu('РЕС','RES')) + ' x' + r.have + ')</option>'; }).join('');
+  const my = serverData.listings||[];
+  let others = (serverData.otherListings||[]).slice();
+  const hist = serverData.history||[];
+  // История: последние 10 сделок, где я продал или купил
+  let html = '<div class="market-card"><div class="card-title">' + txtRu('P2P • ВЫСТАВИТЬ СВОЙ РЕСУРС ИЛИ ЗЕЛЬЕ ЗА СВОЮ ЦЕНУ','P2P • LIST YOUR RESOURCE OR POTION AT YOUR PRICE') + '</div><div class="select-row"><select class="select" id="p2pRes">' + options + '</select><input class="input" id="p2pAmt" type="number" min="1" value="1" placeholder="' + txtRu('кол-во','qty') + '"><input class="input" id="p2pPrice" type="number" min="1" value="50" placeholder="' + txtRu('цена за 1','price per 1') + '"></div><button class="btn" style="width:100%;margin-top:8px;background:#1e2f3e;border-color:#e6d5a0;color:#e6d5a0" onclick="createP2P()">' + txtRu('ВЫСТАВИТЬ ЛОТ','LIST ITEM') + '</button><div class="log" id="p2pLog"></div></div>';
+  html += '<div class="market-card" style="margin-top:12px"><div class="card-title">' + txtRu('ИСТОРИЯ • ПОСЛЕДНИЕ 10 СДЕЛОК','HISTORY • LAST 10 DEALS') + ' (' + hist.length + ')</div><div class="p2p-list">';
+  if(hist.length===0){ html += '<div class="preview-empty">' + txtRu('Пока нет сделок. Когда твой лот купят или ты купишь чужой — запись появится здесь.','No deals yet. When your lot is bought or you buy one — it will appear here.') + '</div>'; }
+  else { hist.forEach(function(h){
+    const isSold = h.seller===username;
+    const label = isSold ? txtRu('ПРОДАЛ','SOLD') : txtRu('КУПИЛ','BOUGHT');
+    const otherName = isSold ? (h.buyerName||h.buyer) : (h.sellerName||h.seller);
+    const color = isSold ? '#3ad080' : '#e6d5a0';
+    html += '<div class="p2p-item"><div class="market-item-icon"><img src="' + esc(h.icon) + '" onerror="this.parentElement.textContent=\'💎\'"></div><div class="p2p-item-info"><div style="color:' + color + '">' + label + ' ' + esc(h.name) + ' x' + h.amount + ' • ' + h.pricePer + 'g/' + txtRu('шт','pc') + ' • ' + txtRu('всего ','total ') + h.total + 'g</div><div>' + (isSold ? txtRu('Купил: ','Buyer: ') : txtRu('Продавец: ','Seller: ')) + esc(otherName) + ' • ' + new Date(h.ts).toLocaleString() + '</div></div></div>';
+  }); }
+  html += '</div></div>';
+  html += '<div class="market-card" style="margin-top:12px"><div class="card-title">' + txtRu('МОИ ЛОТЫ','MY LISTINGS') + ' (' + my.length + ')</div><div class="p2p-list" id="p2pMyList">';
+  if(my.length===0){ html += '<div class="preview-empty">' + txtRu('Нет лотов. Выстави свой ресурс или зелье выше.','No listings. List your resource or potion above.') + '</div>'; }
+  else { my.forEach(function(lot){ html += '<div class="p2p-item"><div class="market-item-icon"><img src="' + esc(lot.icon) + '" onerror="this.parentElement.textContent=\'💎\'"></div><div class="p2p-item-info"><div style="color:#e6d5a0">' + esc(lot.name) + ' x' + lot.amount + ' ' + txtRu('за ','for ') + lot.pricePer + 'g/' + txtRu('шт','pc') + ' (' + txtRu('всего ','total ') + (lot.amount*lot.pricePer) + 'g)</div><div>' + txtRu('Продавец: ','Seller: ') + esc(lot.sellerName||lot.seller) + ' • ' + new Date(lot.ts).toLocaleTimeString() + '</div></div><button class="btn sell" onclick="removeP2P(\'' + lot.id + '\')">' + txtRu('СНЯТЬ','REMOVE') + '</button></div>'; }); }
+  html += '</div></div>';
+  // Чужие лоты — как на рынке: фильтры ВСЕ / РЕС / ЗЕЛЬЯ + сортировка
+  if(p2pFilter==='res') others = others.filter(function(x){ return x.type==='res'; });
+  if(p2pFilter==='potion') others = others.filter(function(x){ return x.type==='potion'; });
+  if(p2pSort==='price-asc') others.sort(function(a,b){ return a.pricePer-b.pricePer; });
+  else if(p2pSort==='price-desc') others.sort(function(a,b){ return b.pricePer-a.pricePer; });
+  else if(p2pSort==='name') others.sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); });
+  else if(p2pSort==='amount') others.sort(function(a,b){ return b.amount-a.amount; });
+  const allOthers = serverData.otherListings||[];
+  html += '<div class="market-card" style="margin-top:12px"><div class="card-title">' + txtRu('ЧУЖИЕ ЛОТЫ • КАК НА РЫНКЕ','OTHER LISTINGS • LIKE MARKET') + ' (' + others.length + ')</div>';
+  html += '<div class="filter-bar"><div class="filter-group"><button class="filter-btn ' + (p2pFilter==='all'?'active':'') + '" onclick="setP2PFilter(\'all\')">' + txtRu('ВСЕ','ALL') + ' • ' + allOthers.length + '</button><button class="filter-btn ' + (p2pFilter==='res'?'active':'') + '" onclick="setP2PFilter(\'res\')">' + txtRu('РЕС','RES') + ' • ' + allOthers.filter(function(x){ return x.type==='res'; }).length + '</button><button class="filter-btn ' + (p2pFilter==='potion'?'active':'') + '" onclick="setP2PFilter(\'potion\')">' + txtRu('ЗЕЛЬЯ','POTIONS') + ' • ' + allOthers.filter(function(x){ return x.type==='potion'; }).length + '</button></div><div class="sort-group"><button class="sort-btn ' + (p2pSort==='price-asc'?'active':'') + '" onclick="setP2PSort(\'price-asc\')">' + txtRu('ЦЕНА','PRICE') + ' ↑</button><button class="sort-btn ' + (p2pSort==='price-desc'?'active':'') + '" onclick="setP2PSort(\'price-desc\')">' + txtRu('ЦЕНА','PRICE') + ' ↓</button><button class="sort-btn ' + (p2pSort==='name'?'active':'') + '" onclick="setP2PSort(\'name\')">' + txtRu('ИМЯ','NAME') + '</button></div></div>';
+  html += '<div class="p2p-list">';
+  if(others.length===0){ html += '<div class="preview-empty">' + txtRu('Нет чужих лотов.','No other listings.') + '</div>'; }
+  else { others.forEach(function(lot){ html += '<div class="p2p-item"><div class="market-item-icon"><img src="' + esc(lot.icon) + '" onerror="this.parentElement.textContent=\'💎\'"></div><div class="p2p-item-info"><div style="color:#e6d5a0">' + esc(lot.name) + ' x' + lot.amount + ' ' + txtRu('за ','for ') + lot.pricePer + 'g/' + txtRu('шт','pc') + ' (' + txtRu('всего ','total ') + (lot.amount*lot.pricePer) + 'g)</div><div>' + txtRu('Продавец: ','Seller: ') + esc(lot.sellerName||lot.seller) + ' • ' + new Date(lot.ts).toLocaleTimeString() + '</div></div><button class="btn buy" onclick="buyP2P(\'' + lot.id + '\')">' + txtRu('КУПИТЬ','BUY') + '</button></div>'; }); }
+  html += '</div></div>';
   el.innerHTML = html;
 }
-
-function createP2P(){
+async function createP2P(){
   try{
-    let resId = document.getElementById('p2pRes').value;
-    let amount = parseInt(document.getElementById('p2pAmt').value)||1;
-    let pricePer = parseInt(document.getElementById('p2pPrice').value)||1;
-    let res = volandGetResources();
-    let have = res[resId]||0;
-    if(have < amount){ showLog('p2pLog','Недостаточно '+RES_NAMES[resId]+': '+have+'/'+amount,'err'); return; }
-    volandAddResource(resId, -amount);
-    let listings = getP2PList();
-    listings.push({resId, amount, pricePer, ts:Date.now()});
-    setP2PList(listings);
-    showLog('p2pLog',volandT('Лот выставлен: ', 'Listing posted: ')+RES_NAMES[resId]+' x'+amount+volandT(' за ', ' for ')+pricePer+volandT('g/шт', 'g/pc'),'ok');
-    renderResList(); renderP2P(); refreshTop(); renderMarket();
-  }catch(e){ showLog('p2pLog','Ошибка: '+e.message,'err'); }
+    const resId=document.getElementById('p2pRes').value;
+    const amount=parseInt(document.getElementById('p2pAmt').value)||1;
+    const pricePer=parseInt(document.getElementById('p2pPrice').value)||1;
+    const res = await fetch('/api/page10/p2p/create', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:username, token:token, resId:resId, amount:amount, pricePer:pricePer})});
+    const data = await res.json();
+    if(!data.ok){ showLog('p2pLog', data.error||'Ошибка', 'err'); return; }
+    serverData = data;
+    showLog('p2pLog', txtRu('Лот выставлен: ','Listing posted: ') + resName(resId) + ' x' + amount, 'ok');
+    renderAll();
+  }catch(e){ showLog('p2pLog','Ошибка сервера','err'); }
 }
-
-function removeP2P(idx){
+async function removeP2P(lotId){
   try{
-    let listings = getP2PList();
-    let lot = listings[idx];
-    if(!lot) return;
-    volandAddResource(lot.resId, lot.amount);
-    listings.splice(idx,1);
-    setP2PList(listings);
-    showLog('p2pLog',volandT('Лот снят, ресурсы возвращены', 'Listing removed, resources returned'),'ok');
-    renderResList(); renderP2P(); refreshTop(); renderMarket();
-  }catch(e){ showLog('p2pLog','Ошибка: '+e.message,'err'); }
+    const res = await fetch('/api/page10/p2p/remove', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:username, token:token, lotId:lotId})});
+    const data = await res.json();
+    if(!data.ok){ showLog('p2pLog', data.error||'Ошибка', 'err'); return; }
+    serverData = data;
+    showLog('p2pLog', txtRu('Лот снят, ресурсы возвращены','Listing removed, resources returned'), 'ok');
+    renderAll();
+  }catch(e){ showLog('p2pLog','Ошибка сервера','err'); }
 }
+async function buyP2P(lotId){
+  try{
+    const res = await fetch('/api/page10/p2p/buy', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:username, token:token, lotId:lotId})});
+    const data = await res.json();
+    if(!data.ok){ showLog('p2pLog', data.error||'Ошибка', 'err'); return; }
+    serverData = data;
+    showLog('p2pLog', txtRu('Лот куплен','Listing bought'), 'ok');
+    renderAll();
+  }catch(e){ showLog('p2pLog','Ошибка сервера','err'); }
+}
+loadPage10();
 
-function updateTop(){ refreshTop(); }
 
-document.addEventListener('DOMContentLoaded', ()=>{
-  renderResList();
-  renderMarket();
-  refreshTop();
-});
-setTimeout(()=>{ renderResList(); renderMarket(); refreshTop(); }, 100);
 </script>
 <script src="./assets/js/nav.js"></script>
 </body>
