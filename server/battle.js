@@ -308,7 +308,7 @@ function getCurrentWithRegen(save, maxVal, curField, lastField, regenMs){
     if(nv>=maxVal) nl = now;
     return {value:nv, last:nl};
   }
-  return {value:Math.min(maxVal*2, cur), last:last};
+  return {value:Math.min(maxVal, cur), last:last};
 }
 function getStaminaWithRegen(save, maxStam, guildBonus){
   var now = Date.now();

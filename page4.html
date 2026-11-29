@@ -305,6 +305,8 @@ function renderInv(){
         cell.onclick = (function(item){ return function(){ logMsg('Золото: ' + item.count); }; })(it);
       } else if(it.isResource){
         cell.onclick = (function(item){ return function(){ logMsg(itemName(item) + ': ' + item.count); }; })(it);
+      } else if(it.isPotion || (it.id && String(it.id).indexOf('potion-')===0)){
+        cell.onclick = (function(item){ return function(){ usePotion(item); }; })(it);
       } else {
         cell.onclick = (function(item){ return function(){ openGearModal(item); }; })(it);
       }
@@ -368,7 +370,10 @@ async function unequipSlot(el){
 async function usePotion(item){
   var res = await fetch('/api/page4/use-potion', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: username, token: '', itemId: item.id }) });
   var data = await res.json();
-  logMsg(data.error || 'Ошибка зелья');
+  if(!data.ok){ logMsg(data.error || 'Ошибка зелья'); return; }
+  page4Data = data;
+  var ok = await loadAll();
+  if(ok){ renderAll(); logMsg('Использовано: ' + itemName(item)); }
 }
 function renderAll(){
   renderStats();

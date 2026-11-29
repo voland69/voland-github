@@ -6,14 +6,7 @@
 <title>VOLAND - BATTLE</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/nav.css">
-<style>*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}.bg{position:fixed;inset:0;z-index:0}.bg img{width:100%;height:100%;object-fit:cover}.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}.wrap{position:fixed;inset:0;display:flex;z-index:2}.center{flex:1;display:flex;flex-direction:column;overflow:hidden}.top-head{padding:14px 22px;display:flex;align-items:center;justify-content:space-between;background:rgba(16,22,30,.35);border-bottom:1px solid rgba(30,42,50,.4)}.head-title{font:900 18px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}.head-sub{margin-left:14px;font:400 9px 'JetBrains Mono',monospace;letter-spacing:.25em;color:#6a7a8a}.arena{flex:0 0 380px;display:flex;align-items:center;justify-content:center;gap:32px;padding:16px 24px}.card{width:340px;background:rgba(18,24,33,.88);border:1px solid rgba(50,60,75,.6);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;align-items:center}.card-icon{width:80px;height:96px;border-radius:12px;background:#0a0e14;border:1px solid #2a3a4a;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}.card-icon img{width:100%;height:100%;object-fit:cover;object-position:top center}.card-name{margin-top:8px;font:700 12px 'Cinzel Decorative',serif;letter-spacing:.15em;color:#e6d5a0;text-align:center}.card-role{margin-top:4px;font:400 8px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#6a7a8a;text-transform:uppercase}.bar-wrap{width:100%;margin-top:10px;display:flex;flex-direction:column;gap:6px}.bar-track{height:20px;background:#070a0e;border-radius:6px;overflow:hidden;border:1px solid #1e2a32}.bar-fill{height:100%;display:flex;align-items:center;justify-content:center;font:800 9px 'JetBrains Mono',monospace;transition:width .4s}.bar-fill.hp{background:linear-gradient(90deg,#b33030,#e05050);color:#fff}.bar-fill.mana{background:linear-gradient(90deg,#1a4a9a,#2a6ad0);color:#fff}.bar-fill.enemy-hp{background:#1a242f;color:#e6d5a0}.bar-fill.stats{background:#1e2a3a;color:#8ab0d0}.vs{font:900 24px 'Cinzel Decorative',serif;color:#e6d5a0;opacity:.7}.log-zone{height:150px;background:rgba(10,14,20,.85);border-top:1px solid rgba(30,42,50,.5);padding:10px 14px;overflow:auto;font:400 10px 'JetBrains Mono',monospace;line-height:1.5;color:#7a8a9a}.log-line.hit{color:#d8d2b8}.log-line.enemy-hit{color:#ff8a8a}.log-line.skill{color:#6ab0ff;font-weight:700}.log-line.win{color:#3ad080;font-weight:700}.log-line.lose{color:#e05050;font-weight:700}.skill-bar{height:96px;background:rgba(14,20,28,.92);border-top:1px solid rgba(230,213,160,.15);display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px}.skill-btn{width:72px;height:72px;background:#1a242f;border:2px solid #2a3a4a;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.15s;overflow:hidden}.skill-btn:hover{border-color:#e6d5a0;transform:translateY(-2px);box-shadow:0 4px 16px rgba(230,213,160,.2)}.skill-btn.disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.5)}.skill-btn.ultimate{border-color:#6a4a9a}.skill-icon{width:40px;height:40px;border-radius:8px;background:#0a0e14;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;border:1px solid #1e2a32}.skill-icon img{width:100%;height:100%;object-fit:cover}.skill-name{margin-top:4px;font:400 6px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8a9a8a;width:68px;text-align:center}.skill-cost{position:absolute;top:2px;right:4px;font:800 7px 'JetBrains Mono',monospace;color:#6ab0ff;background:rgba(0,0,0,.6);padding:1px 3px;border-radius:4px}.skill-cost.zero{color:#3ad080}.skill-cd{position:absolute;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;font:900 20px 'JetBrains Mono',monospace;color:#fff}.skill-key{position:absolute;bottom:2px;left:4px;font:400 7px 'JetBrains Mono',monospace;color:#5a6a7a}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:none;align-items:center;justify-content:center}.modal-overlay.show{display:flex}.modal{width:420px;background:linear-gradient(180deg,#1a2330,#121a24);border:1px solid rgba(230,213,160,.2);border-radius:18px;padding:26px 22px 18px;text-align:center}.modal-title{margin-top:10px;font:900 22px 'Cinzel Decorative',serif;letter-spacing:.25em;color:#e6d5a0}.modal-sub{margin-top:8px;font:400 10px 'JetBrains Mono',monospace;color:#7a8a8a}.rewards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}.reward{background:#0f1620;border:1px solid #1e2a32;border-radius:10px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:84px;max-width:130px}.reward-val{font:900 14px 'JetBrains Mono',monospace;color:#e6d5a0}.reward-val.gold{color:#d0b040}.reward-val.xp{color:#6ab0ff}.reward img{width:28px;height:28px;object-fit:contain;display:block}.reward-lbl{font:400 10.5px 'JetBrains Mono',monospace;color:#5a6a7a}.reward-guild{display:none;background:rgba(74,154,255,.15);border:1px solid #4a9aff;border-radius:10px;padding:2px 8px;font:700 8px 'JetBrains Mono',monospace;color:#8fc0ff;white-space:nowrap;line-height:1.4;margin-top:2px}.reward-guild:empty{display:none}.modal-btns{display:flex;gap:10px;margin-top:16px}.btn{flex:1;height:40px;border-radius:10px;border:1px solid #2a3a4a;background:#1a242f;color:#8a9a8a;font:400 10px 'JetBrains Mono',monospace;cursor:pointer}.btn.gold{background:linear-gradient(180deg,#e6d5a0,#c0a860);color:#0a0e14;font-weight:800;border-color:#e6d5a0}.main,.center,.center-col,.hero-panel{
-  position:relative !important;
-  z-index:1 !important;
-}.wrap{
-  display:flex !important;
-  position:fixed !important;
-  inset:0 !important;
-}</style>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}.bg{position:fixed;inset:0;z-index:0}.bg img{width:100%;height:100%;object-fit:cover}.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}.wrap{position:fixed;inset:0;display:flex;z-index:2}.center{flex:1;display:flex;flex-direction:column;overflow:hidden}.top-head{padding:14px 22px;display:flex;align-items:center;justify-content:space-between;background:rgba(16,22,30,.35);border-bottom:1px solid rgba(30,42,50,.4)}.head-title{font:900 18px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}.head-sub{margin-left:14px;font:400 9px 'JetBrains Mono',monospace;letter-spacing:.25em;color:#6a7a8a}.arena{flex:0 0 380px;display:flex;align-items:center;justify-content:center;gap:32px;padding:16px 24px}.card{width:340px;background:rgba(18,24,33,.88);border:1px solid rgba(50,60,75,.6);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;align-items:center}.card-icon{width:80px;height:96px;border-radius:12px;background:#0a0e14;border:1px solid #2a3a4a;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}.card-icon img{width:100%;height:100%;object-fit:cover;object-position:top center}.card-name{margin-top:8px;font:700 12px 'Cinzel Decorative',serif;letter-spacing:.15em;color:#e6d5a0;text-align:center}.card-role{margin-top:4px;font:400 8px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#6a7a8a;text-transform:uppercase}.bar-wrap{width:100%;margin-top:10px;display:flex;flex-direction:column;gap:6px}.bar-track{height:20px;background:#070a0e;border-radius:6px;overflow:hidden;border:1px solid #1e2a32}.bar-fill{height:100%;display:flex;align-items:center;justify-content:center;font:800 9px 'JetBrains Mono',monospace;transition:width .4s}.bar-fill.hp{background:linear-gradient(90deg,#b33030,#e05050);color:#fff}.bar-fill.mana{background:linear-gradient(90deg,#1a4a9a,#2a6ad0);color:#fff}.bar-fill.enemy-hp{background:#1a242f;color:#e6d5a0}.bar-fill.stats{background:#1e2a3a;color:#8ab0d0}.vs{font:900 24px 'Cinzel Decorative',serif;color:#e6d5a0;opacity:.7}.log-zone{height:150px;background:rgba(10,14,20,.85);border-top:1px solid rgba(30,42,50,.5);padding:10px 14px;overflow:auto;font:400 10px 'JetBrains Mono',monospace;line-height:1.5;color:#7a8a9a}.log-line.hit{color:#d8d2b8}.log-line.enemy-hit{color:#ff8a8a}.log-line.skill{color:#6ab0ff;font-weight:700}.log-line.win{color:#3ad080;font-weight:700}.log-line.lose{color:#e05050;font-weight:700}.skill-bar{height:96px;background:rgba(14,20,28,.92);border-top:1px solid rgba(230,213,160,.15);display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px}.skill-btn{width:72px;height:72px;background:#1a242f;border:2px solid #2a3a4a;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.15s;overflow:hidden}.skill-btn:hover{border-color:#e6d5a0;transform:translateY(-2px);box-shadow:0 4px 16px rgba(230,213,160,.2)}.skill-btn.disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.5)}.skill-btn.ultimate{border-color:#6a4a9a}.skill-icon{width:40px;height:40px;border-radius:8px;background:#0a0e14;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;border:1px solid #1e2a32}.skill-icon img{width:100%;height:100%;object-fit:cover}.skill-name{margin-top:4px;font:400 6px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8a9a8a;width:68px;text-align:center}.skill-cost{position:absolute;top:2px;right:4px;font:800 7px 'JetBrains Mono',monospace;color:#6ab0ff;background:rgba(0,0,0,.6);padding:1px 3px;border-radius:4px}.skill-cost.zero{color:#3ad080}.skill-cd{position:absolute;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;font:900 20px 'JetBrains Mono',monospace;color:#fff}.skill-key{position:absolute;bottom:2px;left:4px;font:400 7px 'JetBrains Mono',monospace;color:#5a6a7a}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:none;align-items:center;justify-content:center}.modal-overlay.show{display:flex}.modal{width:420px;background:linear-gradient(180deg,#1a2330,#121a24);border:1px solid rgba(230,213,160,.2);border-radius:18px;padding:26px 22px 18px;text-align:center}.modal-title{margin-top:10px;font:900 22px 'Cinzel Decorative',serif;letter-spacing:.25em;color:#e6d5a0}.modal-sub{margin-top:8px;font:400 10px 'JetBrains Mono',monospace;color:#7a8a8a}.rewards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}.reward{background:#0f1620;border:1px solid #1e2a32;border-radius:10px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:84px;max-width:130px}.reward-val{font:900 14px 'JetBrains Mono',monospace;color:#e6d5a0}.reward-val.gold{color:#d0b040}.reward-val.xp{color:#6ab0ff}.reward img{width:28px;height:28px;object-fit:contain;display:block}.reward-lbl{font:400 10.5px 'JetBrains Mono',monospace;color:#5a6a7a}.reward-guild{display:none;background:rgba(74,154,255,.15);border:1px solid #4a9aff;border-radius:10px;padding:2px 8px;font:700 8px 'JetBrains Mono',monospace;color:#8fc0ff;white-space:nowrap;line-height:1.4;margin-top:2px}.reward-guild:empty{display:none}.modal-btns{display:flex;gap:10px;margin-top:16px}.btn{flex:1;height:40px;border-radius:10px;border:1px solid #2a3a4a;background:#1a242f;color:#8a9a8a;font:400 10px 'JetBrains Mono',monospace;cursor:pointer}.btn.gold{background:linear-gradient(180deg,#e6d5a0,#c0a860);color:#0a0e14;font-weight:800;border-color:#e6d5a0}.main,.center,.center-col,.hero-panel{position:relative !important;z-index:1 !important}.wrap{display:flex !important;position:fixed !important;inset:0 !important}</style>
 </head>
 <body>
 <div class="bg"><img src="./assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
@@ -30,24 +23,267 @@
 <div class="skill-bar" id="skillBar"></div>
 </div>
 </div>
-<div class="modal-overlay" id="victoryModal"><div class="modal"><div id="modalIcon" style="font-size:36px">🏆</div><div class="modal-title" id="modalTitle">ПОБЕДА!</div><div class="modal-sub" id="modalSub">Ты победил</div><div class="rewards" id="victoryRewards"><div class="reward"><div><img src="./assets/ui/loot/gold.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val gold" id="rewGold">+0</div><div class="reward-guild" id="rewGoldGuild"></div><div class="reward-lbl">GOLD</div></div><div class="reward"><div>⭐</div><div class="reward-val xp" id="rewXp">+0</div><div class="reward-guild" id="rewXpGuild"></div><div class="reward-lbl">XP</div></div><div id="lootBoxes" style="display:contents"><div class="reward"><div><img src="./assets/ui/loot/essence.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val" id="rewLoot">0</div><div class="reward-lbl" id="noLootLbl">Нет лута</div></div></div></div><div class="modal-btns"><button class="btn" id="btnAgain" onclick="volandAgain()">✕ БИТЬ СНОВА</button><button class="btn gold" onclick="let _loc=(typeof loc!=='undefined'?loc:(window.VB&&VB.loc)||localStorage.getItem('voland_location')||'1'); location.href='./page7.html?loc='+_loc">✓ <span id="btnToMobsLbl">К МОБАМ</span></button></div></div></div>
-<script src="./assets/js/lang.js"></script>
-<script src="./assets/js/config.js"></script>
-<script src="./assets/js/db/heroes.js"></script>
-<script src="./assets/js/db/tiers.js"></script>
-<script src="./assets/js/db/resources.js"></script>
-<script src="./assets/js/db/items.js"></script>
-<script src="./assets/js/db/starter.js"></script>
-<script src="./assets/js/db/locations.js"></script>
-<script src="./assets/js/db/enemies.js"></script>
-<script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
-<script src="./assets/js/loot/drop.js"></script>
-<script src="./assets/js/battle/engine.js"></script>
-<script>
-function volandAgain(){ try{ var _p=new URLSearchParams(location.search); var _loc=parseInt(_p.get('loc')||localStorage.getItem('voland_location')||'1'); var _stage=parseInt(_p.get('stage')||localStorage.getItem('voland_last_stage')||'1'); if(_stage===4 && typeof volandCanFightBoss==='function' && !volandCanFightBoss(_loc)){ var _info=typeof volandGetBossLimitInfo==='function'?volandGetBossLimitInfo(_loc):{kills:10,limit:10}; alert('Лимит боссов на сегодня! Ты уже убил '+_info.kills+'/'+_info.limit+' боссов этой локи.\nПриходи завтра. Сброс в полночь.'); location.href='./page7.html?loc='+_loc; return; } }catch(e){} location.reload(); }
-</script>
+<div class="modal-overlay" id="leaveModal"><div class="modal"><div style="font-size:36px">⚠️</div><div class="modal-title">ПОКИНУТЬ БОЙ??</div><div class="modal-sub">Вы хотите покинуть бой??<br>Текущие HP и мана сохранятся.</div><div class="modal-btns"><button class="btn" onclick="hideLeaveModal()">✕ НЕТ, ОСТАТЬСЯ</button><button class="btn gold" onclick="confirmLeaveBattle()">✓ ДА, ВЫЙТИ</button></div></div></div>
+<div class="modal-overlay" id="victoryModal"><div class="modal"><div id="modalIcon" style="font-size:36px">🏆</div><div class="modal-title" id="modalTitle">ПОБЕДА!</div><div class="modal-sub" id="modalSub">Ты победил</div><div class="rewards" id="victoryRewards"><div class="reward"><div><img src="./assets/ui/loot/gold.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val gold" id="rewGold">+0</div><div class="reward-guild" id="rewGoldGuild"></div><div class="reward-lbl">GOLD</div></div><div class="reward"><div>⭐</div><div class="reward-val xp" id="rewXp">+0</div><div class="reward-guild" id="rewXpGuild"></div><div class="reward-lbl">XP</div></div><div id="lootBoxes" style="display:contents"><div class="reward"><div><img src="./assets/ui/loot/essence.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val" id="rewLoot">0</div><div class="reward-lbl" id="noLootLbl">Нет лута</div></div></div></div><div class="modal-btns"><button class="btn" id="btnAgain" onclick="volandAgain()">✕ БИТЬ СНОВА</button><button class="btn gold" onclick="let _loc=getLocStage().loc; location.href='./page7.html?user='+encodeURIComponent(getUser().username)+'&loc='+_loc">✓ <span id="btnToMobsLbl">К МОБАМ</span></button></div></div></div>
+
 <script src="./assets/js/nav.js"></script>
+<script>
+// ТОНКАЯ PAGE8. Внешность - оригинал, не тронута. Логика только на сервере.
+// Страница только показывает то, что вернул сервер, и шлёт номер кнопки.
+const API = '';
+function pickName(v){
+  if(!v) return '';
+  v = String(v).trim();
+  if(!v) return '';
+  if(v.startsWith('{') || v.startsWith('[')){
+    try{
+      const o = JSON.parse(v);
+      if(typeof o === 'string') return o;
+      if(Array.isArray(o) && o.length>0) return pickName(o[0]);
+      if(o.username) return String(o.username);
+      if(o.name) return String(o.name);
+      if(o.user) return pickName(o.user);
+      if(o.activeUser) return pickName(o.activeUser);
+    }catch(e){}
+  }
+  return v;
+}
+function getUser(){ try{ const _p = new URLSearchParams(location.search); const _u = _p.get('user') || _p.get('username'); if(_u) return {username: _u, token: localStorage.getItem('voland_token')||_u}; }catch(e){}
+  const keysU = ['voland_active_user','voland_username','voland_user','username','voland_current_user','active_user','user','voland_active','current_user'];
+  const keysT = ['voland_token','token','voland_user_token','auth_token','voland_auth'];
+  let username = '', token = '';
+  for(const k of keysU){ const n = pickName(localStorage.getItem(k)); if(n){ username = n; break; } }
+  if(!username){
+    const bigKeys = ['voland_users','voland_saves','voland_save','voland_data'];
+    for(const k of bigKeys){
+      const raw = localStorage.getItem(k); if(!raw) continue;
+      try{
+        const o = JSON.parse(raw);
+        if(o && o.username){ username = String(o.username); break; }
+        if(o && o.activeUser){ username = pickName(o.activeUser); if(username) break; }
+        if(Array.isArray(o) && o.length>0 && o[0].username){ username = String(o[0].username); break; }
+        if(o && typeof o === 'object'){ const ks = Object.keys(o); if(ks.length===1){ username = ks[0]; break; } }
+      }catch(e){}
+    }
+  }
+  // voland_username в игре - это имя игрока, а не логин. Для боя нужен логин из voland_active_user, если он есть.
+  // Если voland_username = "test 93", а active_user другой - берём active_user.
+  const active = localStorage.getItem('voland_active_user');
+  if(active && pickName(active)) username = pickName(active);
+  // Но если active пустой, а username из voland_username = "test 93" - оставляем его, это и есть игрок для теста
+  if(!username) username = pickName(localStorage.getItem('voland_username')) || '';
+  for(const k of keysT){ const v = localStorage.getItem(k); if(v){ token = String(v); break; } }
+  if(!token && username){
+    try{ const users = JSON.parse(localStorage.getItem('voland_users')||'{}'); if(users[username] && users[username].token) token = String(users[username].token); }catch(e){}
+  }
+  if(!token) token = username;
+  return {username, token};
+}
+function getLocalSave(){
+  function tryParse(v){ if(!v) return null; if(typeof v === 'object') return v; try{ return JSON.parse(v); }catch(e){ return null; } }
+  function isSave(o){
+    if(!o || typeof o !== 'object') return false;
+    if(o.hero || o.heroId || o.selectedHero) return true;
+    if(Array.isArray(o.saves) && o.saves.length>0) return true;
+    if(o.data && isSave(o.data)) return true;
+    if(Array.isArray(o) && o.length>0 && o[0] && (o[0].hero || o[0].heroId)) return true;
+    return false;
+  }
+  const keys = ['voland_saves','voland_save','voland_data','volandSave','voland_game_save','save','voland_active_save'];
+  for(const k of keys){
+    const o = tryParse(localStorage.getItem(k)); if(!o) continue;
+    if(Array.isArray(o) && o.length>0 && (o[0].hero || o[0].heroId)) return {saves:o, activeSaveIndex:0};
+    if(isSave(o)) return o;
+    if(o && typeof o === 'object'){ for(const kk of Object.keys(o)){ const inner = tryParse(o[kk]); if(inner && isSave(inner)) return inner; } }
+  }
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i); if(!k || !k.startsWith('voland')) continue; if(keys.includes(k)) continue;
+    const o = tryParse(localStorage.getItem(k)); if(o && isSave(o)) return o;
+  }
+  return null;
+}
+function getLocStage(){
+  const p = new URLSearchParams(location.search);
+  const loc = parseInt(p.get('loc') || localStorage.getItem('voland_location') || '1') || 1;
+  const stage = parseInt(p.get('stage') || localStorage.getItem('voland_last_stage') || '1') || 1;
+  return {loc, stage};
+}
+const LOC_NAMES = {1:'ПУСТЫНЯ',2:'ЛЕС',3:'ЗИМА',4:'БОЛОТО',5:'ВУЛКАН',6:'РУИНЫ'};
+let currentState = null;
+let busy = false;
+function volandAgain(){
+  try{
+    const _p = new URLSearchParams(location.search);
+    const _loc = parseInt(_p.get('loc') || localStorage.getItem('voland_location') || '1');
+    const _stage = parseInt(_p.get('stage') || localStorage.getItem('voland_last_stage') || '1');
+    if(_stage===4 && typeof volandCanFightBoss==='function' && !volandCanFightBoss(_loc)){
+      const _info = typeof volandGetBossLimitInfo==='function' ? volandGetBossLimitInfo(_loc) : {kills:10,limit:10};
+      alert('Лимит боссов на сегодня! Ты уже убил '+_info.kills+'/'+_info.limit+' боссов этой локи.\nПриходи завтра. Сброс в полночь.');
+      location.href = './page7.html?user='+encodeURIComponent(getUser().username)+'&loc='+_loc; return;
+    }
+  }catch(e){}
+  location.reload();
+}
+function renderState(state){
+  currentState = state;
+  if(!state) return;
+  const p = state.player, e = state.enemy;
+  document.getElementById('locTitle').textContent = LOC_NAMES[state.loc] || ('ЛОКА ' + state.loc);
+  document.getElementById('stageTitle').textContent = 'STAGE ' + state.stage;
+  document.getElementById('turnInfo').textContent = 'ХОД ' + state.turn;
+  // Герой
+  const hIcon = document.getElementById('heroIcon');
+  if(state.heroImg) hIcon.innerHTML = '<img src="'+state.heroImg+'" onerror="this.style.display=\'none\'">';
+  else hIcon.textContent = '🦁';
+  document.getElementById('heroName').textContent = state.heroName || p.name || 'VOLAND';
+  document.getElementById('heroRole').textContent = state.heroRole || '';
+  const hpBar = document.getElementById('heroHpBar');
+  hpBar.style.width = (p.maxHp>0 ? Math.max(0, p.hp/p.maxHp*100) : 0) + '%';
+  hpBar.textContent = p.hp + ' / ' + p.maxHp;
+  const mpBar = document.getElementById('heroManaBar');
+  mpBar.style.width = (p.maxMana>0 ? Math.max(0, p.mana/p.maxMana*100) : 0) + '%';
+  mpBar.textContent = p.mana + ' / ' + p.maxMana;
+  // Враг
+  const eIcon = document.getElementById('enemyIcon');
+  if(e.img) eIcon.innerHTML = '<img src="'+e.img+'" onerror="this.style.display=\'none\'">';
+  else if(e.icon) eIcon.textContent = e.icon;
+  else eIcon.textContent = '🐭';
+  document.getElementById('enemyName').textContent = e.name || 'МЫШЬ';
+  document.getElementById('enemyEng').textContent = (e.eng || '') + (e.boss ? ' • BOSS' : '');
+  const eHp = document.getElementById('enemyHpBar');
+  eHp.style.width = (e.maxHp>0 ? Math.max(0, e.hp/e.maxHp*100) : 0) + '%';
+  eHp.textContent = e.hp + ' / ' + e.maxHp;
+  document.getElementById('enemyStatBar').textContent = 'DEF ' + e.def + ' • DMG ' + e.dmg + (e.stun>0 ? ' • STUN' : '') + (p.shield>0 ? ' • ЩИТ ' + p.shield : '');
+  // Лог
+  const logEl = document.getElementById('logZone');
+  logEl.innerHTML = '';
+  (state.log || []).forEach(function(line){
+    const d = document.createElement('div');
+    let cls = 'log-line';
+    const t = (line.type||'').toLowerCase();
+    if(t.includes('enemy') || t.includes('enemy-hit')) cls += ' enemy-hit';
+    else if(t.includes('skill')) cls += ' skill';
+    else if(t.includes('win')) cls += ' win';
+    else if(t.includes('lose')) cls += ' lose';
+    else cls += ' hit';
+    d.className = cls;
+    d.textContent = line.msg;
+    logEl.appendChild(d);
+  });
+  logEl.scrollTop = logEl.scrollHeight;
+  // Кнопки
+  const bar = document.getElementById('skillBar');
+  bar.innerHTML = '';
+  (state.skills || []).forEach(function(sk){
+    const b = document.createElement('button');
+    b.className = 'skill-btn' + (sk.isUlt ? ' ultimate' : '') + (!sk.canUse ? ' disabled' : '');
+    let iconHtml = '';
+    if(sk.icon) iconHtml = '<img src="'+sk.icon+'" onerror="this.style.display=\'none\'">';
+    else iconHtml = sk.emoji || '⚔';
+    b.innerHTML = '<div class="skill-icon">'+iconHtml+'</div><div class="skill-name">'+sk.name+'</div><div class="skill-cost '+(sk.mana===0?'zero':'')+'">'+sk.mana+'</div><div class="skill-key">'+sk.key+'</div>' + (sk.cd>0 ? '<div class="skill-cd">'+sk.cd+'</div>' : '');
+    b.disabled = !sk.canUse || busy || state.isOver;
+    b.onclick = function(){ doAction(sk.idx); };
+    bar.appendChild(b);
+  });
+  // Модалка победы/поражения
+  const modal = document.getElementById('victoryModal');
+  if(state.isOver && state.rewards){
+    const r = state.rewards;
+    document.getElementById('modalIcon').textContent = state.result==='win' ? '🏆' : '💀';
+    document.getElementById('modalTitle').textContent = state.result==='win' ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ';
+    document.getElementById('modalSub').textContent = state.result==='win' ? 'Ты победил' : 'Ты проиграл';
+    document.getElementById('rewGold').textContent = '+' + (r.gold||0);
+    document.getElementById('rewXp').textContent = '+' + (r.xp||0);
+    let lootCount = 0;
+    if(r.drops){
+      lootCount = (r.drops.resources||[]).length + (r.drops.potions||[]).length;
+      var _lootParts = [];
+      if(r.drops.resources && r.drops.resources.length>0){
+        _lootParts = _lootParts.concat(r.drops.resources.map(function(x){ return x.id + ' x' + x.count; }));
+      }
+      if(r.drops.potions && r.drops.potions.length>0){
+        _lootParts = _lootParts.concat(r.drops.potions.map(function(x){ return x.id + ' x' + (x.count||1); }));
+      }
+      if(_lootParts.length>0){
+        document.getElementById('noLootLbl').textContent = _lootParts.join(', ');
+      }
+    }
+    document.getElementById('rewLoot').textContent = lootCount;
+    if(r.levelUp && r.levelUp.leveled) document.getElementById('modalSub').textContent += ' • Новый уровень: ' + r.levelUp.newLvl;
+    modal.classList.add('show');
+  } else {
+    modal.classList.remove('show');
+  }
+}
+function showLeaveModal(){ var m = document.getElementById('leaveModal'); if(m) m.classList.add('show'); }
+function hideLeaveModal(){ var m = document.getElementById('leaveModal'); if(m) m.classList.remove('show'); }
+async function confirmLeaveBattle(){
+  hideLeaveModal();
+  try{
+    var u = getUser();
+    var ls = getLocStage();
+    await fetch(API + '/api/battle/leave', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username: u.username, token: u.token})});
+    location.href = './page7.html?user=' + encodeURIComponent(u.username) + '&loc=' + (ls.loc || '1');
+  }catch(err){
+    var u2 = getUser();
+    var ls2 = getLocStage();
+    location.href = './page7.html?user=' + encodeURIComponent(u2.username) + '&loc=' + (ls2.loc || '1');
+  }
+}
+async function startBattle(){
+  const {username, token} = getUser();
+  if(!username){ document.getElementById('logZone').textContent = 'Нет игрока. Зайди снова.'; return; }
+  const {loc, stage} = getLocStage();
+  const localSave = getLocalSave();
+  try{
+    let res = await fetch(API + '/api/battle/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username, token, loc, stage, save: localSave})});
+    let data = await res.json();
+    if(!data.ok && data.error && data.error.includes('Нет сейва') && localSave){
+      try{
+        await fetch(API + '/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username, token, data: localSave})});
+        res = await fetch(API + '/api/battle/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username, token, loc, stage, save: localSave})});
+        data = await res.json();
+      }catch(e){}
+    }
+    if(!data.ok){ document.getElementById('logZone').textContent = 'Ошибка: ' + (data.error||''); return; }
+    renderState(data.state);
+  }catch(e){ document.getElementById('logZone').textContent = 'Ошибка сети: ' + e.message; }
+}
+async function doAction(idx){
+  if(busy) return;
+  const {username, token} = getUser();
+  busy = true;
+  document.querySelectorAll('.skill-btn').forEach(function(b){ b.disabled = true; });
+  try{
+    const res = await fetch(API + '/api/battle/action', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username, token, action: idx})});
+    const data = await res.json();
+    if(data.state) renderState(data.state);
+    if(!data.ok && !data.state){ document.getElementById('logZone').textContent = 'Ошибка: ' + (data.error||''); }
+  }catch(e){ document.getElementById('logZone').textContent = 'Ошибка сети: ' + e.message; }
+  busy = false;
+  if(currentState) renderState(currentState);
+}
+document.addEventListener('keydown', function(e){
+  if(busy || !currentState || currentState.isOver) return;
+  const k = e.key.toLowerCase();
+  const map = {q:0, w:1, e:2, r:3, t:4};
+  if(k in map) doAction(map[k]);
+});
+// Перехват выхода из боя через нав
+document.addEventListener('click', async function(e){
+  var g = e.target && e.target.closest ? e.target.closest('.nav-group') : null;
+  if(!g) return;
+  var page = '';
+  var item = g.querySelector('.nav-item');
+  if(item) page = item.getAttribute('data-page') || '';
+  if(page === 'page8') return;
+  if(!currentState || currentState.isOver) return;
+  e.preventDefault();
+  e.stopPropagation();
+  showLeaveModal();
+  return;
+}, true);
+startBattle();
+</script>
 </body>
 </html>

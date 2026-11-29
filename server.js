@@ -12,6 +12,8 @@ const page4 = require('./server/page4.js');
 const heroesModule = require('./server/heroes.js');
 const page3 = require('./server/page3.js');
 const page5 = require('./server/page5.js');
+const page6 = require('./server/page6.js');
+const page7 = require('./server/page7.js');
 
 const app = express();
 app.use(cors());
@@ -19,6 +21,8 @@ app.use(express.json({limit: '10mb'}));
 page4(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken });
 page3(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 page5(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
+page6(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
+page7(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
@@ -332,6 +336,28 @@ app.post('/api/battle/action', (req, res)=>{
     }
     return res.json({ok:true, state: battleEngine.getPublicState(battle)});
   }catch(e){ console.error('battle/action', e); return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+});
+app.post('/api/battle/leave', (req, res)=>{
+  try{
+    const {username, token} = req.body || {};
+    if(!username) return res.json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    const battle = battles.get(username);
+    if(!battle) return res.json({ok:true, left:false});
+    const userData = battleGetUserData(username);
+    if(userData){
+      const activeSave = battleGetActiveSave(userData);
+      if(activeSave && battle.player){
+        activeSave.hp_current = Math.max(0, battle.player.hp||0);
+        activeSave.mana_current = Math.max(0, battle.player.mana||0);
+        activeSave.lastHPUpdate = Date.now();
+        activeSave.lastMANAUpdate = Date.now();
+      }
+      battleSaveUserData(username, userData);
+    }
+    battles.delete(username);
+    return res.json({ok:true, left:true});
+  }catch(e){ console.error('battle/leave', e); return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
 });
 app.get('/api/battle/state', (req, res)=>{
   try{
