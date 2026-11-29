@@ -11,12 +11,14 @@ const battleEngine = require('./server/battle.js');
 const page4 = require('./server/page4.js');
 const heroesModule = require('./server/heroes.js');
 const page3 = require('./server/page3.js');
+const page5 = require('./server/page5.js');
 
 const app = express();
 app.use(cors());
 app.use(express.json({limit: '10mb'}));
 page4(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken });
 page3(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
+page5(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
@@ -149,7 +151,7 @@ app.post('/api/load', (req, res)=>{
 });
 app.post('/api/save', (req, res)=>{
   try{
-    const {username, token, data, hero} = req.body || {};
+    const {username, token, data, hero, heroName} = req.body || {};
     if(!username) return res.json({ok:false, error:'Нет имени'});
     if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
     if(hero && !data){
@@ -157,7 +159,7 @@ app.post('/api/save', (req, res)=>{
       if(!heroData) return res.json({ok:false, error:'Нет такого героя'});
       const now = Date.now();
       const today = new Date().toISOString().slice(0,10);
-      const newSave = { hero: hero, name: username, equip: {}, inventory: [], created: now, kills: 0, quests: 0, quests_total: 40, pvp: 0, xp: 0, gold: 0, stat_points: 0, stat_alloc: {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}, resources: {}, stamina: 100, lastStaminaUpdate: now, hp_current: heroData.stats.HP, lastHPUpdate: now, mana_current: heroData.stats.MANA, lastMANAUpdate: now, boss_kills_data: {date: today, kills: {}}, mission_stats: {kill_loc: {1:0,2:0,3:0}, kill_boss: 0, kill_boss_diff: [], login_days: [today], ult_uses: 0, win_streak: 0, max_win_streak: 0, collect_green: 0, collect_blue: 0, collect_legend: 0, equip_dmg_max: 0}, missions_done: [] };
+      const newSave = { hero: hero, name: (heroName || req.body.name || username), equip: {}, inventory: [], created: now, kills: 0, quests: 0, quests_total: 40, pvp: 0, xp: 0, gold: 0, stat_points: 0, stat_alloc: {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}, resources: {}, stamina: 100, lastStaminaUpdate: now, hp_current: heroData.stats.HP, lastHPUpdate: now, mana_current: heroData.stats.MANA, lastMANAUpdate: now, boss_kills_data: {date: today, kills: {}}, mission_stats: {kill_loc: {1:0,2:0,3:0}, kill_boss: 0, kill_boss_diff: [], login_days: [today], ult_uses: 0, win_streak: 0, max_win_streak: 0, collect_green: 0, collect_blue: 0, collect_legend: 0, equip_dmg_max: 0}, missions_done: [] };
       const toSave = {username, data: {saves: [newSave], activeSaveIndex: 0}, updatedAt: now};
       battleSaveUserData(username, toSave);
       return res.json({ok:true});

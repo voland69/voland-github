@@ -130,7 +130,7 @@ async function volandLoadHeroFromServer(){
   var token = localStorage.getItem('voland_token');
   if(!token) return [];
   try{
-    var r = await fetch('/api/load', { method:'GET', headers:{ 'Authorization':'Bearer ' + token } });
+    var r = await fetch('/api/load', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username: localStorage.getItem('voland_username') || '', token: token }) });
     if(!r.ok){
       if(r.status === 401){
         localStorage.removeItem('voland_token');
@@ -141,9 +141,8 @@ async function volandLoadHeroFromServer(){
     }
     var d = await r.json();
     var data = d.data || {};
-    var text = data.voland_saves || '[]';
     var arr = [];
-    try{ arr = JSON.parse(text); }catch(e){ arr = []; }
+    if(Array.isArray(data.saves)) arr = data.saves; else { var text = data.voland_saves || '[]'; try{ arr = JSON.parse(text); }catch(e){ arr = []; } }
     if(!Array.isArray(arr)) arr = [];
     return arr;
   }catch(e){
@@ -157,7 +156,7 @@ async function volandSaveEmpty(){
   var username = localStorage.getItem('voland_username') || '';
   if(!token) return false;
   try{
-    var r = await fetch('/api/save', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + token }, body: JSON.stringify({ data:{ voland_name: username, voland_hero:'', voland_saves: JSON.stringify([]) } }) });
+    var r = await fetch('/api/save', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username: username, token: token, data:{ saves: [], activeSaveIndex: 0 } }) });
     var d = await r.json();
     return !!d.ok;
   }catch(e){ return false; }
@@ -193,7 +192,7 @@ async function volandRegister(){
   if(!u || !p){ volandAuthMsg(volandText('Введи имя и пароль')); return; }
   volandAuthMsg(volandText('Регистрируем...'), true);
   try{
-    var r = await fetch('/api/auth/register', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username:u, password:p }) });
+    var r = await fetch('/api/register', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username:u, password:p }) });
     var d = await r.json();
     if(!r.ok){ volandAuthMsg(d.error || 'Ошибка'); return; }
     volandClearOldLocalSaves();
@@ -214,7 +213,7 @@ async function volandLogin(){
   if(!u || !p){ volandAuthMsg(volandText('Введи имя и пароль')); return; }
   volandAuthMsg(volandText('Входим...'), true);
   try{
-    var r = await fetch('/api/auth/login', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username:u, password:p }) });
+    var r = await fetch('/api/login', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username:u, password:p }) });
     var d = await r.json();
     if(!r.ok){ volandAuthMsg(d.error || 'Ошибка'); return; }
     volandClearOldLocalSaves();
@@ -297,7 +296,7 @@ async function render(){
           <div class="hero-name">${heroName} • УР ${lvlInfo.lvl}</div>
           <div class="hero-stats">${heroDef.n} • ${heroDef.role}<br>УР ${lvlInfo.lvl} • ОП ${lvlInfo.cur}/${lvlInfo.need} (${lvlInfo.pct}%)<br>ЗД ${cur.HP} • УРОН ${cur.DMG} • ЗАЩ ${cur.DEF}<br>МАНА ${cur.MANA} • КРИТ ${cur.CRIT}%</div>
         </div>
-        <div class="btn primary" onclick="location.href='./page3.html'">${volandText('ПРОДОЛЖИТЬ')}</div>
+        <div class="btn primary" onclick="location.href='./page3.html?user=' + encodeURIComponent(localStorage.getItem('voland_username')||'')">${volandText('ПРОДОЛЖИТЬ')}</div>
         <div class="btn danger" onclick="volandDeleteHero()">${volandText('УДАЛИТЬ ГЕРОЯ')}</div>
       </div>
     </div>

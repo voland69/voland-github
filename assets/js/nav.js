@@ -21,6 +21,9 @@
   }
   function withUser(href){
     var u = getUser();
+    if(!u){
+      try{ u = localStorage.getItem('voland_username') || localStorage.getItem('voland_name') || ''; }catch(e){}
+    }
     if(!u) return href;
     return href + '?user=' + encodeURIComponent(u);
   }
@@ -41,7 +44,8 @@
       return '<div class="nav-group'+act+'" onclick="location.href=\''+href+'\'"><div class="nav-item'+act+'" data-page="'+it.page+'"><img src="'+it.img+'" alt="'+it.label+'"></div><div class="nav-label">'+it.label+'</div></div>';
     }).join('');
     var bottomAct = (cur==='index') ? ' active' : '';
-    el.innerHTML = '<div class="nav-top">'+top+'</div><div class="nav-bottom"><div class="nav-group'+bottomAct+'" onclick="location.href=\'./index.html\'"><div class="nav-item'+bottomAct+'" data-page="index"><img src="./assets/ui/nav/start.webp" alt="START"></div><div class="nav-label">START</div></div></div>';
+    var indexHref = withUser('./index.html');
+    el.innerHTML = '<div class="nav-top">'+top+'</div><div class="nav-bottom"><div class="nav-group'+bottomAct+'" onclick="location.href=\''+indexHref+'\'"><div class="nav-item'+bottomAct+'" data-page="index"><img src="./assets/ui/nav/start.webp" alt="START"></div><div class="nav-label">START</div></div></div>';
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', render);
   else render();

@@ -146,10 +146,11 @@ function chk(){
 inp.addEventListener('input', chk);
 btn.onclick = async ()=>{
   const name = inp.value.trim();
-  const res = await fetch('/api/save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:name, token:'', hero:selectedId }) });
+  const account = localStorage.getItem('voland_username') || name;
+  const res = await fetch('/api/save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:account, token: localStorage.getItem('voland_token')||'', hero:selectedId, heroName:name }) });
   const data = await res.json();
   if(!data.ok){ inp.placeholder = data.error; return; }
-  location.href = './page3.html?user=' + encodeURIComponent(name);
+  location.href = './page3.html?user=' + encodeURIComponent(account);
 };
 async function start(){
   const res = await fetch('/api/heroes');
