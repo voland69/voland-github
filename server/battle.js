@@ -159,7 +159,6 @@ const MANA_REGEN_MS = 20*1000;
 const STAMINA_REGEN_MS = 90*1000;
 const BOSS_DAILY_LIMIT = 10;
 
-// ---------- ПОМОЩНИКИ ----------
 function applySoftCap(value, soft, hard){
   if(value <= soft) return value;
   var over = value - soft;
@@ -209,8 +208,6 @@ function getGuildBonus(guild){
   var u = guild.upgrades || {};
   return getGuildBonusFromUpgrades(u);
 }
-// Расчёт из calc.js, без window, без global VOLAND_ITEMS. items - массив из items.js, если есть, иначе снаряжение 0.
-// equipped - {slot: id} или {slot: {bonus:{...}}}
 function calcStats(save, heroId, heroData, items, guild){
   var baseSrc = heroData.st;
   var base = {
@@ -260,14 +257,12 @@ function calcStats(save, heroId, heroData, items, guild){
     var kk = keys[t];
     cur[kk] = (base[kk]||0) + (auto[kk]||0) + (gear[kk]||0) + (pts[kk]||0) + (g[kk]||0);
   }
-  // Софт капы как в calc.js: КРИТ 30/40, УКЛОНЕНИЕ 20/30, ПАРИРОВАНИЕ 20/30
-  // В storage.js для танков и магов другие пороги, но calc.js - один источник для боя, берём его.
   cur.CRIT = applySoftCap(cur.CRIT, 30, 40);
   cur.DODGE = applySoftCap(cur.DODGE, 20, 30);
   cur.PARRY = applySoftCap(cur.PARRY, 20, 30);
+  if(heroId==='warrior-f' || heroId==='warrior-m'){ cur.DODGE = 0; }
   return {cur:cur, equipBonus:gear, pointsBonus:pts, guildBonus:g, lvl:lvl, lvlInfo:lvlInfo};
 }
-// Мана и КД - только из heroes.js, без запасных значений. Если нет - ноль, вызывающий логирует ошибку.
 function parseMana(full){
   var m = (full||'').match(/Мана:\s*(\d+)/i);
   if(!m) return null;
@@ -291,6 +286,26 @@ function getSkillInfo(heroId){
     out.push({name:sk[0], num:sk[1], icons:sk[2]||[], emoji:sk[3]||'', desc:sk[4]||'', short:sk[5]||'', mana:mana, cd:cd, full:full});
   }
   return out;
+}
+
+
+function pvpEndRoundEffects(battle){
+  var p1 = battle.player;
+  var p2 = battle.enemy;
+  if(!p1 || !p2) return;
+  var tmp1 = {player:p1, enemy:p2, turn:battle.turn, log:battle.log};
+  endRoundEffects(tmp1, {skipTimers:true, skipMana:true, skipTurn:true});
+  var tmp2 = {player:p2, enemy:p1, turn:battle.turn, log:battle.log};
+  endRoundEffects(tmp2, {skipMana:true, skipTurn:true});
+  [p1,p2].forEach(function(ff){ for(var ci=0;ci<ff.cd.length;ci++){ if(ff.cd[ci]>0) ff.cd[ci] -= 1; } });
+  battle.turn += 1;
+}
+function getHeroBattleSkills(heroId){
+  var infos = getSkillInfo(heroId);
+  if(!infos || !infos.length) return null;
+  var pas = infos[0]||{};
+  var act = infos.slice(1);
+  return { passive:{name:pas.name||'', icon:(pas.icons && pas.icons[0])||'', emoji:pas.emoji||'', desc:pas.desc||'', short:pas.short||'', num:pas.num||''}, attack:{name:'АТАКА', icon:'assets/heroes/icon_attack.webp', emoji:'', desc:'Обычная атака', short:'', mana:0, cd:0}, skills: act.map(function(s){ return {name:s.name||'', icon:(s.icons && s.icons[0])||'', emoji:s.emoji||'', desc:s.desc||'', short:s.short||'', mana:s.mana||0, cd:s.cd||0, num:s.num||''}; }) };
 }
 function getCurrentWithRegen(save, maxVal, curField, lastField, regenMs){
   var now = Date.now();
@@ -345,8 +360,6 @@ function getBossKills(save, loc){
     return parseInt((data.kills && data.kills[String(loc)])||0)||0;
   }catch(e){ return 0; }
 }
-
-// ---------- БОЕЦ ----------
 function makeFighter(opts){
   return {
     hero: opts.hero||'', isMob: !!opts.isMob, name: opts.name||'',
@@ -358,6 +371,7 @@ function makeFighter(opts){
     blockTurns:0, bastionTurns:0, invulnTurns:0, invisTurns:0,
     fearTurns:0, dmgDown:0, defDown:0, stunTurns:0,
     poisonTurns:0, poisonPct:0, bleedTurns:0, bleedPct:0, burnTurns:0, burnPct:0,
+    burnList:[], lavaList:[],
     lavaTurns:0, lavaPct:0, markTurns:0, hawkEyeTurns:0,
     stormTurns:0, stormPerHit:0, sphereTurns:0, spherePerHit:0,
     meteorTurns:0, meteorMult:0, doomsdayTurns:0, doomsdayCount:0,
@@ -396,17 +410,23 @@ function effCrit(f){
   if(f.hawkEyeTurns>0) c += 25;
   return c;
 }
-function effDodge(f){ return f.baseDodge + (f.dodgeBonus||0); }
-function effParry(f){ return f.baseParry + (f.parryBonus||0); }
-
+function effDodge(f){ if(f.hero==='warrior-f' || f.hero==='warrior-m') return 0; return f.baseDodge + (f.dodgeBonus||0); }
+function effParry(f){ if(f && (f.hero==='mage-m' || f.hero==='mage-f')) return 0; return f.baseParry + (f.parryBonus||0); }
 function applyReflectDamage(battle, attacker, defender, raw, label){
-  // Отражение: без уклонения, парирования, блока, крита. Только защита.
-  var dmg = Math.max(1, Math.floor(raw - effDef(defender)));
+  if(defender && defender.invulnTurns>0) return 0;
+  var dmg = Math.max(0, Math.floor(raw));
+  if(defender.shield>0 && dmg>0){
+    var absorbed = Math.min(defender.shield, dmg);
+    defender.shield -= absorbed;
+    dmg -= absorbed;
+    battle.log.push({turn:battle.turn, msg:(label||'Отражение')+' '+absorbed+' -> '+defender.name+': щит поглотил '+absorbed+' [осталось '+defender.shield+']', type:'shield'});
+    if(dmg<=0) return 0;
+  }
+  if(dmg<=0) return 0;
   defender.hp = Math.max(0, defender.hp - dmg);
   battle.log.push({turn:battle.turn, msg:(label||'Отражение')+' '+dmg+' -> '+defender.name+' [HP '+defender.hp+'/'+defender.maxHp+']', type:'reflect'});
   return dmg;
 }
-
 function dealDamage(battle, attacker, defender, raw, opts){
   opts = opts || {};
   var isCounter = !!opts.isCounter;
@@ -414,29 +434,37 @@ function dealDamage(battle, attacker, defender, raw, opts){
   var isTrue = !!opts.isTrue;
   var isSummon = !!opts.isSummon;
   var label = opts.label || 'Удар';
-  // Неуязвимость
-  if(defender.invulnTurns>0 && !isTrue){
-    battle.log.push({turn:battle.turn, msg:defender.name+' неуязвим, урон 0', type:'miss'});
+  if(defender.invulnTurns>0){
+    if(battle) battle._lastCrit = false;
+    if(battle) battle._lastMiss = 'invuln';
+    if(isSummon) battle.log.push({turn:battle.turn, msg:label+' -> '+defender.name+' неуязвим, урон 0', type:'miss'});
+    else battle.log.push({turn:battle.turn, msg:attacker.name+' использовал '+(label||'Атака')+' -> '+defender.name+' неуязвим, урон 0', type:'miss'});
     return 0;
   }
-  // Инвиз защитника
   if(defender.invisTurns>0 && attacker.hawkEyeTurns<=0 && !isTrue && !isCounter){
-    battle.log.push({turn:battle.turn, msg:defender.name+' в инвизе, промах', type:'miss'});
+    if(battle) battle._lastCrit = false;
+    if(battle) battle._lastMiss = 'invis';
+    if(isSummon) battle.log.push({turn:battle.turn, msg:label+' -> '+defender.name+' в инвизе, промах', type:'miss'});
+    else battle.log.push({turn:battle.turn, msg:attacker.name+' использовал '+(label||'Атака')+' -> '+defender.name+' в инвизе, промах', type:'miss'});
     return 0;
   }
-  // Парирование
-  if(!isCounter && !isTrue){
+  if(!isCounter && !isTrue && !(defender.stunTurns>0)){
     var parryCh = effParry(defender);
     if(parryCh>0 && Math.random()*100 < parryCh){
-      battle.log.push({turn:battle.turn, msg:defender.name+' парирует удар', type:'parry'});
+      if(battle) battle._lastCrit = false;
+      if(battle) battle._lastMiss = 'parry';
+      if(isSummon) battle.log.push({turn:battle.turn, msg:defender.name+' парирует '+label, type:'parry'});
+      else battle.log.push({turn:battle.turn, msg:defender.name+' парирует удар '+attacker.name+' ('+(label||'Атака')+')', type:'parry'});
       return 0;
     }
   }
-  // Уклонение
-  if(!isCounter && !isTrue){
+  if(!isCounter && !isTrue && !(defender.stunTurns>0)){
     var dodgeCh = effDodge(defender);
     if(dodgeCh>0 && Math.random()*100 < dodgeCh){
-      battle.log.push({turn:battle.turn, msg:defender.name+' уклоняется', type:'dodge'});
+      if(battle) battle._lastCrit = false;
+      if(battle) battle._lastMiss = 'dodge';
+      if(isSummon) battle.log.push({turn:battle.turn, msg:defender.name+' уклоняется от '+label, type:'dodge'});
+      else battle.log.push({turn:battle.turn, msg:defender.name+' уклоняется от '+(label||'Атака')+' '+attacker.name, type:'dodge'});
       if(defender.hero==='archer-f'){
         defender.nextCrit = true;
         battle.log.push({turn:battle.turn, msg:'Пассивка Тропы Зверя: следующий удар 100% крит', type:'crit'});
@@ -444,18 +472,20 @@ function dealDamage(battle, attacker, defender, raw, opts){
       return 0;
     }
   }
-  // Блок
-  if(!isCounter && !isTrue && defender.blockTurns>0){
+  if(!isCounter && !isTrue && defender.blockTurns>0 && !(defender.stunTurns>0)){
     if(Math.random() < 0.5){
-      battle.log.push({turn:battle.turn, msg:defender.name+' блокирует удар', type:'block'});
+      if(isSummon) battle.log.push({turn:battle.turn, msg:defender.name+' блокирует '+label, type:'block'});
+      else battle.log.push({turn:battle.turn, msg:defender.name+' блокирует удар '+attacker.name+' ('+(label||'Атака')+')', type:'block'});
       if(defender.hero==='warrior-f'){
         var counterRaw = Math.floor(defender.baseDmg*3.5);
-        battle.log.push({turn:battle.turn, msg:'Контратака Волчьего Вожака 350% -> '+counterRaw, type:'skill'});
         dealDamage(battle, defender, attacker, counterRaw, {isCounter:true, label:'Контратака'});
       }
+      if(battle) battle._lastCrit = false;
+      if(battle) battle._lastMiss = 'block';
       return 0;
     }
   }
+  if(battle) battle._lastMiss = null;
   var dmg;
   if(isTrue){
     dmg = Math.max(1, Math.floor(raw));
@@ -466,17 +496,7 @@ function dealDamage(battle, attacker, defender, raw, opts){
     if(isSummon && attacker.hero==='necro-m') effDefVal = Math.floor(effDefVal*0.75);
     dmg = Math.max(1, Math.floor(raw - effDefVal + rand(-10,10)));
   }
-  // Бастион: -50% урона, +25% отражение
-  if(!isTrue && defender.bastionTurns>0){
-    var orig = dmg;
-    dmg = Math.floor(dmg*0.5);
-    var refl = Math.floor(orig*0.25);
-    if(refl>0){
-      battle.log.push({turn:battle.turn, msg:'Бастион: блок 50%, отражение '+refl, type:'skill'});
-      applyReflectDamage(battle, defender, attacker, refl, 'Бастион отражение');
-    }
-  }
-  // Крит
+  var bastionRefl = 0;
   var isCrit = false;
   if(attacker.nextCrit){
     isCrit = true;
@@ -485,20 +505,26 @@ function dealDamage(battle, attacker, defender, raw, opts){
   } else if(!isTrue){
     if(Math.random()*100 < effCrit(attacker)) isCrit = true;
   }
+  if(battle) battle._lastCrit = !!isCrit;
   if(isCrit){
     var mult = isBasic ? 1.5 : 1.4;
     dmg = Math.floor(dmg*mult);
   }
-  // Инвиз атакующего - снимается после удара
+  // Bastion: schitaem ot urona UJE s kritom, a ne ot bazovogo
+  if(!isTrue && defender.bastionTurns>0){
+    var orig = dmg;
+    dmg = Math.floor(dmg*0.5);
+    bastionRefl = Math.floor(orig*0.25);
+  }
   if(attacker.invisTurns>0 && attacker.hero==='archer-m'){
     attacker.invisTurns = 0;
   }
-  // Щит
   if(!isTrue && defender.shield>0 && dmg>0){
     var absorbed = Math.min(defender.shield, dmg);
     defender.shield -= absorbed;
     dmg -= absorbed;
-    battle.log.push({turn:battle.turn, msg:'Щит поглотил '+absorbed+' [осталось '+defender.shield+']', type:'shield'});
+    if(isSummon) battle.log.push({turn:battle.turn, msg:label+' -> '+defender.name+': щит поглотил '+absorbed+' [осталось '+defender.shield+']', type:'shield'});
+    else battle.log.push({turn:battle.turn, msg:attacker.name+' использовал '+(label||'Атака')+' -> '+defender.name+': щит поглотил '+absorbed+' [осталось '+defender.shield+']', type:'shield'});
     if(defender.shield<=0 && defender.shieldExplodeMult>0 && !defender.shieldExplodeDone){
       defender.shieldExplodeDone = true;
       var expl = Math.floor(defender.baseDmg*defender.shieldExplodeMult);
@@ -506,19 +532,18 @@ function dealDamage(battle, attacker, defender, raw, opts){
       applyReflectDamage(battle, defender, attacker, expl, 'Взрыв щита');
     }
     if(dmg<=0){
-      battle.log.push({turn:battle.turn, msg:label+' -> '+defender.name+' 0 [щит]', type:'shield'});
+      if(bastionRefl>0){ applyReflectDamage(battle, defender, attacker, bastionRefl, 'Бастион отражение'); }
       return 0;
     }
   }
   defender.hp = Math.max(0, defender.hp - dmg);
-  battle.log.push({turn:battle.turn, msg:label+' -> '+defender.name+' на '+dmg+(isCrit?' КРИТ!':'')+' [HP '+defender.hp+'/'+defender.maxHp+']', type: attacker.isMob?'enemy-hit':'hit'});
-  // Лайфстил warrior-f при HP меньше 30%
+  if(isSummon){ battle.log.push({turn:battle.turn, msg:label+' -> '+defender.name+' получил '+dmg+' урона'+(isCrit?' КРИТ!':'')+' [HP '+defender.hp+'/'+defender.maxHp+']', type: attacker.isMob?'enemy-hit':'hit'}); } else { battle.log.push({turn:battle.turn, msg:attacker.name+' использовал '+label+' -> '+defender.name+' получил '+dmg+' урона'+(isCrit?' КРИТ!':'')+' [HP '+defender.hp+'/'+defender.maxHp+']', type: attacker.isMob?'enemy-hit':'hit'}); }
+  if(bastionRefl>0 && defender.hp>=0){ applyReflectDamage(battle, defender, attacker, bastionRefl, 'Бастион отражение'); }
   if(attacker.hero==='warrior-f' && attacker.hp < attacker.maxHp*0.3 && dmg>0){
     var heal = Math.floor(dmg*0.3);
     attacker.hp = Math.min(attacker.maxHp, attacker.hp+heal);
     battle.log.push({turn:battle.turn, msg:'Лайфстил Клятва Стаи +'+heal+' HP', type:'heal'});
   }
-  // Линк: защитник с линком отражает 30% и хилит 30%
   if(defender.linkTurns>0 && dmg>0 && !isCounter){
     var refl2 = Math.floor(dmg*0.3);
     var heal2 = Math.floor(dmg*0.3);
@@ -528,23 +553,19 @@ function dealDamage(battle, attacker, defender, raw, opts){
       battle.log.push({turn:battle.turn, msg:'Линк хил +'+heal2+' HP', type:'heal'});
     }
   }
-  // Warrior-m пассивный щит при HP меньше 30%, 1 раз за бой
   if(defender.hero==='warrior-m' && !defender.passiveShieldUsed && defender.hp < defender.maxHp*0.3 && defender.hp>0){
     defender.passiveShieldUsed = true;
     var sh = Math.floor(defender.maxHp*0.15);
     defender.shield = sh;
     battle.log.push({turn:battle.turn, msg:'Пассивка Непоколебимая Стена: щит '+sh+' на 4р', type:'skill'});
-    // Щит держится 4 раунда через отдельный счётчик, для простоты храним в shield, таймер в endRound не снимаем, он снимется при разрушении.
   }
   return dmg;
 }
 
-// ---------- ВЫПОЛНЕНИЕ СКИЛЛА ----------
+
 function checkAndSpend(battle, attacker, skillInfo, idx){
-  // idx 0 = атака, 1-4 = скиллы, cd массив [0..4]
   if(idx===0){
-    if(attacker.cd[0]>0) return {ok:false, error:'Атака на КД'};
-    attacker.cd[0]=1;
+    attacker.cd[0]=0;
     return {ok:true};
   }
   if(!skillInfo) return {ok:false, error:'Нет скилла в heroes.js'};
@@ -553,72 +574,79 @@ function checkAndSpend(battle, attacker, skillInfo, idx){
   if(attacker.cd[idx]>0) return {ok:false, error:'Скилл на КД '+attacker.cd[idx]};
   if(attacker.mana < skillInfo.mana) return {ok:false, error:'Не хватает маны, нужно '+skillInfo.mana};
   attacker.mana -= skillInfo.mana;
-  attacker.cd[idx] = skillInfo.cd||1;
+  attacker.cd[idx] = (skillInfo.cd||1)+1;
   if(attacker.cd[idx]===0) attacker.cd[idx]=1;
   return {ok:true};
 }
+function addBurnDot(f, source, pct, turns){
+  if(!f) return;
+  if(!Array.isArray(f.burnList)) f.burnList = [];
+  var ex = null;
+  for(var i=0;i<f.burnList.length;i++){ if(f.burnList[i] && f.burnList[i].source===source){ ex=f.burnList[i]; break; } }
+  if(ex){ ex.pct=pct; ex.turns=turns; }
+  else f.burnList.push({source:source, pct:pct, turns:turns});
+}
+function addLavaDot(f, source, pct, turns){
+  if(!f) return;
+  if(!Array.isArray(f.lavaList)) f.lavaList = [];
+  var ex = null;
+  for(var i=0;i<f.lavaList.length;i++){ if(f.lavaList[i] && f.lavaList[i].source===source){ ex=f.lavaList[i]; break; } }
+  if(ex){ ex.pct=pct; ex.turns=turns; }
+  else f.lavaList.push({source:source, pct:pct, turns:turns});
+}
 function afterSkillPassive(battle, attacker, defender){
-  // Общие пассивки после спелла, только для героев где нужно
   if(attacker.hero==='necro-f'){
-    // Каждое 2-е заклинание - дух 200% до конца боя
     if(attacker.spellCount%2===0 && attacker.spellCount>0){
       attacker.spirits = (attacker.spirits||0)+1;
       battle.log.push({turn:battle.turn, msg:'Пассивка Шепот Аметиста: дух '+attacker.spirits+' [200% до конца боя]', type:'skill'});
     }
   }
   if(attacker.hero==='mage-f'){
-    // Каждое 4-е заклинание - лава 100% 2р
     if(attacker.spellCount%4===0 && attacker.spellCount>0){
-      defender.lavaTurns = 2; defender.lavaPct = 100;
-      battle.log.push({turn:battle.turn, msg:'Пассивка Сердце Калдеры: лава 100% 2р', type:'skill'});
+      addLavaDot(defender, 'Сердце Калдеры', 100, 2);
+      battle.log.push({turn:battle.turn, msg:'Пассивка Сердце Калдеры: Поджог земли (Сердце Калдеры) 100% 2р', type:'skill'});
     }
   }
   if(attacker.hero==='mage-m'){
-    // Каждое заклинание +1 стак времени, макс 5
     attacker.timeWarpStacks = Math.min(5, (attacker.timeWarpStacks||0)+1);
     battle.log.push({turn:battle.turn, msg:'Пассивка Искривление Времени: стак '+attacker.timeWarpStacks+' [+10% урона]', type:'skill'});
   }
 }
 function executeSkill(battle, attacker, defender, idx, skillInfos){
-  // skillInfos - из getSkillInfo
   var hero = attacker.hero;
   var skill = null;
-  if(idx>0) skill = skillInfos[idx]; // skillInfos[0]=пассивка, [1..4]=активные, поэтому idx 1 = skillInfos[1]
+  if(idx>0) skill = skillInfos[idx];
   var chk = checkAndSpend(battle, attacker, skill, idx);
   if(!chk.ok){
     battle.log.push({turn:battle.turn, msg:chk.error, type:'miss'});
     return chk;
   }
+  if(idx>0 && skill){
+    battle.log.push({turn:battle.turn, msg:attacker.name+' использовал '+skill.name, type:'skill'});
+  }
   var baseDmg = effDmg(attacker, defender);
-  // Базовая атака
   if(idx===0){
     attacker.attackCount = (attacker.attackCount||0)+1;
     var dmgRaw = baseDmg;
     var dealt = dealDamage(battle, attacker, defender, dmgRaw, {isBasic:true, label:'Атака'});
-    // Archer-m метка каждая 4-я атака
     if(hero==='archer-m' && attacker.attackCount%4===0){
       defender.markTurns = 2;
       battle.log.push({turn:battle.turn, msg:'Пассивка Метка Тени: метка 2р [+100% урона]', type:'skill'});
     }
-    // Warrior-f волк: атаки дают кровотечение 50% истинный
     if(hero==='warrior-f' && attacker.wolfTurns>0 && defender.hp>0){
       defender.bleedTurns = 2; defender.bleedPct = 50;
       battle.log.push({turn:battle.turn, msg:'Волк: кровотечение 50% истинный 2р', type:'skill'});
     }
-    // Archer-m убийство метки +15 маны
     if(defender.hp<=0 && defender.markTurns>0 && hero==='archer-m'){
       attacker.mana = Math.min(attacker.maxMana, attacker.mana+15);
       battle.log.push({turn:battle.turn, msg:'Метка: убийство +15 маны', type:'heal'});
     }
     return {ok:true, dealt:dealt};
   }
-  // Скиллы - spellCount++
   attacker.spellCount = (attacker.spellCount||0)+1;
-  // ---- NECRO-F ----
   if(hero==='necro-f'){
     if(idx===1){
-      // Проклятие 200% + страх 2р +5 маны
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Проклятие Душ [200%]'});
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Проклятие Душ [200%]'});
       defender.fearTurns = 2;
       attacker.mana = Math.min(attacker.maxMana, attacker.mana+5);
       battle.log.push({turn:battle.turn, msg:'Страх Душ: -20% урона врага 2р +5 маны', type:'skill'});
@@ -628,7 +656,7 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
     if(idx===2){
       defender.stunTurns = 1;
       attacker.prisonTurns = 1; attacker.prisonMult = 3.0;
-      battle.log.push({turn:battle.turn, msg:'Аметистовая Тюрьма: клетка 1р + стан, взрыв 300% в конце раунда', type:'skill'});
+      battle.log.push({turn:battle.turn, msg:'Аметистовая Тюрьма: клетка 1р, взрыв 300% в конце раунда + стан 1р', type:'skill'});
       afterSkillPassive(battle, attacker, defender);
       return {ok:true};
     }
@@ -639,36 +667,34 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
       return {ok:true};
     }
     if(idx===4){
-      defender.stunTurns = 1;
-      var total=0;
+      var total=0; var anyHit=false;
       for(var i=0;i<5;i++){
-        var d = dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Душа '+(i+1)+' [200%]'});
+        var d = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Душа '+(i+1)+' [200%]'});
+        if(d>0) anyHit=true;
         total+=d;
         if(defender.hp<=0) break;
       }
-      battle.log.push({turn:battle.turn, msg:'Аметистовый Закат всего '+total+' [до 1000%] + стан', type:'skill'});
+      if(anyHit){ defender.stunTurns = 1; battle.log.push({turn:battle.turn, msg:'Аметистовый Закат: стан 1р', type:'skill'}); }
       afterSkillPassive(battle, attacker, defender);
       return {ok:true};
     }
   }
-  // ---- NECRO-M ----
   if(hero==='necro-m'){
     if(idx===1){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*1.5), {label:'Костяное Копьё [150%]'});
-      attacker.summonBonusTurns = 2; attacker.summonBonusPct = 25;
-      battle.log.push({turn:battle.turn, msg:'Уязвимость Костей: +25% урона от саммонов 2р', type:'skill'});
+      var dKop = dealDamage(battle, attacker, defender, Math.floor(baseDmg*1.5), {label:'Костяное Копьё [150%]'});
+      if(dKop>0){ attacker.summonBonusTurns = 2; attacker.summonBonusPct = 25; battle.log.push({turn:battle.turn, msg:'Уязвимость Костей: +25% урона от саммонов 2р', type:'skill'}); }
       return {ok:true};
     }
     if(idx===2){
       var sh = Math.floor(attacker.maxHp*0.20);
       attacker.shield = sh; attacker.shieldExplodeMult = 3.0; attacker.shieldExplodeDone = false;
-      battle.log.push({turn:battle.turn, msg:'Костяной Щит '+sh+' [20% HP], взрыв 300% при разрушении', type:'shield'});
+      battle.log.push({turn:battle.turn, msg:'Костяной Щит '+sh+' [20% HP], взрыв 300% при разрушении', type:'skill'});
       return {ok:true};
     }
     if(idx===3){
       if(!attacker.skeletonsBomber) attacker.skeletonsBomber = [];
-      attacker.skeletonsBomber.push({turns:1, mult:2.0});
-      attacker.skeletonsBomber.push({turns:2, mult:3.0});
+      attacker.skeletonsBomber.push({id:1, turns:1, mult:2.0});
+      attacker.skeletonsBomber.push({id:2, turns:2, mult:3.0});
       battle.log.push({turn:battle.turn, msg:'Поднять Мёртвых: 2 подрывника - взрыв 200% в 1р и 300% во 2р', type:'skill'});
       return {ok:true};
     }
@@ -678,12 +704,11 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
       return {ok:true};
     }
   }
-  // ---- ARCHER-F ----
   if(hero==='archer-f'){
     if(idx===1){
-      var d1 = dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Двойной Выстрел 1 [200%]'});
+      var d1 = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Двойной Выстрел 1 [200%]'});
       var d2 = 0;
-      if(defender.hp>0) d2 = dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Двойной Выстрел 2 [200%]'});
+      if(defender.hp>0) d2 = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Двойной Выстрел 2 [200%]'});
       if(d1>0 && d2>0 && defender.hp>0){
         defender.bleedTurns = 2; defender.bleedPct = 25;
         battle.log.push({turn:battle.turn, msg:'Кровотечение 25% истинный 2р [обе стрелы попали]', type:'skill'});
@@ -691,10 +716,8 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
       return {ok:true};
     }
     if(idx===2){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Ядовитая Лиана [200%]'});
-      defender.stunTurns = 1;
-      defender.poisonTurns = 3; defender.poisonPct = 25;
-      battle.log.push({turn:battle.turn, msg:'Яд 25% истинный 3р + стан 1р', type:'skill'});
+      var dLiana = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Ядовитая Лиана [200%]'});
+      if(dLiana>0){ defender.stunTurns = 1; defender.poisonTurns = 3; defender.poisonPct = 25; battle.log.push({turn:battle.turn, msg:'Яд 25% истинный 3р + стан 1р', type:'skill'}); }
       return {ok:true};
     }
     if(idx===3){
@@ -705,25 +728,23 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
     if(idx===4){
       attacker.stormTurns = 3; attacker.stormPerHit = 150;
       battle.log.push({turn:battle.turn, msg:'Буря Стрел: 9 стрел за 3р, каждая 150% + 25% стан', type:'skill'});
-      // Первый залп сразу? В пвп буря била через ендРаунд, но для ПВЕ делаем 3 стрелы сейчас, остальные в ендРаунд
-      // Для простоты: 3 стрелы сейчас, 3 в следующем, 3 через 2 - реализуем через stormTurns в endRound
       return {ok:true};
     }
   }
-  // ---- ARCHER-M ----
   if(hero==='archer-m'){
     if(idx===1){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Беглый выстрел [200%]'});
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Беглый выстрел [200%]'});
       return {ok:true};
     }
     if(idx===2){
       attacker.invisTurns = 3;
+      attacker.nextCrit = true;
       battle.log.push({turn:battle.turn, msg:'Шаг в Ничто: инвиз 3р, следующая атака гарант крит', type:'skill'});
       return {ok:true};
     }
     if(idx===3){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Призрачная Стрела [200%]'});
-      if(Math.random() < 0.33){
+      var dPriz = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Призрачная Стрела [200%]'});
+      if(dPriz>0 && Math.random() < 0.33){
         defender.stunTurns = 1;
         battle.log.push({turn:battle.turn, msg:'Призрачная Стрела: стан 1р [33%]', type:'skill'});
       }
@@ -732,20 +753,18 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
     if(idx===4){
       var tot=0;
       for(var j=0;j<7;j++){
-        var dd = dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Стрела Бездны '+(j+1)+' [200%]'});
+        var dd = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Стрела Бездны '+(j+1)+' [200%]'});
         tot+=dd;
         if(defender.hp<=0) break;
       }
-      battle.log.push({turn:battle.turn, msg:'Залп Бездны всего '+tot+' [до 1400%]', type:'skill'});
+
       return {ok:true};
     }
   }
-  // ---- MAGE-M ----
   if(hero==='mage-m'){
     if(idx===1){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.5), {label:'Ледяное Копьё [250%]'});
-      defender.defDown = 20;
-      battle.log.push({turn:battle.turn, msg:'Ледяное Копьё: защита врага -20%', type:'skill'});
+      var dLed = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.5), {label:'Ледяное Копьё [250%]'});
+      if(dLed>0){ defender.defDown = 20; battle.log.push({turn:battle.turn, msg:'Ледяное Копьё: защита врага -20%', type:'skill'}); }
       afterSkillPassive(battle, attacker, defender);
       return {ok:true};
     }
@@ -756,37 +775,43 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
       return {ok:true};
     }
     if(idx===3){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*3.0), {label:'Лавина [300%]'});
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*3.0), {label:'Лавина [300%]'});
       afterSkillPassive(battle, attacker, defender);
       return {ok:true};
     }
     if(idx===4){
       defender.stunTurns = 2;
-      attacker.meteorTurns = 1; attacker.meteorMult = 3.5;
+      attacker.meteorTurns = 2; attacker.meteorMult = 3.5;
       battle.log.push({turn:battle.turn, msg:'Аннигиляция Времени: стан 2р, взрыв 350% через 1р', type:'skill'});
       afterSkillPassive(battle, attacker, defender);
       return {ok:true};
     }
   }
-  // ---- MAGE-F ----
   if(hero==='mage-f'){
     if(idx===1){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*1.5), {label:'Огненный Шар [150%]'});
-      defender.burnTurns = 2; defender.burnPct = 20;
-      battle.log.push({turn:battle.turn, msg:'Поджог 20% 2р', type:'skill'});
+      var dOgn = dealDamage(battle, attacker, defender, Math.floor(baseDmg*1.5), {label:'Огненный Шар [150%]'});
+      if(dOgn>0){
+        if(battle._lastCrit){
+          addLavaDot(defender, 'Огненный Шар', 20, 2);
+          battle.log.push({turn:battle.turn, msg:'Поджог земли (Огненный Шар) 20% 2р', type:'skill'});
+        } else {
+          addBurnDot(defender, 'Огненный Шар', 20, 2);
+          battle.log.push({turn:battle.turn, msg:'Поджог (Огненный Шар) 20% 2р', type:'skill'});
+        }
+      }
       afterSkillPassive(battle, attacker, defender);
       return {ok:true};
     }
     if(idx===2){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Извержение [200%]'});
-      defender.lavaTurns = 3; defender.lavaPct = 50;
-      battle.log.push({turn:battle.turn, msg:'Лава 50% 3р всем врагам', type:'skill'});
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Извержение [200%]'});
+      addLavaDot(defender, 'Извержение', 50, 3);
+      battle.log.push({turn:battle.turn, msg:'Поджог земли (Извержение) 50% 3р', type:'skill'});
       afterSkillPassive(battle, attacker, defender);
       return {ok:true};
     }
     if(idx===3){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*5.0), {label:'Метеор [500%]'});
-      attacker.meteorTurns = 1; attacker.meteorMult = 3.0;
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*5.0), {label:'Метеор [500%]'});
+      attacker.meteorTurns = 2; attacker.meteorMult = 3.0;
       battle.log.push({turn:battle.turn, msg:'Ударная волна 300% в следующем раунде', type:'skill'});
       afterSkillPassive(battle, attacker, defender);
       return {ok:true};
@@ -798,24 +823,22 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
       return {ok:true};
     }
   }
-  // ---- WARRIOR-F ----
   if(hero==='warrior-f'){
     if(idx===1){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Рассекающий Волк 1 [200%]'});
-      if(defender.hp>0) dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Рассекающий Волк 2 [200%]'});
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Рассекающий Волк 1 [200%]'});
+      if(defender.hp>0) dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Рассекающий Волк 2 [200%]'});
       return {ok:true};
     }
     if(idx===2){
       attacker.blockTurns = 4;
-      battle.log.push({turn:battle.turn, msg:'Щит Волчьего Вожака 4р: блок 50%, контратака 350%', type:'shield'});
+      battle.log.push({turn:battle.turn, msg:'Щит Волчьего Вожака 4р: блок 50%, контратака 350%', type:'skill'});
       return {ok:true};
     }
     if(idx===3){
-      defender.stunTurns = 1;
-      // Оглушенный враг получает урон 2 раза, остальные 200% - у нас один враг, поэтому 2x200%
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Зов Стаи 1 [200%]'});
-      if(defender.hp>0) dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Зов Стаи 2 [200% - стан]'});
-      battle.log.push({turn:battle.turn, msg:'Зов Стаи: стан 1р + 200% x2', type:'skill'});
+      var dZ1 = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Зов Стаи 1 [200%]'});
+      var dZ2 = 0;
+      if(defender.hp>0) dZ2 = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Зов Стаи 2 [200%]'});
+      if(dZ1>0 || dZ2>0){ defender.stunTurns = 1; battle.log.push({turn:battle.turn, msg:'Зов Стаи: стан 1р', type:'skill'}); }
       return {ok:true};
     }
     if(idx===4){
@@ -827,21 +850,21 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
       return {ok:true};
     }
   }
-  // ---- WARRIOR-M ----
   if(hero==='warrior-m'){
     if(idx===1){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Удар Льва [200%]'});
-      defender.stunTurns = 1;
-      battle.log.push({turn:battle.turn, msg:'Удар Льва: стан 1р', type:'skill'});
+      var dUdar = dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Удар Льва [200%]'});
+      // Stan tolko esli udar realno proshel: uklonenie / parirovanie / blok (Shchit Volchego Vozhaka 50% = parry) / inviz / neuyazvimost = net stana.
+      // Esli uron ushel v HP-shchit - eto popadanie, stan est.
+      if(!battle._lastMiss){ defender.stunTurns = 1; battle.log.push({turn:battle.turn, msg:'Удар Льва: стан 1р', type:'skill'}); }
       return {ok:true};
     }
     if(idx===2){
       attacker.bastionTurns = 3;
-      battle.log.push({turn:battle.turn, msg:'Имперский Бастион 3р: блок 50% урона, отражение 25%', type:'shield'});
+      battle.log.push({turn:battle.turn, msg:'Имперский Бастион 3р: блок 50% урона, отражение 25%', type:'skill'});
       return {ok:true};
     }
     if(idx===3){
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Рассекающий удар [200%]'});
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Рассекающий удар [200%]'});
       return {ok:true};
     }
     if(idx===4){
@@ -850,7 +873,7 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
       var hpB = Math.floor(attacker.maxHp*0.5);
       attacker.maxHp += hpB;
       attacker.hp += hpB;
-      dealDamage(battle, attacker, defender, Math.floor(attacker.baseDmg*2.0), {label:'Аватар Империи [200%] всем'});
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Аватар Империи [200%] всем'});
       battle.log.push({turn:battle.turn, msg:'Аватар Империи: неуязвим 2р, +50% HP, +200% урона 3р', type:'skill'});
       return {ok:true};
     }
@@ -859,11 +882,10 @@ function executeSkill(battle, attacker, defender, idx, skillInfos){
   return {ok:false, error:'Неизвестный скилл'};
 }
 
-// ---------- КОНЕЦ РАУНДА ----------
-function endRoundEffects(battle){
+
+function endRoundEffects(battle, opts){
   var p = battle.player;
   var e = battle.enemy;
-  // Тюрьма: взрыв 300% в конце раунда
   if(p.prisonTurns>0){
     var expl = Math.floor(p.baseDmg * (p.prisonMult||3.0));
     battle.log.push({turn:battle.turn, msg:'Тюрьма взрывается '+expl+' [300%]', type:'skill'});
@@ -871,14 +893,12 @@ function endRoundEffects(battle){
     p.prisonTurns = 0;
     if(e.hp<=0) return;
   }
-  // Духи necro-f: каждый дух 200% каждый раунд
   if(p.spirits>0 && e.hp>0){
     for(var i=0;i<p.spirits;i++){
       if(e.hp<=0) break;
-      dealDamage(battle, p, e, Math.floor(p.baseDmg*2.0), {label:'Дух '+(i+1)+' [200%]', isSummon:true});
+      var spBonus = (p.summonBonusTurns>0?(p.summonBonusPct||0):0); dealDamage(battle, p, e, Math.floor(p.baseDmg*2.0*(1+spBonus/100)), {label:'Дух '+(i+1)+' ['+Math.round(200*(1+spBonus/100))+'%]', isSummon:true});
     }
   }
-  // Легион necro-m: каждый раунд +1 скелет, макс 3, каждый 100%
   if(p.hero==='necro-m' && e.hp>0){
     if(p.skeletons<3) p.skeletons = (p.skeletons||0)+1;
     var bonusPct = 0;
@@ -886,20 +906,18 @@ function endRoundEffects(battle){
     for(var s=0;s<p.skeletons;s++){
       if(e.hp<=0) break;
       var raw = Math.floor(p.baseDmg * (1 + bonusPct/100));
-      dealDamage(battle, p, e, raw, {label:'Скелет Легион ['+Math.round(100+bonusPct)+'%]', isSummon:true});
+      dealDamage(battle, p, e, raw, {label:'Скелет Легион '+(s+1)+' ['+Math.round(100+bonusPct)+'%]', isSummon:true});
     }
   }
-  // Армия necro-m: 5 скелетов 3р, 100% каждый
   if(p.skeletonsArmy>0 && e.hp>0){
     var bPct = 0;
     if(p.summonBonusTurns>0) bPct = p.summonBonusPct||0;
     for(var a=0;a<p.skeletonsArmy;a++){
       if(e.hp<=0) break;
       var r2 = Math.floor(p.baseDmg * (1 + bPct/100));
-      dealDamage(battle, p, e, r2, {label:'Скелет Армии [100%]', isSummon:true});
+      dealDamage(battle, p, e, r2, {label:'Скелет Армии '+(a+1)+' ['+Math.round(100+bPct)+'%]', isSummon:true});
     }
   }
-  // Подрывники necro-m
   if(p.skeletonsBomber && p.skeletonsBomber.length>0){
     var left = [];
     for(var b=0;b<p.skeletonsBomber.length;b++){
@@ -907,7 +925,7 @@ function endRoundEffects(battle){
       bomb.turns -= 1;
       if(bomb.turns<=0){
         if(e.hp>0){
-          dealDamage(battle, p, e, Math.floor(p.baseDmg*bomb.mult), {label:'Взрыв подрывника ['+Math.round(bomb.mult*100)+'%]'});
+          var bBonus = (p.summonBonusTurns>0?(p.summonBonusPct||0):0); dealDamage(battle, p, e, Math.floor(p.baseDmg*bomb.mult*(1+bBonus/100)), {label:'Скелет Подрывник '+(bomb.id||(b+1))+' взрыв ['+Math.round(bomb.mult*100*(1+bBonus/100))+'%]', isSummon:true});
         }
       } else {
         left.push(bomb);
@@ -915,41 +933,36 @@ function endRoundEffects(battle){
     }
     p.skeletonsBomber = left;
   }
-  // Сфера mage-m: 160% каждый раунд
   if(p.sphereTurns>0 && e.hp>0){
-    dealDamage(battle, p, e, Math.floor(p.baseDmg*(p.spherePerHit||160)/100), {label:'Сфера Бури ['+(p.spherePerHit||160)+'%]'});
+    dealDamage(battle, p, e, Math.floor(effDmg(p, e)*(p.spherePerHit||160)/100), {label:'Сфера Бури ['+(p.spherePerHit||160)+'%]'});
   }
-  // Буря archer-f: 3 стрелы за раунд, 150% + 25% стан
   if(p.stormTurns>0 && e.hp>0){
     for(var st=0;st<3;st++){
       if(e.hp<=0) break;
-      dealDamage(battle, p, e, Math.floor(p.baseDmg*1.5), {label:'Буря Стрел [150%]'});
-      if(e.hp>0 && Math.random()<0.25){
+      var sd = dealDamage(battle, p, e, Math.floor(p.baseDmg*1.5), {label:'Буря Стрел [150%]'});
+      if(sd>0 && e.hp>0 && Math.random()<0.25){
         e.stunTurns = 1;
         battle.log.push({turn:battle.turn, msg:'Буря Стрел: стан 1р [25%]', type:'skill'});
       }
     }
   }
-  // Метеор: взрыв через 1р
   if(p.meteorTurns>0 && e.hp>0){
     p.meteorTurns -= 1;
     if(p.meteorTurns<=0){
       var mm = p.meteorMult||3.0;
-      dealDamage(battle, p, e, Math.floor(p.baseDmg*mm), {label:'Метеор взрыв ['+Math.round(mm*100)+'%]'});
+      dealDamage(battle, p, e, Math.floor(effDmg(p, e)*mm), {label:'Метеор взрыв ['+Math.round(mm*100)+'%]'});
     }
   }
-  // Судный День mage-f: 4 метеора, последний 400% + лава
   if(p.doomsdayTurns>0 && e.hp>0){
     p.doomsdayCount = (p.doomsdayCount||0)+1;
     if(p.doomsdayCount<4){
       dealDamage(battle, p, e, Math.floor(p.baseDmg*2.0), {label:'Судный День метеор '+(p.doomsdayCount)+' [200%]'});
     } else {
       dealDamage(battle, p, e, Math.floor(p.baseDmg*4.0), {label:'Суперметеор [400%]'});
-      if(e.hp>0){ e.lavaTurns = 2; e.lavaPct = 50; battle.log.push({turn:battle.turn, msg:'Судный День: поджог земли 50% 2р', type:'skill'}); }
+      if(e.hp>0){ addLavaDot(e, 'Судный День', 50, 2); battle.log.push({turn:battle.turn, msg:'Судный День: Поджог земли (Судный День) 50% 2р', type:'skill'}); }
       p.doomsdayTurns = 0;
     }
   }
-  // Доты на враге: яд, кровь, поджог, лава - истинный урон
   if(e.hp>0){
     if(e.poisonTurns>0){
       var pd = Math.floor(p.baseDmg*(e.poisonPct||25)/100);
@@ -959,16 +972,35 @@ function endRoundEffects(battle){
       var bd = Math.floor(p.baseDmg*(e.bleedPct||25)/100);
       dealDamage(battle, p, e, bd, {isTrue:true, label:'Кровотечение ['+(e.bleedPct||25)+'% истинный]'});
     }
-    if(e.burnTurns>0){
-      var br = Math.floor(p.baseDmg*(e.burnPct||20)/100);
-      dealDamage(battle, p, e, br, {isTrue:true, label:'Поджог ['+(e.burnPct||20)+'% истинный]'});
+    // Podzhogi - kajdyy istochnik tikanet otdelno, ne zatirya drug druga
+    if(Array.isArray(e.burnList) && e.burnList.length>0){
+      var bl = e.burnList.slice();
+      for(var bi=0; bi<bl.length; bi++){
+        var bDot = bl[bi];
+        if(!bDot || bDot.turns<=0) continue;
+        if(e.hp<=0) break;
+        var br = Math.floor(effDmg(p, e)*(bDot.pct||20)/100);
+        dealDamage(battle, p, e, br, {isTrue:true, label:'Поджог ('+(bDot.source||'Огненный Шар')+') ['+(bDot.pct||20)+'% истинный]'});
+      }
+    } else if(e.burnTurns>0){
+      var br0 = Math.floor(effDmg(p, e)*(e.burnPct||20)/100);
+      dealDamage(battle, p, e, br0, {isTrue:true, label:'Поджог (Огненный Шар) ['+(e.burnPct||20)+'% истинный]'});
     }
-    if(e.lavaTurns>0){
-      var lv = Math.floor(p.baseDmg*(e.lavaPct||50)/100);
-      dealDamage(battle, p, e, lv, {isTrue:true, label:'Лава ['+(e.lavaPct||50)+'% истинный]'});
+    if(Array.isArray(e.lavaList) && e.lavaList.length>0){
+      var ll = e.lavaList.slice();
+      for(var li=0; li<ll.length; li++){
+        var lDot = ll[li];
+        if(!lDot || lDot.turns<=0) continue;
+        if(e.hp<=0) break;
+        var lv = Math.floor(effDmg(p, e)*(lDot.pct||50)/100);
+        dealDamage(battle, p, e, lv, {isTrue:true, label:'Поджог земли ('+(lDot.source||'Извержение')+') ['+(lDot.pct||50)+'% истинный]'});
+      }
+    } else if(e.lavaTurns>0){
+      var lv0 = Math.floor(effDmg(p, e)*(e.lavaPct||50)/100);
+      dealDamage(battle, p, e, lv0, {isTrue:true, label:'Поджог земли (Извержение) ['+(e.lavaPct||50)+'% истинный]'});
     }
   }
-  // Таймеры -1, снимаем у обоих, где есть
+  if(!opts || !opts.skipTimers){
   var allFighters = [p, e];
   for(var fi=0;fi<allFighters.length;fi++){
     var ff = allFighters[fi];
@@ -976,7 +1008,15 @@ function endRoundEffects(battle){
     if(ff.poisonTurns>0) ff.poisonTurns -= 1;
     if(ff.bleedTurns>0) ff.bleedTurns -= 1;
     if(ff.burnTurns>0) ff.burnTurns -= 1;
+    if(Array.isArray(ff.burnList)){
+      for(var bdi=0; bdi<ff.burnList.length; bdi++){ if(ff.burnList[bdi]) ff.burnList[bdi].turns -= 1; }
+      ff.burnList = ff.burnList.filter(function(d){ return d && d.turns>0; });
+    }
     if(ff.lavaTurns>0) ff.lavaTurns -= 1;
+    if(Array.isArray(ff.lavaList)){
+      for(var ldi=0; ldi<ff.lavaList.length; ldi++){ if(ff.lavaList[ldi]) ff.lavaList[ldi].turns -= 1; }
+      ff.lavaList = ff.lavaList.filter(function(d){ return d && d.turns>0; });
+    }
     if(ff.markTurns>0) ff.markTurns -= 1;
     if(ff.blockTurns>0) ff.blockTurns -= 1;
     if(ff.bastionTurns>0) ff.bastionTurns -= 1;
@@ -996,14 +1036,15 @@ function endRoundEffects(battle){
       if(ff.skeletonsArmyTurns<=0) ff.skeletonsArmy = 0;
     }
   }
-  // Мана +8, КД -1
+  }
+  if(!opts || !opts.skipMana){
   p.mana = Math.min(p.maxMana, p.mana+8);
   for(var ci=0;ci<p.cd.length;ci++){ if(p.cd[ci]>0) p.cd[ci] -= 1; }
+  }
+  if(!opts || !opts.skipTurn){
   battle.turn += 1;
-  battle.log.push({turn:battle.turn, msg:'--- Ход '+battle.turn+': твой ход ---', type:''});
+  }
 }
-
-// ---------- ЛУТ ----------
 function rollDrops(enemyData, guildBonus){
   var res = [];
   var potions = [];
@@ -1029,7 +1070,6 @@ function rollDrops(enemyData, guildBonus){
       potions.push({id:potionId, count:1});
     }
   }catch(e){}
-  // Гильдия ЛУТ: каждый ресурс имеет ЛУТ% шанс на +1 копию
   try{
     var lootPct = (guildBonus && guildBonus.LOOT)||0;
     if(lootPct>0){
@@ -1038,7 +1078,6 @@ function rollDrops(enemyData, guildBonus){
   }catch(e){}
   return {resources:res, potions:potions};
 }
-
 function applyLevelUp(save, oldXp, newXp){
   var oldInfo = getLevelInfo(oldXp);
   var newInfo = getLevelInfo(newXp);
@@ -1074,8 +1113,6 @@ function ensureMissionStats(save){
   if(!save.mission_stats.kill_boss_diff) save.mission_stats.kill_boss_diff = [];
   return save.mission_stats;
 }
-
-// ---------- ПОТОК БОЯ ----------
 function startBattle(opts){
   var username = opts.username||'';
   var save = opts.save||{};
@@ -1101,14 +1138,12 @@ function startBattle(opts){
   var guildBonus = getGuildBonus(guild);
   var calc = calcStats(save, heroId, heroData, items, guild);
   var cur = calc.cur;
-  // HP и МАНА с регеном
   var hpReg = getCurrentWithRegen(save, cur.HP, 'hp_current', 'lastHPUpdate', HP_REGEN_MS);
   var manaReg = getCurrentWithRegen(save, cur.MANA, 'mana_current', 'lastMANAUpdate', MANA_REGEN_MS);
   var startHp = hpReg.value;
   if(startHp<=0) startHp = Math.min(100, cur.HP);
   var startMana = manaReg.value;
   if(startMana<0) startMana = 0;
-  // Стамина
   var staminaMax = 100 + (guildBonus.STAM||0);
   var stamReg = getStaminaWithRegen(save, staminaMax, guildBonus);
   var cost = (STAMINA_COSTS[loc] && STAMINA_COSTS[loc][stage]) ? STAMINA_COSTS[loc][stage] : loc;
@@ -1120,7 +1155,7 @@ function startBattle(opts){
   save.hp_current = startHp; save.lastHPUpdate = Date.now();
   save.mana_current = startMana; save.lastMANAUpdate = Date.now();
   var player = makeFighter({
-    hero:heroId, name: save.name||username||'VOLAND',
+    hero:heroId, name: save.name||(HEROES[heroId] && HEROES[heroId].n)||'VOLAND',
     baseDmg:cur.DMG, baseDef:cur.DEF, baseCrit:cur.CRIT, baseDodge:cur.DODGE, baseParry:cur.PARRY,
     maxHp:cur.HP, hp:startHp, maxMana:cur.MANA, mana:startMana
   });
@@ -1132,15 +1167,14 @@ function startBattle(opts){
   var skillInfos = getSkillInfo(heroId);
   if(!skillInfos) return {ok:false, error:'Нет скиллов в heroes.js для '+heroId};
   var battle = {
-    username:username, loc:loc, stage:stage, heroId:heroId, playerName:save.name||username,
+    username:username, loc:loc, stage:stage, heroId:heroId, playerName:save.name||heroData.n||'VOLAND',
     player:player, enemy:mob, enemyData:enemyData, calc:calc, guildBonus:guildBonus,
     turn:1, isOver:false, result:null, log:[], rewards:null, skillInfos:skillInfos, save:save, guild:guild, items:items, lastActionIdx:-1
   };
-  battle.log.push({turn:1, msg:'Бой: '+(save.name||username)+' ['+heroData.n+'] против '+enemyData.name+' [ЛОК '+loc+' СТЕЙДЖ '+stage+']', type:''});
+  battle.log.push({turn:1, msg:'Бой: '+(save.name||heroData.n||'VOLAND')+' ['+heroData.n+'] против '+enemyData.name+' [ЛОК '+loc+' СТЕЙДЖ '+stage+']', type:''});
   battle.log.push({turn:1, msg:'Формула: урон = урон героя - защита моба + ранд, мин 10 - Мана +8 за ход', type:''});
   var passive = skillInfos[0];
   if(passive) battle.log.push({turn:1, msg:'Пассивка: '+passive.name+' - '+passive.desc, type:'skill'});
-  battle.log.push({turn:1, msg:'--- Ход 1: твой ход ---', type:''});
   return {ok:true, battle:battle, save:save};
 }
 function handleWin(battle){
@@ -1161,16 +1195,13 @@ function handleWin(battle){
   save.gold = oldGold + goldReward;
   save.xp = oldXp + xpReward;
   var lvlUp = applyLevelUp(save, oldXp, save.xp);
-  // Ресурсы и зелья
   if(!save.resources) save.resources = {};
   drop.resources.forEach(function(r){ save.resources[r.id] = Math.min(99999, (parseInt(save.resources[r.id]||0)||0) + (r.count||1)); });
   if(!save.inventory) save.inventory = [];
   drop.potions.forEach(function(po){ save.inventory.push({id:po.id, time:Date.now()}); });
-  // HP и МАНА после боя
   save.hp_current = Math.max(0, p.hp);
   save.mana_current = Math.max(0, p.mana);
   save.lastHPUpdate = Date.now(); save.lastMANAUpdate = Date.now();
-  // Киллы и миссии
   save.kills = (parseInt(save.kills||0)||0)+1;
   var ms = ensureMissionStats(save);
   var l = parseInt(battle.loc)||1;
@@ -1180,12 +1211,10 @@ function handleWin(battle){
     ms.kill_boss = (ms.kill_boss||0)+1;
     var diffKey = battle.loc+'-'+battle.stage;
     if(!ms.kill_boss_diff.includes(diffKey)) ms.kill_boss_diff.push(diffKey);
-    // Киллы боссов по дням
     var today = bossDayStr();
     if(!save.boss_kills_data || save.boss_kills_data.date!==today) save.boss_kills_data = {date:today, kills:{}};
     save.boss_kills_data.kills[String(l)] = (parseInt(save.boss_kills_data.kills[String(l)]||0)||0)+1;
   }
-  // ульта уже посчитана в doAction при каждом использовании
   ms.win_streak = (ms.win_streak||0)+1;
   if(ms.win_streak > (ms.max_win_streak||0)) ms.max_win_streak = ms.win_streak;
   save.mission_stats = ms;
@@ -1241,18 +1270,15 @@ function doAction(battle, idx){
   }
   if(p.hp<=0){ handleLose(battle); return {ok:true, state:getPublicState(battle)}; }
   if(e.hp<=0){ handleWin(battle); return {ok:true, state:getPublicState(battle)}; }
-  // Ход игрока
   var res = executeSkill(battle, p, e, idx, battle.skillInfos);
   if(!res.ok){
     return {ok:false, error:res.error, state:getPublicState(battle)};
   }
   if(e.hp<=0){ handleWin(battle); return {ok:true, state:getPublicState(battle)}; }
   if(p.hp<=0){ handleLose(battle); return {ok:true, state:getPublicState(battle)}; }
-  // Ход врага
   enemyTurn(battle);
   if(p.hp<=0){ handleLose(battle); return {ok:true, state:getPublicState(battle)}; }
   if(e.hp<=0){ handleWin(battle); return {ok:true, state:getPublicState(battle)}; }
-  // Конец раунда
   endRoundEffects(battle);
   if(e.hp<=0){ handleWin(battle); return {ok:true, state:getPublicState(battle)}; }
   if(p.hp<=0){ handleLose(battle); return {ok:true, state:getPublicState(battle)}; }
@@ -1263,7 +1289,6 @@ function getPublicState(battle){
   var e = battle.enemy;
   var skills = [];
   var infos = battle.skillInfos||[];
-  // idx 0 = атака
   skills.push({idx:0, name:'АТАКА', emoji:'⚔', icon:'', icons:[], mana:0, cd:p.cd[0]||0, canUse: (p.cd[0]||0)===0 && !battle.isOver, key:'Q'});
   var keys = ['W','E','R','T'];
   for(var i=1;i<=4;i++){
@@ -1286,5 +1311,5 @@ function getPublicState(battle){
 }
 
 if(typeof module!=='undefined' && module.exports){
-  module.exports = {startBattle:startBattle, doAction:doAction, getPublicState:getPublicState, calcStats:calcStats, getSkillInfo:getSkillInfo, HEROES:HEROES, ENEMIES:ENEMIES, STAMINA_COSTS:STAMINA_COSTS};
+  module.exports = {startBattle:startBattle, doAction:doAction, getPublicState:getPublicState, calcStats:calcStats, getSkillInfo:getSkillInfo, getHeroBattleSkills:getHeroBattleSkills, pvpEndRoundEffects:pvpEndRoundEffects, HEROES:HEROES, ENEMIES:ENEMIES, STAMINA_COSTS:STAMINA_COSTS, makeFighter: (typeof makeFighter!=='undefined'?makeFighter:null), executeSkill: (typeof executeSkill!=='undefined'?executeSkill:null), endRoundEffects: (typeof endRoundEffects!=='undefined'?endRoundEffects:null)};
 }

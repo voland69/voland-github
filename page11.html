@@ -3,393 +3,860 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VOLAND - ПВП АРЕНА V1</title>
+<title>ВОЛАНД - ПВП АРЕНА</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/nav.css">
-<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.65)}.wrap{position:fixed;inset:0;display:flex;z-index:2}.wrap{display:flex !important;position:fixed !important;inset:0 !important}.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.18)}.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px}.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}.top-sub{font:700 9px 'JetBrains Mono',monospace;color:#8a9aaa;letter-spacing:.15em}.main{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}.lobby{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:16px}.section{background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.5)}.section-title{font:900 12px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.15em;text-align:center;margin-bottom:12px}.diff-bar{display:flex;gap:8px;justify-content:center}.diff-btn{flex:1;max-width:200px;padding:10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:10px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa;cursor:pointer;transition:.15s;text-align:center}.diff-btn.active{border-color:#e6d5a0;background:#1e2f3e;color:#e6d5a0;box-shadow:0 0 10px rgba(230,213,160,.2)}.diff-btn.easy.active{border-color:#3ad080;color:#3ad080}.diff-btn.hard.active{border-color:#e05050;color:#e08080}.diff-btn .pct{font:900 14px 'Cinzel Decorative',serif;display:block;margin-top:4px}.hero-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(140px,1fr));gap:10px}.hero-card{background:#1a242f;border:1px solid #2a3a4a;border-radius:10px;padding:10px;cursor:pointer;transition:.15s;text-align:center}.hero-card:hover{border-color:#e6d5a0;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.4)}.hero-card.selected{border-color:#e6d5a0;background:#1e2f3e;box-shadow:0 0 15px rgba(230,213,160,.3)}.hero-card img{width:80px;height:80px;border-radius:8px;object-fit:cover;object-position:top;display:block;margin:0 auto 8px;background:#0a0e14}.hero-name{font:700 11px Inter,sans-serif;color:#e6d5a0;text-transform:uppercase}.hero-role{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:2px}.hero-stats{font:700 8px 'JetBrains Mono',monospace;color:#6a7a8a;margin-top:6px;line-height:1.4}.preview{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}.preview-card{flex:1;min-width:220px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center}.preview-card img{width:56px;height:56px;border-radius:8px;object-fit:cover;object-position:top}.preview-info{flex:1}.preview-name{font:700 12px Inter,sans-serif;color:#e6d5a0}.preview-role{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa}.preview-stats{font:700 8px 'JetBrains Mono',monospace;color:#d0b040;margin-top:4px}.fight-btn{width:100%;max-width:400px;margin:0 auto;display:block;padding:14px;background:linear-gradient(180deg,#1e3a2a,#123a22);border:1px solid #2a6a4a;border-radius:12px;font:900 14px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#3ad080;cursor:pointer;transition:.2s;text-align:center}.fight-btn:hover{background:#1e4a32;border-color:#3ad080;box-shadow:0 0 20px rgba(58,208,128,.3)}.fight-btn:disabled{opacity:.4;cursor:not-allowed}.battle-area{width:100%;max-width:1100px;display:none;flex-direction:column;gap:12px}.battle-area.active{display:flex}.battle-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fighter{background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center}.fighter.enemy{border-color:rgba(224,80,80,.3)}.fighter img{width:64px;height:64px;border-radius:10px;object-fit:cover;object-position:top;background:#0a0e14}.fighter-info{flex:1}.fighter-name{font:700 13px Inter,sans-serif;color:#e6d5a0}.fighter-role{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa}.hp-bar-wrap{margin-top:8px;height:12px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;overflow:hidden;position:relative}.hp-bar{height:100%;background:linear-gradient(90deg,#3ad080,#2a8a5a);width:100%;transition:.4s}.hp-bar.enemy{background:linear-gradient(90deg,#e05050,#8a2a2a)}.mana-bar-wrap{margin-top:4px;height:6px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:4px;overflow:hidden}.mana-bar{height:100%;background:linear-gradient(90deg,#5abaff,#2a5a8a);width:100%;transition:.4s}.bar-text{font:700 8px 'JetBrains Mono',monospace;color:#d8d2b8;margin-top:2px;display:flex;justify-content:space-between}.battle-log{height:280px;background:rgba(10,14,20,.8);border:1px solid #2a3a4a;border-radius:10px;padding:10px;overflow:auto;font:400 10px 'JetBrains Mono',monospace;line-height:1.6}.log-line{margin-bottom:4px}.log-line.hit{color:#d8d2b8}.log-line.crit{color:#e6d5a0;font-weight:700}.log-line.skill{color:#5abaff}.log-line.lose{color:#e08080}.log-line.enemy-hit{color:#ff9a5a}.log-line.win{color:#3ad080;font-weight:700}.skill-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.skill-btn{min-width:90px;padding:10px 12px;background:#1a242f;border:1px solid #2a3a4a;border-radius:10px;cursor:pointer;transition:.15s;text-align:center}.skill-btn:hover{border-color:#e6d5a0;transform:translateY(-1px)}.skill-btn.disabled{opacity:.4;cursor:not-allowed}.skill-btn .key{font:900 14px 'JetBrains Mono',monospace;color:#e6d5a0}.skill-btn .name{font:700 9px Inter,sans-serif;color:#d8d2b8;margin-top:2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.skill-btn .meta{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:2px}.result-modal{position:fixed;inset:0;background:rgba(0,0,0,.12);backdrop-filter:blur(1px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}.result-modal.show{display:flex}.result-box{width:100%;max-width:380px;background:linear-gradient(180deg,rgba(30,42,58,.82),rgba(18,26,38,.82));border:1px solid rgba(230,213,160,.3);border-radius:16px;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}.result-icon{font-size:48px;margin-bottom:8px}.result-title{font:900 20px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.1em}.result-sub{font:700 9px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:8px}.result-actions{display:flex;gap:8px;margin-top:16px}.btn{flex:1;padding:10px;border-radius:8px;border:1px solid #2a3a4a;background:#1a242f;color:#d8d2b8;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.1em;cursor:pointer}.btn.primary{background:#1e2f3e;border-color:#e6d5a0;color:#e6d5a0}.right{width:200px;min-width:200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}</style>
-<style>.top-title,.top-sub{display:none !important}</style>
-<style>.pvp-player-card{background:#16233a;border:1px solid #3a4a6a;border-radius:10px;padding:14px 16px;min-width:180px;cursor:pointer;text-align:center}.pvp-player-card:hover{border-color:#d8c27a}.pvp-player-card b{font-size:16px;color:#fff}.pvp-player-card div{color:#aab8d0;margin-top:4px}</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.65)}
+.wrap{position:fixed;inset:0;display:flex;z-index:2}
+.wrap{display:flex !important;position:fixed !important;inset:0 !important}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.18)}
+.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}
+.top-sub{font:700 9px 'JetBrains Mono',monospace;color:#8a9aaa;letter-spacing:.15em}
+.main{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.lobby{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:16px}
+.section{background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.section-title{font:900 12px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.15em;text-align:center;margin-bottom:12px}
+.diff-bar{display:flex;gap:8px;justify-content:center}
+.diff-btn{flex:1;max-width:200px;padding:10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:10px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa;cursor:pointer;transition:.15s;text-align:center}
+.diff-btn.active{border-color:#e6d5a0;background:#1e2f3e;color:#e6d5a0;box-shadow:0 0 10px rgba(230,213,160,.2)}
+.diff-btn.easy.active{border-color:#3ad080;color:#3ad080}
+.diff-btn.hard.active{border-color:#e05050;color:#e08080}
+.diff-btn .pct{font:900 14px 'Cinzel Decorative',serif;display:block;margin-top:4px}
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(140px,1fr));gap:10px}
+.hero-card{background:#1a242f;border:1px solid #2a3a4a;border-radius:10px;padding:10px;cursor:pointer;transition:.15s;text-align:center}
+.hero-card:hover{border-color:#e6d5a0;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.hero-card.selected{border-color:#e6d5a0;background:#1e2f3e;box-shadow:0 0 15px rgba(230,213,160,.3)}
+.hero-card img{width:80px;height:80px;border-radius:8px;object-fit:cover;object-position:top;display:block;margin:0 auto 8px;background:#0a0e14}
+.hero-name{font:700 11px Inter,sans-serif;color:#e6d5a0;text-transform:uppercase}
+.hero-role{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:2px}
+.hero-stats{font:700 8px 'JetBrains Mono',monospace;color:#6a7a8a;margin-top:6px;line-height:1.4}
+.preview{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.preview-card{flex:1;min-width:220px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center}
+.preview-card img{width:56px;height:56px;border-radius:8px;object-fit:cover;object-position:top}
+.preview-info{flex:1}
+.preview-name{font:700 12px Inter,sans-serif;color:#e6d5a0}
+.preview-role{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa}
+.preview-stats{font:700 8px 'JetBrains Mono',monospace;color:#d0b040;margin-top:4px}
+.fight-btn{width:100%;max-width:400px;margin:0 auto;display:block;padding:14px;background:linear-gradient(180deg,#1e3a2a,#123a22);border:1px solid #2a6a4a;border-radius:12px;font:900 14px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#3ad080;cursor:pointer;transition:.2s;text-align:center}
+.fight-btn:hover{background:#1e4a32;border-color:#3ad080;box-shadow:0 0 20px rgba(58,208,128,.3)}
+.fight-btn:disabled{opacity:.4;cursor:not-allowed}
+.battle-area{width:100%;max-width:1100px;display:none;flex-direction:column;gap:12px}
+.battle-area.active{display:flex}
+.battle-top{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.fighter{background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center}
+.fighter.enemy{border-color:rgba(224,80,80,.3)}
+.fighter img{width:64px;height:64px;border-radius:10px;object-fit:cover;object-position:top;background:#0a0e14}
+.fighter-info{flex:1}
+.fighter-name{font:700 13px Inter,sans-serif;color:#e6d5a0}
+.fighter-role{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa}
+.hp-bar-wrap{margin-top:8px;height:12px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;overflow:hidden;position:relative}
+.hp-bar{height:100%;background:linear-gradient(90deg,#3ad080,#2a8a5a);width:100%;transition:.4s}
+.hp-bar.enemy{background:linear-gradient(90deg,#e05050,#8a2a2a)}
+.mana-bar-wrap{margin-top:4px;height:6px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:4px;overflow:hidden}
+.mana-bar{height:100%;background:linear-gradient(90deg,#5abaff,#2a5a8a);width:100%;transition:.4s}
+.bar-text{font:700 8px 'JetBrains Mono',monospace;color:#d8d2b8;margin-top:2px;display:flex;justify-content:space-between}
+.battle-area{overflow:hidden}.battle-area.active{overflow:hidden;height:100%;display:flex;flex-direction:column}.battle-log{height:280px;flex:1;overflow:auto;background:rgba(10,14,20,.8);border:1px solid #2a3a4a;border-radius:10px;padding:10px;overflow:auto;font:400 10px 'JetBrains Mono',monospace;line-height:1.6}
+.log-line{margin-bottom:4px}
+.log-line.hit{color:#d8d2b8}
+.log-line.crit{color:#e6d5a0;font-weight:700}
+.log-line.skill{color:#5abaff}
+.log-line.lose{color:#e08080}
+.log-line.enemy-hit{color:#ff9a5a}
+.log-line.win{color:#3ad080;font-weight:700}
+.skill-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.skill-btn{min-width:90px;padding:10px 12px;background:#1a242f;border:1px solid #2a3a4a;border-radius:10px;cursor:pointer;transition:.15s;text-align:center}
+.skill-btn:hover{border-color:#e6d5a0;transform:translateY(-1px)}
+.skill-btn.disabled{opacity:.4;cursor:not-allowed}
+.skill-btn{position:relative}
+.cd-overlay{position:absolute;top:0;left:50%;transform:translateX(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;background:rgba(0,0,0,0.55);border-radius:8px;z-index:2}
+.cd-overlay-real{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;background:rgba(0,0,0,0.55);border-radius:8px;z-index:2}
+.skill-btn .key{font:900 14px 'JetBrains Mono',monospace;color:#e6d5a0}
+.skill-btn .name{font:700 9px Inter,sans-serif;color:#d8d2b8;margin-top:2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill-btn .meta{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:2px}
+.result-modal{position:fixed;inset:0;background:rgba(0,0,0,.12);backdrop-filter:blur(1px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.result-modal.show{display:flex}
+.result-box{width:100%;max-width:380px;background:linear-gradient(180deg,rgba(30,42,58,.82),rgba(18,26,38,.82));border:1px solid rgba(230,213,160,.3);border-radius:16px;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.result-icon{font-size:48px;margin-bottom:8px}
+.result-title{font:900 20px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.1em}
+.result-sub{font:700 9px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:8px}
+.result-actions{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;padding:10px;border-radius:8px;border:1px solid #2a3a4a;background:#1a242f;color:#d8d2b8;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.btn.primary{background:#1e2f3e;border-color:#e6d5a0;color:#e6d5a0}
+.right{width:200px;min-width:200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}
+.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}
+.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}
+.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}
+.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}
+.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}
+.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}
+.top-title,.top-sub{display:none !important}
+.pvp-player-card{background:#16233a;border:1px solid #3a4a6a;border-radius:10px;padding:14px 16px;min-width:180px;cursor:pointer;text-align:center}
+.pvp-player-card:hover{border-color:#d8c27a}
+.pvp-player-card b{font-size:16px;color:#fff}
+.pvp-player-card div{color:#aab8d0;margin-top:4px}
+.pvp-player-row{display:flex;justify-content:space-between;align-items:center;background:#16233a;border:1px solid #3a4a6a;border-radius:8px;padding:12px 16px;cursor:pointer;width:100%}
+</style>
 </head>
 <body>
 <div class="bg"></div>
 <div class="wrap">
 <div class="left-nav" id="voland-nav"></div>
 <div class="center">
-  <div class="top-bar">
-    <div class="top-title">ПВП АРЕНА • ТЕСТ БОТА</div>
-    <div class="top-sub">8 ГЕРОЕВ • 3 СЛОЖНОСТИ • УМНЫЕ СКИЛЫ • HP x5</div>
-  </div>
-  <div id="pvpTabs" style="display:flex;gap:8px;padding:10px 16px 0">
-  <div onclick="switchPvpMode('bot')" id="tab-bot" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#e6d5a0;color:#121214;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;box-sizing:border-box">ПВП С БОТОМ</div>
-  <div onclick="switchPvpMode('real')" id="tab-real" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#1a242f;color:#d8d2b8;border:1px solid #2a3a4a;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;box-sizing:border-box">ПВП ИГРОК VS ИГРОК</div>
-  <div onclick="switchPvpMode('classic')" id="tab-classic" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#1a242f;color:#d8d2b8;border:1px solid #2a3a4a;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;box-sizing:border-box">ПВП CLASSIC</div>
+<div class="top-bar">
+<div class="top-title">ПВП АРЕНА • ТЕСТ БОТА</div>
+<div class="top-sub">8 ГЕРОЕВ • 3 СЛОЖНОСТИ • УМНЫЕ СКИЛЫ • HP x5</div>
+</div>
+<div id="pvpTabs" style="display:flex;gap:8px;padding:10px 16px 0">
+<div onclick="switchPvpMode('bot')" id="tab-bot" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#e6d5a0;color:#121214;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;box-sizing:border-box">ПВП С БОТОМ</div>
+<div onclick="switchPvpMode('real')" id="tab-real" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#1a242f;color:#d8d2b8;border:1px solid #2a3a4a;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;box-sizing:border-box">ПВП ИГРОК VS ИГРОК</div>
+<div onclick="switchPvpMode('classic')" id="tab-classic" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#1a242f;color:#d8d2b8;border:1px solid #2a3a4a;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;box-sizing:border-box">ПВП CLASSIC</div>
 </div>
 <div class="main" id="mainArea">
-    <div class="lobby" id="lobby">
-      <div class="section">
-        <div class="section-title">1 • ВЫБЕРИ СЛОЖНОСТЬ</div>
-        <div class="diff-bar">
-          <button class="diff-btn easy" data-diff="easy" onclick="selectDiff('easy')"><span>ЛЕГКО</span><span class="pct">70%</span><span style="font:400 7px JetBrains Mono;margin-top:4px;display:block">Слабый • Рандом скилы</span></button>
-          <button class="diff-btn active" data-diff="medium" onclick="selectDiff('medium')"><span>СРЕДНЕ</span><span class="pct">100%</span><span style="font:400 7px JetBrains Mono;margin-top:4px;display:block">Как ты • Умные скилы</span></button>
-          <button class="diff-btn hard" data-diff="hard" onclick="selectDiff('hard')"><span>ТЯЖЕЛО</span><span class="pct">130%</span><span style="font:400 7px JetBrains Mono;margin-top:4px;display:block">+30% статы • Идеальный AI</span></button>
-        </div>
-      </div>
-      <div class="section">
-        <div class="section-title">2 • ВЫБЕРИ ПРОТИВНИКА • 8 ГЕРОЕВ</div>
-        <div class="hero-grid" id="heroGrid"></div>
-      </div>
-      <div class="section" id="previewSection" style="display:none">
-        <div class="section-title">3 • ПРОСМОТР И БОЙ</div>
-        <div class="preview" id="previewArea"></div>
-        <button class="fight-btn" id="fightBtn" onclick="startFight()" disabled>ВЫБЕРИ ГЕРОЯ</button>
-      </div>
-    </div>
-    <div class="battle-area" id="battleArea">
-      <div class="battle-top">
-        <div class="fighter">
-          <img id="pImg" src="" alt="">
-          <div class="fighter-info">
-            <div class="fighter-name" id="pName">ТЫ</div>
-            <div class="fighter-role" id="pRole">ИГРОК</div>
-            <div class="hp-bar-wrap"><div class="hp-bar" id="pHpBar"></div></div>
-            <div class="bar-text"><span id="pHpText">0/0</span><span>HP</span></div>
-            <div class="mana-bar-wrap"><div class="mana-bar" id="pManaBar"></div></div>
-            <div class="bar-text"><span id="pManaText">0/0</span><span>MANA</span></div>
-          </div>
-        </div>
-        <div class="fighter enemy">
-          <img id="bImg" src="" alt="">
-          <div class="fighter-info">
-            <div class="fighter-name" id="bName">БОТ</div>
-            <div class="fighter-role" id="bRole">БОТ</div>
-            <div class="hp-bar-wrap"><div class="hp-bar enemy" id="bHpBar"></div></div>
-            <div class="bar-text"><span id="bHpText">0/0</span><span>HP</span></div>
-            <div class="mana-bar-wrap"><div class="mana-bar" id="bManaBar"></div></div>
-            <div class="bar-text"><span id="bManaText">0/0</span><span>MANA</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="battle-log" id="battleLog"></div>
-      <div class="skill-bar" id="skillBar"></div>
-      <button class="btn" onclick="backToLobby()" style="width:100%;max-width:300px;margin:0 auto">← НАЗАД В ЛОББИ</button>
-    </div>
-  </div>
+<div class="lobby" id="pvp-bot">
+<div class="section">
+<div class="section-title">1 • ВЫБЕРИ СЛОЖНОСТЬ</div>
+<div class="diff-bar">
+<button class="diff-btn easy" data-diff="easy" onclick="selectDiff('easy')"><span>ЛЕГКО</span><span class="pct">70%</span><span style="font:400 7px JetBrains Mono;margin-top:4px;display:block">Слабый • Рандом скилы</span></button>
+<button class="diff-btn active" data-diff="medium" onclick="selectDiff('medium')"><span>СРЕДНЕ</span><span class="pct">100%</span><span style="font:400 7px JetBrains Mono;margin-top:4px;display:block">Как ты • Умные скилы</span></button>
+<button class="diff-btn hard" data-diff="hard" onclick="selectDiff('hard')"><span>ТЯЖЕЛО</span><span class="pct">130%</span><span style="font:400 7px JetBrains Mono;margin-top:4px;display:block">+30% статы • Идеальный AI</span></button>
+</div>
+</div>
+<div class="section">
+<div class="section-title">2 • ВЫБЕРИ ПРОТИВНИКА • 8 ГЕРОЕВ</div>
+<div class="hero-grid" id="heroGrid"></div>
+</div>
+<div class="section" id="previewSection" style="display:none">
+<div class="section-title">3 • ПРОСМОТР И БОЙ</div>
+<div class="preview" id="previewArea"></div>
+<button class="fight-btn" id="fightBtn" onclick="startFight()" disabled>ВЫБЕРИ ГЕРОЯ</button>
+</div>
+</div>
+<div id="pvp-real" style="display:none;width:100%;max-width:1000px;flex-direction:column;gap:16px">
+<div class="section">
+<div class="section-title">ОНЛАЙН ИГРОКИ</div>
+<div id="pvpOnlineList" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:700px;margin:0 auto;height:220px;min-height:220px;max-height:220px;overflow-y:auto;overflow-x:hidden;box-sizing:border-box">Загрузка...</div>
+</div>
+<div class="section">
+<div class="section-title">ВХОДЯЩИЕ ВЫЗОВЫ</div>
+<div id="pvpPending" style="display:flex;flex-direction:column;gap:8px;height:160px;min-height:160px;max-height:160px;overflow-y:auto;overflow-x:hidden;box-sizing:border-box">Нет вызовов</div>
+</div>
+
+</div>
+<div id="pvp-classic" style="display:none;width:100%;max-width:1000px;flex-direction:column;gap:16px;align-items:center;justify-content:center;min-height:300px">
+<div style="background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:14px;padding:40px;text-align:center;width:100%"><div style="font-size:28px;font-weight:900;letter-spacing:.2em">ПВП CLASSIC</div><div style="margin-top:12px;font-size:18px;opacity:.7">СКОРО</div></div>
+</div>
+<div class="battle-area" id="battleArea">
+<div class="battle-top">
+<div class="fighter">
+<img id="pImg" src="" alt="">
+<div class="fighter-info">
+<div class="fighter-name" id="pName">ТЫ</div>
+<div class="fighter-role" id="pRole">ИГРОК</div>
+<div class="hp-bar-wrap"><div class="hp-bar" id="pHpBar"></div></div>
+<div class="bar-text"><span id="pHpText">0/0</span><span>HP</span></div>
+<div class="mana-bar-wrap"><div class="mana-bar" id="pManaBar"></div></div>
+<div class="bar-text"><span id="pManaText">0/0</span><span>MANA</span></div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;font:900 24px Cinzel Decorative;color:#e6d5a0">VS</div>
+<div class="fighter enemy">
+<img id="bImg" src="" alt="">
+<div class="fighter-info">
+<div class="fighter-name" id="bName">БОТ</div>
+<div class="fighter-role" id="bRole">БОТ</div>
+<div class="hp-bar-wrap"><div class="hp-bar enemy" id="bHpBar"></div></div>
+<div class="bar-text"><span id="bHpText">0/0</span><span>HP</span></div>
+<div class="mana-bar-wrap"><div class="mana-bar" id="bManaBar"></div></div>
+<div class="bar-text"><span id="bManaText">0/0</span><span>MANA</span></div>
+</div>
+</div>
+</div>
+<div id="botPassive" style="text-align:center;font-size:12px;opacity:.8"></div>
+<div class="battle-log" id="battleLog" style="flex:1;min-height:380px;height:380px"></div>
+<div class="skill-bar" id="skillBar"></div>
+<button class="btn" onclick="backToLobby()" style="width:100%;max-width:300px;margin:0 auto;background:#3a1a1a;border:1px solid #e05050;color:#ffb0b0">ПОКИНУТЬ БОЙ</button>
+</div>
+</div>
 </div>
 <div class="right">
-<div class="chat-header"><div class="dot"></div><div class="chat-title">CHAT</div></div>
-<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат — заглушка. Мультиплеер будет с сервером.</div></div>
+<div class="chat-header"><div class="dot"></div><div class="chat-title">ЧАТ</div></div>
+<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат, заглушка. Мультиплеер будет с сервером.</div></div>
 <div class="chat-input"><input id="chatIn" placeholder="..."><button id="chatBtn">▶</button></div>
 </div>
 </div>
-<script>(function(){var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');if(!b||!i||!body)return;function send(){var v=i.value.trim();if(!v)return;var d=document.createElement('div');d.className='sys-msg';d.textContent='Ты: '+v;body.appendChild(d);body.scrollTop=9999;i.value='';}b.onclick=send;i.addEventListener('keydown',function(e){if(e.key==='Enter')send();});})();</script>
-<div class="result-modal" id="resultModal">
-  <div class="result-box">
-    <div class="result-icon" id="resultIcon">🏆</div>
-    <div class="result-title" id="resultTitle">ПОБЕДА!</div>
-    <div class="result-sub" id="resultSub">Ты победил бота</div>
-    <div class="result-actions">
-      <button class="btn primary" onclick="rematch()">РЕВАНШ</button>
-      <button class="btn" onclick="backToLobby()">ЛОББИ</button>
-    </div>
-  </div>
+<script>
+(function(){
+  var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');
+  if(!b||!i||!body) return;
+  function send(){
+    var v=i.value.trim();
+    if(!v) return;
+    var d=document.createElement('div');
+    d.className='sys-msg';
+    d.textContent='Ты: '+v;
+    body.appendChild(d);
+    body.scrollTop=9999;
+    i.value='';
+  }
+  b.onclick=send;
+  i.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+})();
+</script>
+<div id="pvpRealArea" style="display:none;position:fixed;inset:0;z-index:9998;background:linear-gradient(180deg,#0a0e14,#121a26);overflow:hidden;padding:20px;flex-direction:column;gap:12px;align-items:center">
+<div class="battle-top" style="width:100%;max-width:1100px">
+<div class="fighter"><img id="rpImg" src="" alt=""><div class="fighter-info"><div class="fighter-name" id="rpName">ТЫ</div><div class="fighter-role" id="rpRole">ИГРОК</div><div class="hp-bar-wrap"><div class="hp-bar" id="rpHpBar"></div></div><div class="bar-text"><span id="rpHpText">0/0</span><span>HP</span></div><div class="mana-bar-wrap"><div class="mana-bar" id="rpManaBar"></div></div><div class="bar-text"><span id="rpManaText">0/0</span><span>MANA</span></div></div></div>
+<div style="display:flex;align-items:center;justify-content:center;font:900 24px Cinzel Decorative;color:#e6d5a0">VS</div>
+<div class="fighter enemy"><img id="reImg" src="" alt=""><div class="fighter-info"><div class="fighter-name" id="reName">ПРОТИВНИК</div><div class="fighter-role" id="reRole">ИГРОК</div><div class="hp-bar-wrap"><div class="hp-bar enemy" id="reHpBar"></div></div><div class="bar-text"><span id="reHpText">0/0</span><span>HP</span></div><div class="mana-bar-wrap"><div class="mana-bar" id="reManaBar"></div></div><div class="bar-text"><span id="reManaText">0/0</span><span>MANA</span></div></div></div>
 </div>
+<div style="text-align:center;font-weight:800" id="rpTurn">Ход: ...</div>
+<div style="text-align:center;opacity:.7;font-size:11px">Победа +3 • Ничья +2 • Проигрыш +1 к рейтингу • Бой стоил 5 стамины</div>
+<div id="rpPassive" style="width:100%;max-width:1100px;text-align:center;font-size:12px;opacity:.8"></div>
+<div class="battle-log" id="rpLog" style="width:100%;max-width:1100px;flex:1;min-height:380px;height:380px"></div>
+<div class="skill-bar" id="rpSkillBar" style="width:100%;max-width:1100px"></div>
+<button class="btn" onclick="pvpLeave()" style="width:100%;max-width:300px;margin:0 auto;background:#3a1a1a;border:1px solid #e05050;color:#ffb0b0">ПОКИНУТЬ БОЙ</button>
+</div>
+<div class="result-modal" id="resultModal">
+<div class="result-box">
+<div class="result-icon" id="resultIcon">🏆</div>
+<div class="result-title" id="resultTitle">ПОБЕДА!</div>
+<div class="result-sub" id="resultSub">Ты победил бота</div>
+<div class="result-actions">
+<button class="btn primary" onclick="rematch()">РЕВАНШ</button>
+<button class="btn" onclick="backToLobby()">ЛОББИ</button>
+</div>
+</div>
+</div>
+<div id="pvpInfoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center"><div style="background:#16233a;border:1px solid #d8c27a;padding:24px;border-radius:12px;text-align:center;max-width:320px"><div style="font-size:32px">📩</div><div id="pvpInfoTitle" style="font-weight:900;font-size:18px;margin:8px 0;color:#e6d5a0">ВЫЗОВ ОТПРАВЛЕН</div><div id="pvpInfoSub" style="font-size:13px;opacity:.8"></div><br><button onclick="document.getElementById('pvpInfoModal').style.display='none'" style="padding:8px 16px;background:#e6d5a0;border:none;border-radius:8px;font-weight:800;cursor:pointer">ОК</button></div></div>
+<div id="pvpChallengeBox" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#16233a;border:1px solid #d8c27a;padding:20px;z-index:9999;text-align:center;border-radius:12px"><div id="pvpChallengeText"></div><br><button id="pvpChallengeYes" style="padding:8px 14px;background:#e6d5a0;border:none;border-radius:8px;font-weight:800;cursor:pointer">ВЫЗВАТЬ</button> <button id="pvpChallengeNo" style="padding:8px 14px;background:#1a242f;color:#d8d2b8;border:1px solid #2a3a4a;border-radius:8px;cursor:pointer">ОТМЕНА</button></div>
 <script src="./assets/js/lang.js"></script>
 <script src="./assets/js/config.js"></script>
-<script src="./assets/js/db/heroes.js"></script>
-<script src="./assets/js/db/tiers.js"></script>
-<script src="./assets/js/db/resources.js"></script>
-<script src="./assets/js/db/items.js"></script>
-<script src="./assets/js/db/starter.js"></script>
-<script src="./assets/js/db/locations.js"></script>
-<script src="./assets/js/db/enemies.js"></script>
-<script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
-<script src="./assets/js/battle/pvp-engine.js"></script>
 <script>
-let selectedHero = null;
-let selectedDiff = 'medium';
-window.CURRENT_DIFF = 'medium';
-function getAllHeroes(){
-  let list = [];
-  try{
-    let VH = (typeof VOLAND_HEROES!=='undefined' ? VOLAND_HEROES : (window.VOLAND_HEROES||{}));
-    Object.keys(VH).forEach(id=>{
-      let h = VH[id];
-      list.push({id, n:h.n, role:h.role, img:h.img, st:h.st});
-    });
-  }catch(e){  }
-  return list;
+// Только сервер как источник правды. Браузер хранит только токен, имя и язык.
+const _params11 = new URLSearchParams(location.search);
+const username11 = _params11.get('user') || _params11.get('username') || localStorage.getItem('voland_username') || localStorage.getItem('username') || localStorage.getItem('voland_name') || '';
+const token = localStorage.getItem('voland_token') || localStorage.getItem('token') || '';
+if (!token) {
+  window.location.href = './index.html';
 }
-function renderHeroGrid(){
-  let grid = document.getElementById('heroGrid');
-  let heroes = getAllHeroes();
+function txtRu(ru, en) {
+  try { if (typeof volandT === 'function') return volandT(ru, en); } catch (e) {}
+  return ru;
+}
+function getLang() {
+  try { if (typeof volandGetLang === 'function') return volandGetLang(); } catch (e) {}
+  return localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru';
+}
+function getMyName() {
+  return username11 || '';
+}
+let serverState = null;
+// ==== ОБЩИЙ ЖУРНАЛ ДЛЯ ОБОИХ РЕЖИМОВ - ОДНА ФУНКЦИЯ ====
+function renderUnifiedLog(logEl, logArray){
+  if(!logEl) return;
+  logEl.innerHTML='';
+  (logArray||[]).forEach(function(le){
+    var text = le.text || le.t || le.msg || '';
+    var type = le.type || 'hit';
+    var isSkillText = text.indexOf('использовал')!==-1 || text.indexOf('активировал')!==-1 || text.indexOf('применил')!==-1;
+    if(type==='skill' || type==='skillDesc'){ type='skill'; }
+    else if(isSkillText && text.indexOf('получил')===-1){ type='skill'; }
+    var d=document.createElement('div');
+    d.className='log-line '+type;
+    d.textContent=text;
+    logEl.appendChild(d);
+  });
+  logEl.scrollTop=9999;
+}
+function getActiveSave() {
+  try{
+    var list = (serverState && Array.isArray(serverState.saves) && serverState.saves.length>0) ? serverState.saves : null;
+    if(list && list.length>0){
+      var idx = (typeof serverState.activeSaveIndex === 'number') ? serverState.activeSaveIndex : 0;
+      if(isNaN(idx)||idx<0||idx>=list.length) idx=0;
+      return list[idx] || list[0];
+    }
+  }catch(e){}
+  return null;
+}
+async function loadFromServer() {
+  if (!username11) { window.location.href = './index.html'; return null; }
+  const res = await fetch('/api/load', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: username11, token: token })
+  });
+  if (res.status === 401 || res.status === 403) {
+    window.location.href = './index.html';
+    return null;
+  }
+  const json = await res.json().catch(function(){ return {}; });
+  const data = (json && (json.data || json.state || json.save)) || json || {};
+  return data;
+}
+async function saveToServer(patch) {
+  return {ok:true};
+}
+let selectedHero = null;
+let serverHeroes = [];
+let botBattle = null;
+let botBattleId = null;
+async function fetchServerHeroes(){
+  try{
+    const r = await fetch('/api/pvp/heroes');
+    const j = await r.json().catch(function(){ return {}; });
+    if(j && j.ok && Array.isArray(j.heroes)){ serverHeroes = j.heroes; return serverHeroes; }
+  }catch(e){}
+  return serverHeroes;
+}
+function renderBotBattle(b){
+  if(!b) return;
+  botBattle = b; botBattleId = b.id;
+  const pp = b.p1, ee = b.p2;
+  const pHpBar = document.getElementById('pHpBar');
+  const pManaBar = document.getElementById('pManaBar');
+  const bHpBar = document.getElementById('bHpBar');
+  const bManaBar = document.getElementById('bManaBar');
+  const pHpText = document.getElementById('pHpText');
+  const pManaText = document.getElementById('pManaText');
+  const bHpText = document.getElementById('bHpText');
+  const bManaText = document.getElementById('bManaText');
+  if(pHpBar) pHpBar.style.width = Math.max(0, Math.min(100, Math.round(pp.hp / pp.maxHp * 100))) + '%';
+  if(pManaBar) pManaBar.style.width = Math.max(0, Math.min(100, Math.round(pp.mana / pp.maxMana * 100))) + '%';
+  if(bHpBar) bHpBar.style.width = Math.max(0, Math.min(100, Math.round(ee.hp / ee.maxHp * 100))) + '%';
+  if(bManaBar) bManaBar.style.width = Math.max(0, Math.min(100, Math.round(ee.mana / ee.maxMana * 100))) + '%';
+  if(pHpText) pHpText.textContent = Math.max(0, pp.hp) + '/' + pp.maxHp;
+  if(pManaText) pManaText.textContent = Math.max(0, pp.mana) + '/' + pp.maxMana;
+  if(bHpText) bHpText.textContent = Math.max(0, ee.hp) + '/' + ee.maxHp;
+  if(bManaText) bManaText.textContent = Math.max(0, ee.mana) + '/' + ee.maxMana;
+  const pImg = document.getElementById('pImg');
+  const bImg = document.getElementById('bImg');
+  const pName = document.getElementById('pName');
+  const bName = document.getElementById('bName');
+  const pRole = document.getElementById('pRole');
+  const bRole = document.getElementById('bRole');
+  const ph = serverHeroes.find(function(x){ return x.id === pp.hero; }) || {};
+  const bh = serverHeroes.find(function(x){ return x.id === ee.hero; }) || {};
+  if(pImg) pImg.src = ph.img || '';
+  if(bImg) bImg.src = bh.img || '';
+  if(pName) pName.textContent = (serverState && serverState.heroName) || pp.heroName || username11;
+  if(bName) bName.textContent = txtRu('БОТ', 'BOT') + ' • ' + (bh.n || ee.heroName || '');
+  if(pRole) pRole.textContent = txtRu('ИГРОК', 'PLAYER');
+  if(bRole) bRole.textContent = txtRu('БОТ', 'BOT');
+  renderUnifiedLog(document.getElementById('battleLog'), b.log);
+  renderPvpSkills();
+  const pasEl = document.getElementById('botPassive');
+  if(pasEl && pp.skills && pp.skills[0]){ pasEl.innerHTML = '<b>Пассивка:</b> ' + (pp.skills[0].name||'') + ' — ' + (pp.skills[0].desc||''); }
+  if(b.status==='finished'){
+    const modal = document.getElementById('resultModal');
+    const iconEl = document.getElementById('resultIcon');
+    const titleEl = document.getElementById('resultTitle');
+    const subEl = document.getElementById('resultSub');
+    if(b.winner==='draw'){
+      if(iconEl) iconEl.textContent='🤝';
+      if(titleEl) titleEl.textContent=txtRu('НИЧЬЯ','DRAW');
+      if(subEl) subEl.textContent=txtRu('Ничья • Тест, без наград • +0 GOLD, +0 XP','Draw • Test, no rewards • +0 GOLD, +0 XP');
+    } else if(b.winner===username11 || (pp && b.winner===pp.username)){
+      if(iconEl) iconEl.textContent='🏆';
+      if(titleEl) titleEl.textContent=txtRu('ПОБЕДА!','VICTORY!');
+      if(subEl) subEl.textContent=txtRu('Ты победил бота • Тест, без наград • +0 GOLD, +0 XP','You defeated the bot • Test, no rewards • +0 GOLD, +0 XP');
+    } else {
+      if(iconEl) iconEl.textContent='💀';
+      if(titleEl) titleEl.textContent=txtRu('ПОРАЖЕНИЕ','DEFEAT');
+      if(subEl) subEl.textContent=txtRu('Бот победил. Тест, без штрафа. Попробуй снова.','Bot won. Test, no penalty. Try again.');
+    }
+    if(modal) modal.classList.add('show');
+  }
+}
+let selectedDiff = 'medium';
+let heroId = '';
+let heroData = null;
+let levelInfo = { lvl: 1, total: 0 };
+let calc = null;
+let pHP = 100, pMaxHP = 100, pMana = 100, pMaxMana = 100;
+let bHP = 100, bMaxHP = 100, bMana = 100, bMaxMana = 100;
+let pCooldowns = {}, bCooldowns = {};
+let battleOver = false;
+let botHeroData = null;
+let turnNum = 1;
+function getTotalXp() { return 0; }
+function getLevelInfo(totalXp) { return { lvl: 1, total: 0 }; }
+function findItemById(id) { return null; }
+function getAllocMap() { return { HP: 0, DEF: 0, DMG: 0, MANA: 0, CRIT: 0, DODGE: 0, PARRY: 0 }; }
+function applySoftCap(value, soft, hard) { return value; }
+function calcStatsFromServer() { return { cur: {HP:500, DEF:10, DMG:20, MANA:100, CRIT:5, DODGE:5, PARRY:0} }; }
+function skillNameFn(key) { try { if (typeof volandSkillName === 'function') return volandSkillName(key); } catch (e) {} return key || ''; }
+function getAllHeroes() { return serverHeroes || []; }
+function renderHeroGrid() {
+  const grid = document.getElementById('heroGrid');
+  if (!grid) return;
+  const heroes = getAllHeroes();
   grid.innerHTML = '';
-  heroes.forEach(h=>{
-    let div = document.createElement('div');
-    div.className = 'hero-card' + (selectedHero===h.id ? ' selected':'');
-    div.innerHTML = `<img src="${h.img}" onerror="this.style.display='none'"><div class="hero-name">${h.n}</div><div class="hero-role">${h.role}</div><div class="hero-stats">HP ${h.st.HP} • DMG ${h.st.DMG}<br>DEF ${h.st.DEF} • MANA ${h.st.MANA}</div>`;
-    div.onclick = ()=> selectHero(h.id);
+  heroes.forEach(function(h){
+    const div = document.createElement('div');
+    div.className = 'hero-card' + (selectedHero === h.id ? ' selected' : '');
+    div.innerHTML = '<img src="' + h.img + '" onerror="this.style.display=\'none\'"><div class="hero-name">' + h.n + '</div><div class="hero-role">' + h.role + '</div><div class="hero-stats">HP ' + (h.st && h.st.HP) + ' • DMG ' + (h.st && h.st.DMG) + '<br>DEF ' + (h.st && h.st.DEF) + ' • MANA ' + (h.st && h.st.MANA) + '</div>';
+    div.onclick = function(){ selectHero(h.id); };
     grid.appendChild(div);
   });
 }
-function selectDiff(diff){
+function selectDiff(diff) {
   selectedDiff = diff;
-  window.CURRENT_DIFF = diff;
-  document.querySelectorAll('.diff-btn').forEach(b=> b.classList.toggle('active', b.dataset.diff===diff));
+  document.querySelectorAll('.diff-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.diff === diff); });
   updatePreview();
 }
-function selectHero(id){
-  selectedHero = id;
-  renderHeroGrid();
-  updatePreview();
-}
-function updatePreview(){
-  let section = document.getElementById('previewSection');
-  let area = document.getElementById('previewArea');
-  let btn = document.getElementById('fightBtn');
-  if(!selectedHero){ section.style.display='none'; return; }
-  section.style.display='block';
-  let heroes = getAllHeroes();
-  let botHero = heroes.find(x=>x.id===selectedHero);
-  let playerHeroId = 'necro-f';
-  try{ if(typeof volandGetHeroId==='function') playerHeroId = volandGetHeroId(); }catch(e){}
-  let playerHero = heroes.find(x=>x.id===playerHeroId) || heroes[0];
-  let playerDisplayName = playerHero.n;
-  try{ if(typeof volandGetName==='function'){ let pn=volandGetName(); if(pn && typeof pn==='string'){ pn=pn.trim(); if(pn && pn!=='VOLAND 1337' && pn!=='VOLAND') playerDisplayName=pn; } } }catch(e){}
-  let mult = selectedDiff==='easy'?0.7 : selectedDiff==='hard'?1.3 : 1.0;
-  let botHp = Math.floor(botHero.st.HP * mult);
-  let botDmg = Math.floor(botHero.st.DMG * mult);
-  let botDef = Math.floor(botHero.st.DEF * mult);
-  let diffRU = selectedDiff==='easy'?'ЛЕГКО':selectedDiff==='hard'?'ТЯЖЕЛО':'СРЕДНЕ';
-  let diffLabel = (typeof volandT==='function' ? volandT(diffRU, selectedDiff.toUpperCase()) : diffRU);
-  let aiRU = selectedDiff==='easy'?'Слабый AI':selectedDiff==='hard'?'Умный AI +30%':'Умный AI';
-  let aiEN = selectedDiff==='easy'?'Weak AI':selectedDiff==='hard'?'Smart AI +30%':'Smart AI';
-  let aiLabel = (typeof volandT==='function' ? volandT(aiRU, aiEN) : aiRU);
-  area.innerHTML = `<div class="preview-card"><img src="${playerHero.img}"><div class="preview-info"><div class="preview-name">${playerDisplayName}</div><div class="preview-role">${playerHero.role}</div><div class="preview-stats">HP ${playerHero.st.HP} • DMG ${playerHero.st.DMG} • DEF ${playerHero.st.DEF}<br>100% • ${(typeof volandT==='function' ? volandT('Твои статы из инвентаря','Your stats from inventory') : 'Твои статы из инвентаря')}</div></div></div><div style="font:900 20px Cinzel Decorative;color:#e6d5a0">VS</div><div class="preview-card" style="border-color:${mult<1?'#3ad080':mult>1?'#e05050':'#e6d5a0'}"><img src="${botHero.img}"><div class="preview-info"><div class="preview-name">${(typeof volandT==='function' ? volandT('БОТ','BOT') : 'БОТ')} • ${botHero.n} • ${diffLabel}</div><div class="preview-role">${botHero.role}</div><div class="preview-stats">HP ${botHp} • DMG ${botDmg} • DEF ${botDef}<br>${Math.round(mult*100)}% • ${aiLabel}</div></div></div>`;
-  btn.disabled = false;
-  btn.textContent = `${(typeof volandT==='function' ? volandT('БОЙ ПРОТИВ','FIGHT vs') : 'БОЙ ПРОТИВ')} ${botHero.n} • ${diffLabel} ${Math.round(mult*100)}% HPx5`;
-  btn.style.display='block';
-}
-function startFight(){
-  if(!selectedHero) return;
-  let playerHeroId = 'necro-f';
-  try{ if(typeof volandGetHeroId==='function') playerHeroId = volandGetHeroId(); }catch(e){}
-  document.getElementById('lobby').style.display='none';
-  document.getElementById('battleArea').classList.add('active');
-  document.getElementById('resultModal').classList.remove('show');
-  window.CURRENT_DIFF = selectedDiff;
-  if(window.pvpInit) window.pvpInit(playerHeroId, selectedHero, selectedDiff);
-}
-function backToLobby(){
-  document.getElementById('battleArea').classList.remove('active');
-  document.getElementById('lobby').style.display='flex';
-  document.getElementById('resultModal').classList.remove('show');
-  document.getElementById('battleLog').innerHTML='';
-}
-function rematch(){
-  document.getElementById('resultModal').classList.remove('show');
-  document.getElementById('battleLog').innerHTML='';
-  let playerHeroId = 'necro-f';
-  try{ if(typeof volandGetHeroId==='function') playerHeroId = volandGetHeroId(); }catch(e){}
-  if(window.pvpInit) window.pvpInit(playerHeroId, selectedHero, selectedDiff);
-}
-document.addEventListener('DOMContentLoaded', ()=>{
-  renderHeroGrid();
-  updatePreview();
-});
-setTimeout(()=>{ renderHeroGrid(); }, 200);
-</script>
-<script>
-// P1 FIX: static UI in page11 was hardcoded RU, so EN version showed Russian.
-// Hero roles (h.role) are NOT translated by request - left as is.
-// Only UI labels: titles, buttons, chat, result modal, PLAYER/BOT labels.
-function applyPvpStaticLang(){
+function selectHero(id) { selectedHero = id; renderHeroGrid(); updatePreview(); }
+async function updatePreview() {
+  const section = document.getElementById('previewSection');
+  const area = document.getElementById('previewArea');
+  const btn = document.getElementById('fightBtn');
+  if (!selectedHero) { if (section) section.style.display = 'none'; return; }
+  if (section) section.style.display = 'block';
+  const mult = selectedDiff === 'easy' ? 0.7 : selectedDiff === 'hard' ? 1.3 : 1.0;
+  const diffLabel = selectedDiff === 'easy' ? txtRu('ЛЕГКО', 'EASY') : selectedDiff === 'hard' ? txtRu('ТЯЖЕЛО', 'HARD') : txtRu('СРЕДНЕ', 'MEDIUM');
+  const aiLabel = selectedDiff === 'easy' ? txtRu('Слабый AI', 'Weak AI') : selectedDiff === 'hard' ? txtRu('Умный AI +30%', 'Smart AI +30%') : txtRu('Умный AI', 'Smart AI');
   try{
-    if(typeof volandT!=='function') return;
-    var T = volandT;
-    var q = function(s){ return document.querySelector(s); };
-    var qa = function(s){ return document.querySelectorAll(s); };
-    var topTitle = q('.top-title'); if(topTitle) topTitle.textContent = T('ПВП АРЕНА • ТЕСТ БОТА','PVP ARENA • BOT TEST');
-    var topSub = q('.top-sub'); if(topSub) topSub.textContent = T('8 ГЕРОЕВ • 3 СЛОЖНОСТИ • УМНЫЕ СКИЛЫ • HP x5','8 HEROES • 3 DIFFICULTIES • SMART SKILLS • HP x5');
-    // section titles
-    var secs = qa('.section-title');
-    if(secs[0]) secs[0].textContent = T('1 • ВЫБЕРИ СЛОЖНОСТЬ','1 • CHOOSE DIFFICULTY');
-    if(secs[1]) secs[1].textContent = T('2 • ВЫБЕРИ ПРОТИВНИКА • 8 ГЕРОЕВ','2 • CHOOSE OPPONENT • 8 HEROES');
-    if(secs[2]) secs[2].textContent = T('3 • ПРОСМОТР И БОЙ','3 • PREVIEW & FIGHT');
-    // diff buttons - keep pct, translate labels
-    var diffs = qa('.diff-btn');
-    diffs.forEach(function(b){
-      var d = b.dataset.diff;
-      var span = b.querySelector('span');
-      if(!span) return;
-      if(d==='easy'){ span.textContent = T('ЛЕГКО','EASY'); }
-      if(d==='medium'){ span.textContent = T('СРЕДНЕ','MEDIUM'); }
-      if(d==='hard'){ span.textContent = T('ТЯЖЕЛО','HARD'); }
-      var small = b.querySelector('span:last-child');
-      // third span is description - translate via index
-      var all = b.querySelectorAll('span');
-      if(all[2]){
-        if(d==='easy') all[2].textContent = T('Слабый • Рандом скилы','Weak • Random skills');
-        if(d==='medium') all[2].textContent = T('Как ты • Умные скилы','Like you • Smart skills');
-        if(d==='hard') all[2].textContent = T('+30% статы • Идеальный AI','+30% stats • Perfect AI');
-      }
-    });
-    var fightBtn = document.getElementById('fightBtn');
-    if(fightBtn && fightBtn.disabled) fightBtn.textContent = T('ВЫБЕРИ ГЕРОЯ','CHOOSE HERO');
-    // fighter labels PLAYER / BOT - NOT hero roles, these are UI labels
-    var pRole = document.getElementById('pRole'); if(pRole) pRole.textContent = T('ИГРОК','PLAYER');
-    var bRole = document.getElementById('bRole'); if(bRole) bRole.textContent = T('БОТ','BOT');
-    var pName = document.getElementById('pName'); if(pName && pName.textContent==='ТЫ') pName.textContent = T('ТЫ','YOU');
-    // back to lobby button
-    var backBtn = document.querySelector('.battle-area .btn'); if(backBtn) backBtn.textContent = T('← НАЗАД В ЛОББИ','← BACK TO LOBBY');
-    // chat
-    var sysMsg = document.querySelector('.sys-msg'); if(sysMsg && sysMsg.textContent.indexOf('Общий чат')!==-1) sysMsg.textContent = T('Система: Общий чат — заглушка. Мультиплеер будет с сервером.','System: Global chat is a stub. Multiplayer will come with server.');
-    // result modal
-    var rt = document.getElementById('resultTitle'); if(rt && rt.textContent==='ПОБЕДА!') rt.textContent = T('ПОБЕДА!','VICTORY!');
-    var rs = document.getElementById('resultSub'); if(rs && rs.textContent==='Ты победил бота') rs.textContent = T('Ты победил бота','You defeated the bot');
-    var rem = document.querySelector('.result-actions .btn.primary'); if(rem) rem.textContent = T('РЕВАНШ','REMATCH');
-    var lob = document.querySelector('.result-actions .btn:not(.primary)'); if(lob) lob.textContent = T('ЛОББИ','LOBBY');
+    const res = await fetch('/api/pvp/bot/preview', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username: username11, heroId: selectedHero, mult: mult})});
+    const j = await res.json().catch(function(){ return {}; });
+    if(!j || !j.ok || !j.player || !j.bot){ if(area) area.innerHTML='<div>Не удалось загрузить предпросмотр</div>'; return; }
+    const playerF = j.player;
+    const botF = j.bot;
+    const playerHero = serverHeroes.find(function(x){ return x.id === heroId; }) || serverHeroes[0] || {img:'', n:'', role:''};
+    const botHero = serverHeroes.find(function(x){ return x.id === selectedHero; }) || serverHeroes[0] || {img:'', n:'', role:''};
+    const playerDisplayName = (serverState && serverState.heroName) || playerF.heroName || username11;
+    area.innerHTML = '<div class="preview-card"><img src="' + playerHero.img + '"><div class="preview-info"><div class="preview-name">' + playerDisplayName + '</div><div class="preview-role">' + playerHero.role + '</div><div class="preview-stats">HP ' + (playerF.stats && playerF.stats.HP) + ' • DMG ' + (playerF.stats && playerF.stats.DMG) + ' • DEF ' + (playerF.stats && playerF.stats.DEF) + '<br>100% • ' + txtRu('Твои текущие статы', 'Your current stats') + '</div></div></div><div style="font:900 20px Cinzel Decorative;color:#e6d5a0">VS</div><div class="preview-card" style="border-color:' + (mult < 1 ? '#3ad080' : mult > 1 ? '#e05050' : '#e6d5a0') + '"><img src="' + botHero.img + '"><div class="preview-info"><div class="preview-name">' + txtRu('БОТ', 'BOT') + ' • ' + botHero.n + ' • ' + diffLabel + '</div><div class="preview-role">' + botHero.role + '</div><div class="preview-stats">HP ' + (botF.stats && botF.stats.HP) + ' • DMG ' + (botF.stats && botF.stats.DMG) + ' • DEF ' + (botF.stats && botF.stats.DEF) + '<br>' + Math.round(mult * 100) + '% ' + txtRu('от твоей текущей мощи', 'of your current power') + ' • ' + aiLabel + '</div></div></div>';
+    if (btn) { btn.disabled = false; btn.textContent = txtRu('БОЙ ПРОТИВ ', 'FIGHT vs ') + botHero.n + ' • ' + diffLabel + ' ' + Math.round(mult * 100) + '% HPx5'; btn.style.display = 'block'; }
+  }catch(e){ if(area) area.innerHTML='<div>Не удалось загрузить предпросмотр</div>'; }
+}
+function logLine(text, cls) {
+  const zone = document.getElementById('battleLog');
+  if (!zone) return;
+  const d = document.createElement('div');
+  d.className = 'log-line ' + (cls || '');
+  d.textContent = text;
+  zone.appendChild(d);
+  zone.scrollTop = 9999;
+}
+function updatePvpBars() { if(botBattle) renderBotBattle(botBattle); }
+function parseSkillMeta(skArr){ return {mana:0, cd:0}; }
+function parseSkillMult(skArr, fallback){ return fallback; }
+function renderPvpSkills() {
+  const bar = document.getElementById('skillBar');
+  if (!bar) return;
+  if (!botBattle || !botBattle.p1) return;
+  const pp = botBattle.p1;
+  const rawSkills = pp.skills || [];
+  var passiveObj = null; var attackObj = null; var activeList = [];
+  if(rawSkills && rawSkills.passive){ passiveObj = rawSkills.passive; attackObj = rawSkills.attack || {icon:'assets/heroes/icon_attack.webp'}; activeList = rawSkills.skills || []; } else if(Array.isArray(rawSkills)){ passiveObj = rawSkills[0]||null; attackObj = {icon:'assets/heroes/icon_attack.webp'}; activeList = rawSkills.slice(1); }
+  const skills = activeList;
+  const pasEl = document.getElementById('botPassive');
+  if(pasEl && passiveObj){ var pasIcon = passiveObj.icon || (passiveObj.icons && passiveObj.icons[0]) || ''; pasEl.innerHTML = (pasIcon ? '<img src="'+pasIcon+'" style="width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px">' : '') + '<b>Пассивка:</b> ' + (passiveObj.name||'') + ' — ' + (passiveObj.desc||''); }
+  let html = '';
+  for (let i = 0; i < 5; i++) {
+    const s = (i===0 ? attackObj : (skills[i-1] || null));
+    const isAtk = (i===0);
+    const sName = isAtk ? txtRu('АТАКА','ATTACK') : (s ? s.name : ('СКИЛ '+i));
+    const cost = isAtk ? 0 : (s ? s.mana||0 : 0);
+    const cdLeft = (pp.cooldowns && pp.cooldowns[i]) || 0;
+    const disabled = botBattle.status==='finished' || pp.mana < cost || cdLeft > 0;
+    const icon = isAtk ? 'assets/heroes/icon_attack.webp' : ((s && s.icon) ? s.icon : (s && s.icons && s.icons[0]) || '');
+    const imgHtml = icon ? ('<img src="'+icon+'" style="width:44px;height:44px;border-radius:8px;object-fit:cover;'+(isAtk?'transform:scale(1.25);':'')+'" onerror="this.style.display=\'none\'">') : ('<div style="font-size:28px">'+(s&&s.emoji?s.emoji:'⚔')+'</div>');
+    var wrapHtml = '<div style="position:relative;width:44px;height:44px">' + imgHtml + (cdLeft > 0 ? '<div class="cd-overlay">' + cdLeft + '</div>' : '') + '</div>';
+    html += '<div class="skill-btn ' + (disabled ? 'disabled' : '') + '" onclick="usePvpSkill(' + i + ')" style="display:flex;flex-direction:column;align-items:center;gap:4px">' + wrapHtml + '<div class="name">' + sName + '</div><div class="meta">' + cost + ' MANA' + (cdLeft > 0 ? ' • CD ' + cdLeft : '') + '</div></div>';
+  }
+  bar.innerHTML = html;
+}
+function pvpInit(playerId, botId, diff) { if (playerId) heroId = playerId; if (botId) selectedHero = botId; if (diff) { selectedDiff = diff; selectDiff(diff); } startFight(); }
+async function startFight() {
+  if (!selectedHero) return;
+  const mult = selectedDiff === 'easy' ? 0.7 : selectedDiff === 'hard' ? 1.3 : 1.0;
+  try{
+    const res = await fetch('/api/pvp/bot/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username: username11, heroId: selectedHero, mult: mult})});
+    const j = await res.json().catch(function(){ return {}; });
+    if(!j || !j.ok || !j.battle) return;
+    const lobby = document.getElementById('pvp-bot');
+    if (lobby) lobby.style.display = 'none';
+    const real = document.getElementById('pvp-real');
+    if (real) real.style.display = 'none';
+    const classic = document.getElementById('pvp-classic');
+    if (classic) classic.style.display = 'none';
+    document.getElementById('battleArea').classList.add('active');
+    document.getElementById('resultModal').classList.remove('show');
+    renderBotBattle(j.battle);
   }catch(e){}
 }
-document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyPvpStaticLang, 100); });
-setTimeout(applyPvpStaticLang, 500);
-</script>
-<script src="./assets/js/nav.js"></script>
-
-<script>
-function switchPvpMode(mode){
-  var bot = document.getElementById('pvp-bot');
-  var real = document.getElementById('pvp-real');
-  var cl = document.getElementById('pvp-classic');
-  if(bot) bot.style.display = (mode==='bot'?'flex':'none');
-  if(real) real.style.display = (mode==='real'?'flex':'none');
-  if(cl) cl.style.display = (mode==='classic'?'flex':'none');
-  var tb=document.getElementById('tab-bot'), tr=document.getElementById('tab-real'), tc=document.getElementById('tab-classic');
-  function setTab(el, active){
-    if(!el) return;
+async function usePvpSkill(idx) {
+  if(!botBattleId || !botBattle || botBattle.status==='finished') return;
+  try{
+    const res = await fetch('/api/pvp/bot/skill', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({battleId: botBattleId, username: username11, skillIndex: idx})});
+    const j = await res.json().catch(function(){ return {}; });
+    if(j && j.ok && j.battle){ renderBotBattle(j.battle); }
+    else if(j && j.error){ logLine(j.error, 'lose'); }
+  }catch(e){}
+}
+function botTurn() {}
+async function onPvpWin() {}
+async function onPvpLose() {}
+function backToLobby() {
+  try{ if(botBattleId){ fetch('/api/pvp/bot/leave', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({battleId: botBattleId, username: username11})}).catch(function(){}); } }catch(e){}
+  botBattle=null; botBattleId=null;
+  document.getElementById('battleArea').classList.remove('active');
+  document.getElementById('resultModal').classList.remove('show');
+  const log = document.getElementById('battleLog');
+  if (log) log.innerHTML = '';
+  const bot = document.getElementById('pvp-bot');
+  const real = document.getElementById('pvp-real');
+  const classic = document.getElementById('pvp-classic');
+  if (bot) bot.style.display = 'flex';
+  if (real) real.style.display = 'none';
+  if (classic) classic.style.display = 'none';
+  const tb = document.getElementById('tab-bot');
+  const tr = document.getElementById('tab-real');
+  const tc = document.getElementById('tab-classic');
+  if (tb) { tb.style.background = '#e6d5a0'; tb.style.color = '#121214'; }
+  if (tr) { tr.style.background = '#1a242f'; tr.style.color = '#d8d2b8'; }
+  if (tc) { tc.style.background = '#1a242f'; tc.style.color = '#d8d2b8'; }
+}
+function rematch() {
+  document.getElementById('resultModal').classList.remove('show');
+  const log = document.getElementById('battleLog');
+  if (log) log.innerHTML = '';
+  startFight();
+}
+function switchPvpMode(mode) {
+  const bot = document.getElementById('pvp-bot');
+  const real = document.getElementById('pvp-real');
+  const cl = document.getElementById('pvp-classic');
+  const battle = document.getElementById('battleArea');
+  if (battle) battle.classList.remove('active');
+  if (bot) bot.style.display = (mode === 'bot' ? 'flex' : 'none');
+  if (real) real.style.display = (mode === 'real' ? 'flex' : 'none');
+  if (cl) cl.style.display = (mode === 'classic' ? 'flex' : 'none');
+  const tb = document.getElementById('tab-bot');
+  const tr = document.getElementById('tab-real');
+  const tc = document.getElementById('tab-classic');
+  function setTab(el, active) {
+    if (!el) return;
     el.style.background = active ? '#e6d5a0' : '#1a242f';
     el.style.color = active ? '#121214' : '#d8d2b8';
   }
-  setTab(tb, mode==='bot'); setTab(tr, mode==='real'); setTab(tc, mode==='classic');
-  if(mode==='real' && typeof loadPvpOnline==='function') loadPvpOnline();
+  setTab(tb, mode === 'bot'); setTab(tr, mode === 'real'); setTab(tc, mode === 'classic');
+  if (mode === 'real') { loadPvpOnline(); pvpLoadPending(); startPvpPolling(); }
 }
-document.addEventListener('DOMContentLoaded', function(){
-  var main = document.getElementById('mainArea');
-  if(!main) return;
-  var lobby = main.querySelector('.lobby');
-  if(lobby && !document.getElementById('pvp-bot')){
-    lobby.id = 'pvp-bot';
-  }
-  if(!document.getElementById('pvp-real')){
-    var real = document.createElement('div');
-    real.id = 'pvp-real';
-    real.style.cssText = 'display:none;width:100%;max-width:1000px;flex-direction:column;gap:16px';
-    real.innerHTML = '<div class="pvp-real"><h3 style="text-align:center">ОНЛАЙН ИГРОКИ</h3><div id="pvpOnlineList" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:700px;margin:0 auto"></div><div id="pvpChallengeBox" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#16233a;border:1px solid #d8c27a;padding:20px;z-index:9999;text-align:center;border-radius:12px"><div id="pvpChallengeText"></div><br><button id="pvpChallengeYes">ВЫЗВАТЬ</button> <button id="pvpChallengeNo">ОТМЕНА</button></div>'; loadPvpOnline();
-    main.appendChild(real);
-  }
-  if(!document.getElementById('pvp-classic')){
-    var cl = document.createElement('div');
-    cl.id = 'pvp-classic';
-    cl.style.cssText = 'display:none;width:100%;max-width:1000px;flex-direction:column;gap:16px;align-items:center;justify-content:center;min-height:300px';
-    cl.innerHTML = '<div style="background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:14px;padding:40px;text-align:center;width:100%"><div style="font-size:28px;font-weight:900;letter-spacing:.2em">ПВП CLASSIC</div><div style="margin-top:12px;font-size:18px;opacity:.7">SOON</div></div>';
-    main.appendChild(cl);
-  }
-});
-async function pvpChallenge(){
-  var to = document.getElementById('pvpTo').value.trim();
-  var hero = document.getElementById('pvpHero').value;
-  var user = localStorage.getItem('voland_user') || localStorage.getItem('username') || '';
-  if(!to){ alert('Введи имя противника'); return; }
-  var r = await fetch('/api/pvp/challenge',{method:'POST',headers:{'Content-Type':'application/json','x-username':user},body:JSON.stringify({to:to, hero:hero, from:user})});
-  var d = await r.json();
-  if(!r.ok){ alert(d.error||'ошибка'); return; }
-  alert('Вызов отправлен');
-  pvpLoadPending();
-}
-async function pvpLoadPending(){
-  var user = localStorage.getItem('voland_user') || localStorage.getItem('username') || '';
-  var r = await fetch('/api/pvp/pending?username='+encodeURIComponent(user),{headers:{'x-username':user}});
-  var d = await r.json();
-  var el = document.getElementById('pvpPending');
-  if(!el) return;
-  if(!d.pending || !d.pending.length){ el.innerHTML='<div style="opacity:.6">Нет вызовов</div>'; return; }
-  el.innerHTML = d.pending.map(function(b){
-    return '<div style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #2a3a4a;border-radius:8px;margin-bottom:6px"><span style="flex:1">'+b.from+' вызывает ('+b.heroFrom+')</span><button onclick="pvpAccept(\''+b.id+'\')">ПРИНЯТЬ</button><button onclick="pvpDecline(\''+b.id+'\')">ОТКЛОНИТЬ</button></div>';
-  }).join('');
-}
-async function pvpAccept(id){
-  var user = localStorage.getItem('voland_user') || localStorage.getItem('username') || '';
-  var hero = document.getElementById('pvpHero').value;
-  var r = await fetch('/api/pvp/accept',{method:'POST',headers:{'Content-Type':'application/json','x-username':user},body:JSON.stringify({battleId:id, hero:hero})});
-  var d = await r.json();
-  if(!r.ok){ alert(d.error||'ошибка'); return; }
-  pvpRender(d.battle);
-}
-async function pvpDecline(id){
-  await fetch('/api/pvp/decline',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({battleId:id})});
-  pvpLoadPending();
-}
-function pvpRender(b){
-  var el = document.getElementById('pvpBattle');
-  if(!el || !b){ if(el) el.innerHTML='Нет активного боя'; return; }
-  var user = localStorage.getItem('voland_user') || localStorage.getItem('username') || '';
-  var isTurn = b.turn===user;
-  var p1 = b.p1, p2 = b.p2;
-  var html = '<div style="display:flex;gap:12px"><div style="flex:1;border:1px solid #2a3a4a;border-radius:8px;padding:10px"><b>'+p1.username+' • '+p1.hero+'</b><br>HP '+p1.hp+' / '+p1.maxHp+'<br>MANA '+p1.mana+' / '+p1.maxMana+'</div><div style="flex:1;border:1px solid #2a3a4a;border-radius:8px;padding:10px"><b>'+p2.username+' • '+p2.hero+'</b><br>HP '+p2.hp+' / '+p2.maxHp+'<br>MANA '+p2.mana+' / '+p2.maxMana+'</div></div>';
-  html += '<div style="margin-top:10px">Ход: '+(isTurn?'ТВОЙ':'противника')+'</div>';
-  if(b.status==='finished'){ html += '<div style="margin-top:10px;font-weight:800">Победил '+b.winner+'</div>'; }
-  else if(isTurn){
-    html += '<div style="display:flex;gap:8px;margin-top:10px">';
-    for(var i=0;i<4;i++){ html += '<button onclick="pvpSkill(\''+b.id+'\','+i+')" style="flex:1;padding:10px;background:#e6d5a0;color:#121214;border:none;border-radius:8px;font-weight:800;cursor:pointer">СКИЛ '+(i+1)+'</button>'; }
-    html += '</div>';
-  }
-  el.innerHTML = html;
-  var log = document.getElementById('pvpLog');
-  if(log) log.innerHTML = (b.log||[]).map(function(x){ return '<div>'+x.t+'</div>'; }).join('');
-}
-async function pvpSkill(battleId, idx){
-  var user = localStorage.getItem('voland_user') || localStorage.getItem('username') || '';
-  var r = await fetch('/api/pvp/skill',{method:'POST',headers:{'Content-Type':'application/json','x-username':user},body:JSON.stringify({battleId:battleId, skillIndex:idx, from:user})});
-  var d = await r.json();
-  if(!r.ok){ alert(d.error||'ошибка'); return; }
-  pvpRender(d.battle);
-}
-</script>
-
-
-<script>
-async function loadPvpOnline(){
-  let el = document.getElementById('pvpOnlineList');
-  if(!el) return;
-  el.innerHTML = 'Загрузка...';
-  try{
-    let me = localStorage.getItem('voland_user') || localStorage.getItem('username') || localStorage.getItem('login') || '';
-    let r = await fetch('/api/pvp/online', {headers:{'x-username': me}});
-    let j = await r.json();
-    let list = j.online || [];
-    list.forEach(pl=>{ pl.level = (typeof volandGetLevelInfo==='function' ? volandGetLevelInfo(pl.xp||0).lvl : 1); });
-    list.sort((a,b)=> b.level - a.level);
-    if(!list.length){ el.innerHTML = 'Нет игроков онлайн'; return; }
-    el.innerHTML = ''; el.style.display='flex'; el.style.flexDirection='column'; el.style.gap='8px';
-    list.forEach(pl=>{
-      let d = document.createElement('div');
-      d.className = 'pvp-player-row'; d.style.cssText='display:flex;justify-content:space-between;align-items:center;background:#16233a;border:1px solid #3a4a6a;border-radius:8px;padding:12px 16px;cursor:pointer;width:100%';
-      d.innerHTML = '<b>'+(pl.heroName||pl.username)+'</b><span>Уровень: '+pl.level+'</span><span>Класс: '+pl.hero+'</span>';
-      d.onclick = ()=>{
-        let box = document.getElementById('pvpChallengeBox');
-        let txt = document.getElementById('pvpChallengeText');
-        txt.textContent = 'Вызвать ' + (pl.heroName||pl.username) + ' на бой?';
+async function loadPvpOnline() {
+  const el = document.getElementById('pvpOnlineList');
+  if (!el) return;
+  if (!window._lastOnlineJson && !el.innerHTML.trim()) el.innerHTML = txtRu('Загрузка...', 'Loading...');
+  try {
+    const me = getMyName();
+    const myLogin = (typeof username11 !== 'undefined' ? username11 : '') || '';
+    const r = await fetch('/api/pvp/online?user=' + encodeURIComponent(getMyName() || ''), { headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } });
+    const j = await r.json().catch(function(){ return {}; });
+    let list = j.online || j.players || j.list || [];
+    var onlineJson = JSON.stringify(list);
+    if (window._lastOnlineJson === onlineJson && document.getElementById('pvpOnlineList') && document.getElementById('pvpOnlineList').innerHTML) return;
+    window._lastOnlineJson = onlineJson;
+    list = list.filter(function(pl){ return (pl.username !== myLogin) && (pl.username !== me) && ((pl.heroName || pl.name) !== me); });
+    list.sort(function(a,b){ return (b.rating||0) - (a.rating||0); });
+    if (!list.length) { el.innerHTML = txtRu('Нет игроков онлайн', 'No players online'); return; }
+    el.innerHTML = '';
+    el.style.display = 'flex'; el.style.flexDirection = 'column'; el.style.gap = '8px';
+    list.forEach(function(pl){
+      const d = document.createElement('div');
+      d.className = 'pvp-player-row';
+      const displayName = pl.heroName || pl.name || pl.username || '';
+      d.innerHTML = '<b>' + displayName + '</b><span>' + txtRu('Уровень: ', 'Level: ') + pl.level + '</span><span>' + txtRu('Класс: ', 'Class: ') + (pl.hero || '') + '</span><span>' + txtRu('Рейтинг: ', 'Rating: ') + (pl.rating || 0) + ' • ' + (pl.wins||0) + 'W / ' + (pl.draws||0) + 'D / ' + (pl.losses||0) + 'L</span>';
+      d.onclick = function(){
+        const box = document.getElementById('pvpChallengeBox');
+        const txt = document.getElementById('pvpChallengeText');
+        txt.textContent = txtRu('Вызвать ', 'Challenge ') + displayName + txtRu(' на бой? • Бой стоит 5 стамины • Победа +3, ничья +2, проигрыш +1 к рейтингу', ' to fight? • Fight costs 5 stamina • Win +3, draw +2, loss +1 rating');
         box.style.display = 'block';
-        document.getElementById('pvpChallengeNo').onclick = ()=> box.style.display='none';
-        document.getElementById('pvpChallengeYes').onclick = async ()=>{ box.style.display='none'; let from = localStorage.getItem('voland_user') || localStorage.getItem('username') || ''; let r = await fetch('/api/pvp/challenge',{method:'POST',headers:{'Content-Type':'application/json','x-username':from},body:JSON.stringify({to:pl.username, from:from})}); let d = await r.json().catch(()=>({})); if(!r.ok){ alert(d.error||'ошибка'); return; } alert('Вызов отправлен: ' + (pl.heroName||pl.username)); };
+        document.getElementById('pvpChallengeNo').onclick = function(){ box.style.display = 'none'; };
+        document.getElementById('pvpChallengeYes').onclick = async function(){
+          box.style.display = 'none';
+          const from = getMyName();
+          const rr = await fetch('/api/pvp/challenge', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ to: pl.username || pl.name, from: from, hero: heroId }) });
+          const dd = await rr.json().catch(function(){ return {}; });
+          if (!rr.ok) { showPvpInfo(txtRu('ОШИБКА', 'ERROR'), dd.error || txtRu('Ошибка', 'Error')); return; }
+          showPvpInfo(txtRu('ВЫЗОВ ОТПРАВЛЕН', 'CHALLENGE SENT'), txtRu('Вызов отправлен: ', 'Challenge sent: ') + displayName);
+          pollActiveBattle();
+          pvpLoadPending();
+        };
       };
       el.appendChild(d);
     });
-  }catch(e){ el.innerHTML = 'Ошибка загрузки'; }
+  } catch (e) { if (!window._lastOnlineJson) el.innerHTML = txtRu('Ошибка загрузки', 'Load error'); }
 }
-
+async function pvpLoadPending() {
+  const el = document.getElementById('pvpPending');
+  if (!el) return;
+  try {
+    const r = await fetch('/api/pvp/pending?user=' + encodeURIComponent(getMyName() || ''), { headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } });
+    const d = await r.json().catch(function(){ return {}; });
+    const pending = d.pending || d.challenges || [];
+    var pendingJson = JSON.stringify(pending);
+    if (window._lastPendingJson === pendingJson && document.getElementById('pvpPending') && document.getElementById('pvpPending').innerHTML) return;
+    window._lastPendingJson = pendingJson;
+    var newIds = pending.map(function(x){ return x.id; }).join(',');
+    if (window._lastPendingIds && newIds && newIds !== window._lastPendingIds) { var first = pending[0]; if(first) showPvpInfo(txtRu('НОВЫЙ ВЫЗОВ!', 'NEW CHALLENGE!'), (first.fromName || first.from || '') + txtRu(' вызывает тебя на бой!', ' challenges you!')); }
+    window._lastPendingIds = newIds;
+    if (!pending.length) { el.innerHTML = '<div style="opacity:.6">' + txtRu('Нет вызовов', 'No challenges') + '</div>'; return; }
+    el.innerHTML = pending.map(function(b){
+      const fromName = b.fromName || b.from || '';
+      return '<div style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #2a3a4a;border-radius:8px;margin-bottom:6px"><span style="flex:1">' + fromName + txtRu(' вызывает (', ' challenges (') + (b.heroFrom || b.hero || '') + ')</span><button onclick="pvpAccept(\'' + b.id + '\')" style="padding:6px 10px;background:#e6d5a0;border:none;border-radius:6px;font-weight:800;cursor:pointer">' + txtRu('ПРИНЯТЬ', 'ACCEPT') + '</button><button onclick="pvpDecline(\'' + b.id + '\')" style="padding:6px 10px;background:#1a242f;color:#d8d2b8;border:1px solid #2a3a4a;border-radius:6px;cursor:pointer">' + txtRu('ОТКЛОНИТЬ', 'DECLINE') + '</button></div>';
+    }).join('');
+  } catch (e) { el.innerHTML = txtRu('Ошибка загрузки', 'Load error'); }
+}
+async function pvpAccept(id) {
+  try {
+    const r = await fetch('/api/pvp/accept', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ battleId: id, hero: heroId }) });
+    const d = await r.json().catch(function(){ return {}; });
+    if (!r.ok) { showPvpInfo(txtRu('ОШИБКА', 'ERROR'), d.error || txtRu('Ошибка', 'Error')); return; }
+    pvpRender(d.battle || d);
+    pvpLoadPending();
+    if (window._pvpPoll) clearInterval(window._pvpPoll);
+    window._pvpPoll = setInterval(function(){ const b = d.battle || d; if(!b || !b.id) return; fetch('/api/pvp/battle?battleId=' + encodeURIComponent(b.id)).then(function(r){ return r.json(); }).then(function(j){ if(j && j.battle) pvpRender(j.battle); if(j && j.battle && j.battle.status==='finished'){ clearInterval(window._pvpPoll); } }).catch(function(){}); }, 2000);
+  } catch (e) {}
+}
+async function pvpDecline(id) {
+  try {
+    await fetch('/api/pvp/decline', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ battleId: id }) });
+    pvpLoadPending();
+  } catch (e) {}
+}
+function pvpStartTurnTimer(turnName, lastTurnAt){
+  if(window._pvpTimerInt) clearInterval(window._pvpTimerInt);
+  var start = Date.now();
+  var me = getMyName();
+  function ensureBar(id){
+    var el = document.getElementById(id);
+    if(!el){
+      el = document.createElement('div');
+      el.id = id;
+      el.style.cssText = 'height:10px;background:#222;border-radius:5px;overflow:hidden;margin:6px 0';
+      el.innerHTML = '<div style="height:100%;width:100%;background:#4caf50;transition:width 0.1s linear"></div>';
+      var area = document.getElementById('pvpRealArea');
+      if(area) area.appendChild(el);
+    }
+    return el;
+  }
+  var barMe = ensureBar('pvpTimerMe');
+  var barOpp = ensureBar('pvpTimerOpp');
+  if(!document.getElementById('pvpTimerLabel')){
+    var lbl = document.createElement('div');
+    lbl.id='pvpTimerLabel';
+    lbl.style.cssText='text-align:center;font-weight:700;font-size:14px;margin:4px 0';
+    var area2 = document.getElementById('pvpRealArea');
+    if(area2) area2.appendChild(lbl);
+  }
+  window._pvpTimerInt = setInterval(function(){
+    var left = 10 - (Date.now()-start)/1000;
+    if(left<=0){
+      left=0;
+      clearInterval(window._pvpTimerInt);
+      var lbl2=document.getElementById('pvpTimerLabel');
+      if(lbl2) lbl2.textContent='Время вышло, ход переходит';
+      return;
+    }
+    var pct = (left/10*100)+'%';
+    var color = left>5 ? '#4caf50' : (left>2 ? '#ff9800' : '#ff4444');
+    var myBar = (turnName===me) ? barMe : barOpp;
+    var oppBar = (turnName===me) ? barOpp : barMe;
+    if(myBar) myBar.querySelector('div').style.cssText='height:100%;width:'+pct+';background:'+color+';transition:width 0.1s linear';
+    if(oppBar) oppBar.querySelector('div').style.cssText='height:100%;width:100%;background:#333';
+    var lbl3=document.getElementById('pvpTimerLabel');
+    if(lbl3) lbl3.textContent='Ход: '+turnName+' - '+Math.ceil(left)+' сек';
+  }, 100);
+}
+function pvpRender(b) {
+  try{ var _t = b.turn || b.current || b.turnName; if(_t && _t!==window._lastTurnName){ window._lastTurnName=_t; pvpStartTurnTimer(_t, b.lastTurnAt); } }catch(e){}
+  try{
+    var _me = getMyName();
+    var _myF = (b && b.f1 && b.f1.name===_me) ? b.f1 : ((b && b.f2 && b.f2.name===_me) ? b.f2 : null);
+    var _isMyTurn = b && _myF && ((b.turn===_me) || (b.current===_me) || (b.turnName===_me));
+    if(_myF && _myF.stunTurns>0 && _isMyTurn){
+      var _sk = document.getElementById('pvpSkills') || document.getElementById('pvpRealSkills') || document.querySelector('#pvpRealArea .skills');
+      if(_sk){
+        _sk.innerHTML = '<button id="pvpStunBtn" onclick="pvpSkipStun()" style="width:100%;padding:22px;font-size:20px;font-weight:900;background:#ff4444;color:#fff;border:none;border-radius:12px;cursor:pointer">ТЫ В СТАНЕ, ПРОПУСКАЕШЬ ХОД</button>';
+      }
+    }
+  }catch(e){ console.log('стан рендер', e.message); }
+  if (!b || !b.id) return;
+  if (window._leftBattle) return;
+  if (b.status==='finished' && window._realBattleId && window._realBattleId!==b.id) return;
+  var js = JSON.stringify(b);
+  if (window._lastRealBattleJson === js) return;
+  window._lastRealBattleJson = js;
+  window._realBattleId = b.id;
+  var lobbyBot = document.getElementById('pvp-bot'); if (lobbyBot) lobbyBot.style.display = 'none';
+  var lobbyReal = document.getElementById('pvp-real'); if (lobbyReal) lobbyReal.style.display = 'none';
+  var lobbyClassic = document.getElementById('pvp-classic'); if (lobbyClassic) lobbyClassic.style.display = 'none';
+  var botArea = document.getElementById('battleArea'); if (botArea) botArea.classList.remove('active');
+  var area = document.getElementById('pvpRealArea'); if (area) area.style.display = 'flex';
+  var me = getMyName();
+  var myLogin = (typeof username11 !== 'undefined' ? username11 : '') || '';
+  var p1 = b.p1 || {}; var p2 = b.p2 || {};
+  var isMeP1 = (p1.username === myLogin) || (p1.username === me) || ((p1.heroName || p1.name) === me);
+  var meF = isMeP1 ? p1 : p2;
+  var enF = isMeP1 ? p2 : p1;
+  var heroes = getAllHeroes();
+  function heroImg(hid){ var h = serverHeroes.find(function(x){ return x.id === hid; }); return h ? h.img : ''; }
+  function heroNameOf(f){ return f.heroName || f.name || f.username || ''; }
+  var rpImg = document.getElementById('rpImg'); if (rpImg) rpImg.src = heroImg(meF.hero);
+  var reImg = document.getElementById('reImg'); if (reImg) reImg.src = heroImg(enF.hero);
+  var rpName = document.getElementById('rpName'); if (rpName) rpName.textContent = heroNameOf(meF);
+  var reName = document.getElementById('reName'); if (reName) reName.textContent = heroNameOf(enF);
+  var rpRole = document.getElementById('rpRole'); if (rpRole) rpRole.textContent = meF.hero || '';
+  var reRole = document.getElementById('reRole'); if (reRole) reRole.textContent = enF.hero || '';
+  function setBars(hpEl, hpTxt, manaEl, manaTxt, f){
+    var hpPct = f.maxHp ? Math.max(0, Math.min(100, (f.hp / f.maxHp) * 100)) : 0;
+    var manaPct = f.maxMana ? Math.max(0, Math.min(100, (f.mana / f.maxMana) * 100)) : 0;
+    var h1 = document.getElementById(hpEl); if (h1) h1.style.width = hpPct + '%';
+    var h2 = document.getElementById(hpTxt); if (h2) h2.textContent = (f.hp || 0) + ' / ' + (f.maxHp || 0);
+    var m1 = document.getElementById(manaEl); if (m1) m1.style.width = manaPct + '%';
+    var m2 = document.getElementById(manaTxt); if (m2) m2.textContent = (f.mana || 0) + ' / ' + (f.maxMana || 0);
+  }
+  setBars('rpHpBar','rpHpText','rpManaBar','rpManaText', meF);
+  setBars('reHpBar','reHpText','reManaBar','reManaText', enF);
+  var isTurn = (b.turn === me) || (b.turnUsername === me) || (b.turn === myLogin) || (b.turnUsername === myLogin);
+  var turnEl = document.getElementById('rpTurn'); if (turnEl) turnEl.textContent = txtRu('Ход: ', 'Turn: ') + (b.status === 'finished' ? txtRu('Бой окончен', 'Finished') : (isTurn ? txtRu('ТВОЙ', 'YOURS') : txtRu('противника', 'opponent')));
+  renderUnifiedLog(document.getElementById('rpLog'), b.log);
+  var small = document.getElementById('pvpBattle'); if (small) small.innerHTML = '';
+  var smallLog = document.getElementById('pvpLog'); if (smallLog) smallLog.innerHTML = '';
+  var bar = document.getElementById('rpSkillBar'); if (!bar) return;
+  if (b.status === 'finished') {
+    var winTxt = (b.winner === 'draw') ? txtRu('Ничья! Оба +2 к рейтингу', 'Draw! Both +2 rating') : txtRu('Победил ', 'Winner: ') + (b.winner === meF.username || b.winner === heroNameOf(meF) ? heroNameOf(meF) : heroNameOf(enF)) + txtRu(' • Победа +3, проигрыш +1', ' • Win +3, loss +1');
+    bar.innerHTML = '<div style="text-align:center;font-weight:800;padding:10px">' + winTxt + '</div>';
+    return;
+  }
+  var pasEl = document.getElementById('rpPassive');
+  var _pas = null;
+  var mySkills = [];
+  function normSkillsObj(obj){ if(!obj) return; if(obj.passive){ _pas = obj.passive; mySkills = []; if(obj.attack) mySkills.push(obj.attack); else mySkills.push({name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}); (obj.skills||[]).forEach(function(s){ mySkills.push(s); }); } else if(Array.isArray(obj) && obj.length && Array.isArray(obj[0])){ var _arr = obj.map(function(skArr, ii){ var _meta = (skArr[4]||'')+' '+(skArr[5]||''); var _mm = _meta.match(/Мана:\s*(\d+)/); var _cm = _meta.match(/КД:\s*(\d+)/); return {idx:ii, name: skArr[0]||'', icon: (skArr[2]&&skArr[2][0])||'', emoji: skArr[3]||'', desc: skArr[4]||'', short: skArr[5]||'', mana: ii===0?0:(_mm?parseInt(_mm[1],10):0), cd: ii===0?0:(_cm?parseInt(_cm[1],10):0)}; }); _pas = _arr[0]||null; mySkills = [{name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}].concat(_arr.slice(1)); } else if(Array.isArray(obj)){ _pas = obj[0]||null; mySkills = [{name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}].concat(obj.slice(1)); } }
+  if(meF.skills) normSkillsObj(meF.skills);
+  if(!mySkills.length){ try{ var _h = getAllHeroes().find(function(x){ return x.id===meF.hero; }); if(_h && _h.sk) normSkillsObj(_h.sk); }catch(e){} }
+  if(pasEl){
+    var _pas = _pas || null;
+    var _pasIcon = _pas ? (_pas.icon || (_pas.icons && _pas.icons[0]) || '') : ''; pasEl.innerHTML = _pas ? ((_pasIcon ? '<img src="'+_pasIcon+'" style="width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px">' : '') + '<b>Пассивка:</b> ' + _pas.name + ' — ' + (_pas.desc||'')) : '';
+  }
+  if (b.status === 'finished') { if(pasEl) pasEl.innerHTML=''; }
+  if (isTurn) {
+    var html = '';
+    for (var i = 0; i < 5; i++) {
+      var sk = mySkills[i] || null;
+      var isAtk = (i===0);
+      var sName = isAtk ? txtRu('АТАКА','ATTACK') : (sk ? sk.name : (txtRu('СКИЛ ','SKILL ')+(i)));
+      var sIcon = (!isAtk && sk && sk.icon) ? sk.icon : '';
+      var sMana = isAtk ? 0 : (sk ? (sk.mana||0) : 0);
+      var sCd = (meF.cooldowns && meF.cooldowns[i]) || 0;
+      var dis = (meF.mana < sMana) || (sCd>0);
+      var imgHtml = isAtk ? ('<img src="assets/heroes/icon_attack.webp?v=2" style="width:44px;height:44px;border-radius:8px;object-fit:cover;transform:scale(1.25)" onerror="this.style.display=\'none\'">') : (sIcon ? ('<img src="'+sIcon+'" style="width:44px;height:44px;border-radius:8px;object-fit:cover" onerror="this.style.display=\'none\'">') : ('<div style="font-size:28px">'+(sk&&sk.emoji?sk.emoji:'⚔')+'</div>'));
+      var realWrap = '<div style="position:relative;width:44px;height:44px">' + imgHtml + (sCd>0 ? '<div class="cd-overlay-real">' + sCd + '</div>' : '') + '</div>';
+      html += '<button onclick="pvpSkill(\'' + b.id + '\',' + i + ')" ' + (dis?'disabled':'') + ' style="flex:1;min-width:140px;padding:10px;background:'+(dis?'#2a3545':'#e6d5a0')+';color:'+(dis?'#8a9aaa':'#121214')+';border:none;border-radius:10px;font-weight:800;cursor:'+(dis?'not-allowed':'pointer')+';display:flex;flex-direction:column;align-items:center;gap:4px;opacity:'+(dis?'.6':'1')+';position:relative">' + realWrap + '<div style="font-size:12px;text-align:center">'+sName+'</div><div style="font-size:10px;opacity:.7">'+sMana+' MANA'+(sCd>0?' • CD '+sCd:'')+'</div></button>';
+    }
+    bar.innerHTML = html;
+  } else {
+    bar.innerHTML = '<div style="text-align:center;opacity:.7;padding:10px">' + txtRu('Ждём ход противника...', 'Waiting for opponent...') + '</div>';
+  }
+}
+async function pvpSkill(battleId, idx) {
+  try {
+    const r = await fetch('/api/pvp/skill', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ battleId: battleId, skillIndex: idx, from: getMyName() }) });
+    const d = await r.json().catch(function(){ return {}; });
+    if (!r.ok) { showPvpInfo(txtRu('ОШИБКА', 'ERROR'), d.error || txtRu('Ошибка', 'Error')); return; }
+    pvpRender(d.battle || d);
+  } catch (e) {}
+}
+function showPvpInfo(title, sub){ try{ var m=document.getElementById('pvpInfoModal'); if(!m) return; document.getElementById('pvpInfoTitle').textContent=title; document.getElementById('pvpInfoSub').textContent=sub; m.style.display='flex'; setTimeout(function(){ m.style.display='none'; }, 3000); }catch(e){} }
+function sendPvpHeartbeat(){ try{ var n = getMyName() || (typeof username11 !== 'undefined' ? username11 : ''); if(!n) return; fetch('/api/pvp/heartbeat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username: n})}).catch(function(){}); }catch(e){} }
+function pollActiveBattle(){ try{ if(window._leftBattle) return; var n = getMyName() || (typeof username11 !== 'undefined' ? username11 : ''); if(!n) return; if(window._realBattleId) return; fetch('/api/pvp/active?user=' + encodeURIComponent(n)).then(function(r){ return r.json(); }).then(function(j){ if(j && j.battle) { pvpRender(j.battle); startBattlePolling(j.battle.id); } }).catch(function(){}); }catch(e){} }
+function startBattlePolling(bid){ if(window._pvpPoll) clearInterval(window._pvpPoll); window._pvpPoll = setInterval(function(){ if(!bid) return; fetch('/api/pvp/battle?battleId=' + encodeURIComponent(bid)).then(function(r){ return r.json(); }).then(function(j){ if(j && j.battle) pvpRender(j.battle); if(j && j.battle && j.battle.status==='finished'){ clearInterval(window._pvpPoll); } }).catch(function(){}); }, 2000); }
+function startPvpPolling(){ sendPvpHeartbeat(); if(window._pvpHb) clearInterval(window._pvpHb); window._pvpHb = setInterval(sendPvpHeartbeat, 30000); if(window._pvpPendingPoll) clearInterval(window._pvpPendingPoll); window._pvpPendingPoll = setInterval(function(){ pvpLoadPending(); }, 3000); if(window._pvpOnlinePoll) clearInterval(window._pvpOnlinePoll); window._pvpOnlinePoll = setInterval(function(){ if(document.getElementById('pvpOnlineList')) loadPvpOnline(); }, 10000); if(window._pvpActivePoll) clearInterval(window._pvpActivePoll); window._pvpActivePoll = setInterval(pollActiveBattle, 2000); }
+async function pvpLeave(){ try{ var bid = window._realBattleId; if(bid){ await fetch('/api/pvp/leave', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({battleId: bid, from: getMyName()})}); } }catch(e){} backToRealLobby(); }
+function backToRealLobby(){ if(window._pvpPoll) { clearInterval(window._pvpPoll); window._pvpPoll=null; } window._leftBattle=true; setTimeout(function(){ window._leftBattle=false; }, 5000); var a=document.getElementById('pvpRealArea'); if(a) a.style.display='none'; var b=document.getElementById('pvp-real'); if(b) b.style.display='flex'; var c=document.getElementById('pvp-bot'); if(c) c.style.display='none'; var cl=document.getElementById('pvp-classic'); if(cl) cl.style.display='none'; var ba=document.getElementById('battleArea'); if(ba) ba.classList.remove('active'); window._realBattleId=null; window._lastRealBattleJson=''; try{ switchPvpMode('real'); }catch(e){} loadPvpOnline(); pvpLoadPending(); }
+function applyPvpStaticLang() {
+  try {
+    if (typeof volandT !== 'function') return;
+    const T = volandT;
+    const q = function(s){ return document.querySelector(s); };
+    const qa = function(s){ return document.querySelectorAll(s); };
+    const topTitle = q('.top-title'); if (topTitle) topTitle.textContent = T('ПВП АРЕНА • ТЕСТ БОТА', 'PVP ARENA • BOT TEST');
+    const topSub = q('.top-sub'); if (topSub) topSub.textContent = T('8 ГЕРОЕВ • 3 СЛОЖНОСТИ • УМНЫЕ СКИЛЫ • HP x5', '8 HEROES • 3 DIFFICULTIES • SMART SKILLS • HP x5');
+    const secs = qa('.section-title');
+    if (secs[0]) secs[0].textContent = T('1 • ВЫБЕРИ СЛОЖНОСТЬ', '1 • CHOOSE DIFFICULTY');
+    if (secs[1]) secs[1].textContent = T('2 • ВЫБЕРИ ПРОТИВНИКА • 8 ГЕРОЕВ', '2 • CHOOSE OPPONENT • 8 HEROES');
+    if (secs[2]) secs[2].textContent = T('3 • ПРОСМОТР И БОЙ', '3 • PREVIEW & FIGHT');
+    const diffs = qa('.diff-btn');
+    diffs.forEach(function(b){
+      const d = b.dataset.diff;
+      const all = b.querySelectorAll('span');
+      if (all[0]) { if (d === 'easy') all[0].textContent = T('ЛЕГКО', 'EASY'); if (d === 'medium') all[0].textContent = T('СРЕДНЕ', 'MEDIUM'); if (d === 'hard') all[0].textContent = T('ТЯЖЕЛО', 'HARD'); }
+      if (all[2]) { if (d === 'easy') all[2].textContent = T('Слабый • Рандом скилы', 'Weak • Random skills'); if (d === 'medium') all[2].textContent = T('Как ты • Умные скилы', 'Like you • Smart skills'); if (d === 'hard') all[2].textContent = T('+30% статы • Идеальный AI', '+30% stats • Perfect AI'); }
+    });
+    const fightBtn = document.getElementById('fightBtn');
+    if (fightBtn && fightBtn.disabled) fightBtn.textContent = T('ВЫБЕРИ ГЕРОЯ', 'CHOOSE HERO');
+    const pRole = document.getElementById('pRole'); if (pRole) pRole.textContent = T('ИГРОК', 'PLAYER');
+    const bRole = document.getElementById('bRole'); if (bRole) bRole.textContent = T('БОТ', 'BOT');
+    const pName = document.getElementById('pName'); if (pName && pName.textContent === 'ТЫ') pName.textContent = T('ТЫ', 'YOU');
+    const backBtn = document.querySelector('.battle-area .btn'); if (backBtn) backBtn.textContent = T('НАЗАД В ЛОББИ', 'BACK TO LOBBY');
+    const sysMsg = document.querySelector('.sys-msg'); if (sysMsg && sysMsg.textContent.indexOf('Общий чат') !== -1) sysMsg.textContent = T('Система: Общий чат, заглушка. Мультиплеер будет с сервером.', 'System: Global chat is a stub. Multiplayer will come with server.');
+    const rt = document.getElementById('resultTitle'); if (rt && rt.textContent === 'ПОБЕДА!') rt.textContent = T('ПОБЕДА!', 'VICTORY!');
+    const rs = document.getElementById('resultSub'); if (rs && rs.textContent === 'Ты победил бота') rs.textContent = T('Ты победил бота', 'You defeated the bot');
+    const rem = document.querySelector('.result-actions .btn.primary'); if (rem) rem.textContent = T('РЕВАНШ', 'REMATCH');
+    const lob = document.querySelector('.result-actions .btn:not(.primary)'); if (lob) lob.textContent = T('ЛОББИ', 'LOBBY');
+  } catch (e) {}
+}
+document.addEventListener('keydown', function(e){
+  const battle = document.getElementById('battleArea');
+  if (!battle || !battle.classList.contains('active')) return;
+  if (battleOver) return;
+  const n = parseInt(e.key);
+  if (n >= 1 && n <= 5) usePvpSkill(n - 1);
+});
+async function initPage() {
+  try {
+    serverState = await loadFromServer();
+    if (!serverState) return;
+    try{
+      var saves = (Array.isArray(serverState.saves) && serverState.saves.length>0) ? serverState.saves : [];
+      if(saves.length>0){
+        var idx = (typeof serverState.activeSaveIndex === 'number') ? serverState.activeSaveIndex : 0;
+        if(isNaN(idx)||idx<0||idx>=saves.length) idx=0;
+        var active = saves[idx] || saves[0];
+        if(active){
+          serverState.heroId = active.hero;
+          serverState.hero = active.hero;
+          serverState.name = active.name;
+          serverState.heroName = active.name;
+          serverState._activeSave = active;
+        }
+      }
+    }catch(e){}
+    heroId = serverState.heroId || (typeof serverState.hero === 'string' ? serverState.hero : '') || '';
+    if (!heroId) {
+      window.location.href = './page2.html';
+      return;
+    }
+    await fetchServerHeroes();
+    heroData = serverHeroes.find(function(x){ return x.id === heroId; }) || serverHeroes[0];
+    renderHeroGrid();
+    await updatePreview();
+    applyPvpStaticLang();
+    setTimeout(applyPvpStaticLang, 500);
+  } catch (e) {
+    const grid = document.getElementById('heroGrid');
+    if (grid) grid.innerHTML = '<div style="padding:20px;color:#e05050">Не удалось загрузить ПВП с сервера</div>';
+  }
+}
+initPage();
 </script>
+<script src="./assets/js/nav.js"></script>
 </body>
 </html>
