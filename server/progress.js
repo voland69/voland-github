@@ -390,6 +390,123 @@ function applyBattleResult(save, battle) {
   };
 }
 
+// ---------- ГИЛЬДИЯ. Только центр считает гильдию. ----------
+// Правило А: любой килл любого моба дает участнику +1 килл и гильдии +1 XP.
+// Казна от килла не трогается. Донат дает участнику +золото в статистику и гильдии +золото в казну.
+function ensureGuildMemberStats(m) {
+  if (!m) return { goldDay: 0, goldWeek: 0, goldTotal: 0, killsDay: 0, killsWeek: 0, killsTotal: 0 };
+  if (!m.stats || typeof m.stats !== 'object') m.stats = {};
+  var s = m.stats;
+  if (typeof s.goldDay !== 'number') s.goldDay = parseInt(s.goldDay || 0) || 0;
+  if (typeof s.goldWeek !== 'number') s.goldWeek = parseInt(s.goldWeek || 0) || 0;
+  if (typeof s.goldTotal !== 'number') s.goldTotal = parseInt(s.goldTotal || 0) || 0;
+  if (typeof s.killsDay !== 'number') s.killsDay = parseInt(s.killsDay || 0) || 0;
+  if (typeof s.killsWeek !== 'number') s.killsWeek = parseInt(s.killsWeek || 0) || 0;
+  if (typeof s.killsTotal !== 'number') s.killsTotal = parseInt(s.killsTotal || 0) || 0;
+  return s;
+}
+function findGuildMember(guild, username) {
+  if (!guild || !Array.isArray(guild.members)) return null;
+  for (var i = 0; i < guild.members.length; i += 1) {
+    var m = guild.members[i];
+    if (!m) continue;
+    if (typeof m === 'string' && m === username) return m;
+    if (m && m.username === username) return m;
+  }
+  return null;
+}
+function checkGuildLevelUp(guild) {
+  if (!guild) return { leveled: false, oldLevel: 1, newLevel: 1 };
+  var oldLevel = parseInt(guild.level || 1) || 1;
+  var leveled = false;
+  if (typeof guild.xp !== 'number') guild.xp = parseInt(guild.xp || 0) || 0;
+  if (typeof guild.xpNeed !== 'number') guild.xpNeed = parseInt(guild.xpNeed || 2000) || 2000;
+  if (typeof guild.treasury !== 'number') guild.treasury = parseInt(guild.treasury || 0) || 0;
+  if (typeof guild.goldGoal !== 'number') guild.goldGoal = parseInt(guild.goldGoal || 5000) || 5000;
+  if (typeof guild.points !== 'number') guild.points = parseInt(guild.points || 0) || 0;
+  while (guild.xp >= guild.xpNeed) {
+    guild.xp = guild.xp - guild.xpNeed;
+    guild.level = (parseInt(guild.level || 1) || 1) + 1;
+    guild.points = guild.points + 1;
+    guild.xpNeed = Math.round(guild.xpNeed * 1.1);
+    leveled = true;
+  }
+  while (guild.treasury >= guild.goldGoal) {
+    guild.treasury = guild.treasury - guild.goldGoal;
+    guild.level = (parseInt(guild.level || 1) || 1) + 1;
+    guild.points = guild.points + 1;
+    guild.goldGoal = Math.round(guild.goldGoal * 1.1);
+    leveled = true;
+  }
+  return { leveled: leveled, oldLevel: oldLevel, newLevel: parseInt(guild.level || 1) || 1 };
+}
+function addGuildKill(guild, username) {
+  if (!guild) return { ok: false, error: 'Нет гильдии' };
+  var m = findGuildMember(guild, username);
+  if (!m || typeof m === 'string') return { ok: false, error: 'Нет участника' };
+  var s = ensureGuildMemberStats(m);
+  s.killsDay += 1;
+  s.killsWeek += 1;
+  s.killsTotal += 1;
+  if (typeof guild.xp !== 'number') guild.xp = parseInt(guild.xp || 0) || 0;
+  guild.xp += 1;
+  if (typeof guild.kills !== 'number') guild.kills = parseInt(guild.kills || 0) || 0;
+  guild.kills += 1;
+  var lvl = checkGuildLevelUp(guild);
+  return { ok: true, killsDay: s.killsDay, killsWeek: s.killsWeek, killsTotal: s.killsTotal, guildXp: guild.xp, guildLevel: guild.level, leveled: lvl.leveled };
+}
+function addGuildDonation(guild, username, amount) {
+  var amt = parseInt(amount || 0) || 0;
+  if (!guild) return { ok: false, error: 'Нет гильдии' };
+  if (!amt || amt <= 0) return { ok: false, error: 'Введи сумму' };
+  var m = findGuildMember(guild, username);
+  if (!m || typeof m === 'string') return { ok: false, error: 'Нет участника' };
+  var s = ensureGuildMemberStats(m);
+  s.goldDay += amt;
+  s.goldWeek += amt;
+  s.goldTotal += amt;
+  if (typeof guild.treasury !== 'number') guild.treasury = parseInt(guild.treasury || 0) || 0;
+  guild.treasury += amt;
+  var lvl = checkGuildLevelUp(guild);
+  return { ok: true, goldDay: s.goldDay, goldWeek: s.goldWeek, goldTotal: s.goldTotal, treasury: guild.treasury, guildLevel: guild.level, leveled: lvl.leveled };
+}
+// Починка старых донатов: если донат уже в казне и в истории, а в строке участника 0,
+// центр пересчитывает строку из истории донатов. Прошлый килл, который бой не сообщил,
+// восстановить нельзя, он потерян, следующий килл уже пойдет в учет.
+function repairGuildDonations(guild) {
+  if (!guild || !Array.isArray(guild.members)) return { fixed: false };
+  if (!Array.isArray(guild.donations)) return { fixed: false };
+  var fixed = false;
+  var todayStr = new Date().toISOString().slice(0, 10);
+  var todayMs = Date.parse(todayStr);
+  var weekMs = todayMs - 6 * 24 * 60 * 60 * 1000;
+  for (var i = 0; i < guild.members.length; i += 1) {
+    var m = guild.members[i];
+    if (!m || typeof m === 'string') continue;
+    var s = ensureGuildMemberStats(m);
+    var sumTotal = 0, sumDay = 0, sumWeek = 0;
+    for (var j = 0; j < guild.donations.length; j += 1) {
+      var d = guild.donations[j] || {};
+      if (d.username !== m.username) continue;
+      var amt = parseInt(d.amount || 0) || 0;
+      sumTotal += amt;
+      try {
+        var dStr = new Date(d.created).toISOString().slice(0, 10);
+        if (dStr === todayStr) sumDay += amt;
+        var dMs = Date.parse(dStr);
+        if (!isNaN(dMs) && dMs >= weekMs) sumWeek += amt;
+      } catch (e) {}
+    }
+    if (sumTotal > 0 && (s.goldTotal < sumTotal || s.goldDay < sumDay || s.goldWeek < sumWeek)) {
+      if (s.goldTotal < sumTotal) s.goldTotal = sumTotal;
+      if (s.goldDay < sumDay) s.goldDay = sumDay;
+      if (s.goldWeek < sumWeek) s.goldWeek = sumWeek;
+      fixed = true;
+    }
+  }
+  return { fixed: fixed };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     getLevelInfo: getLevelInfo,
@@ -400,6 +517,12 @@ if (typeof module !== 'undefined' && module.exports) {
     getPointsInfo: getPointsInfo,
     noteLoginDay: noteLoginDay,
     applyBattleResult: applyBattleResult,
-    addDropToSave: addDropToSave
+    addDropToSave: addDropToSave,
+    ensureGuildMemberStats: ensureGuildMemberStats,
+    findGuildMember: findGuildMember,
+    checkGuildLevelUp: checkGuildLevelUp,
+    addGuildKill: addGuildKill,
+    addGuildDonation: addGuildDonation,
+    repairGuildDonations: repairGuildDonations
   };
 }

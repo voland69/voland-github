@@ -3,183 +3,458 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VOLAND - GUILD</title>
+<title>ВОЛАНД - ГИЛЬДИЯ</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/nav.css">
-<style>.wrap{display:flex !important;position:fixed !important;inset:0 !important}*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}.bg{position:fixed;inset:0;z-index:0}.bg img{width:100%;height:100%;object-fit:cover}.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.22)}.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-right:130px}.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}.top-res{display:flex;gap:12px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa}.top-res span{color:#d0b040}.guild-header{display:flex;gap:14px;align-items:center;padding:12px 16px;background:rgba(38,48,60,.85);border-bottom:1px solid #2a3a4a}.guild-emblem{width:64px;height:64px;min-width:64px;border-radius:12px;background:transparent;border:1px solid #e6d5a0;overflow:hidden;display:flex;align-items:center;justify-content:center}.guild-emblem img{width:100%;height:100%;object-fit:cover}.guild-meta{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.guild-name{font:900 20px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.guild-line2{display:flex;gap:10px;flex-wrap:wrap;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#8a9aaa}.guild-line2 b{color:#e6d5a0}.guild-desc{font:400 9px 'JetBrains Mono',monospace;color:#8a9aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}.bars{display:flex;gap:12px;padding:10px 16px;background:transparent}.bar-box{flex:1;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.bar-label{display:flex;justify-content:space-between;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#8a9aaa}.bar-label b{color:#e6d5a0}.bar-track{height:10px;background:#0a0e14;border-radius:6px;overflow:hidden;border:1px solid #2a3a4a}.bar-fill{height:100%;background:linear-gradient(90deg,#d0b040,#e6d5a0);border-radius:6px;transition:.3s}.bar-fill.xp{background:linear-gradient(90deg,#3ad080,#7ae0a0)}/* Тег гильдии - скобки серые, COOL жёлтым */
-.guild-tag .bracket{color:#8a9aaa}.guild-tag .tag-name{color:#ffd700}.chat-tag .bracket{color:#8a9aaa}.chat-tag .tag-name{color:#ffd700}.chat-tag{margin:0 2px}.leader-badge{display:inline-block;font:700 7px 'JetBrains Mono',monospace;color:#4a9aff;border:1px solid #4a9aff;border-radius:4px;padding:1px 4px;letter-spacing:.1em;vertical-align:middle}.m-player-label{font:700 6px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#6a7a8a}.m-sub{color:#e6d5a0 !important}/* 4 окошка - все серые в стиле VOLAND */
-.top-boxes{display:flex;gap:10px;padding:0 16px 10px}.top-box{flex:1;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.15s}.top-box:hover{border-color:#e6d5a0}.top-box.active{border-color:#e6d5a0;box-shadow:0 0 10px rgba(230,213,160,.25)}.top-box-icon{width:40px;height:40px;min-width:40px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid #2a3a4a;display:flex;align-items:center;justify-content:center;font-size:18px}.top-box-info{display:flex;flex-direction:column;gap:2px;min-width:0}.top-box-label{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#e6d5a0}.top-box-value{font:800 15px 'JetBrains Mono',monospace;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-box-sub{font:400 7px 'JetBrains Mono',monospace;color:#8a9aaa}.top-boxes-header{display:flex;gap:8px;flex-shrink:0;align-items:center}.top-box.mini{padding:6px 8px;gap:8px;min-width:118px}.top-box.mini .top-box-icon{width:28px;height:28px;min-width:28px;font-size:14px;border-radius:6px}.top-box.mini .top-box-label{font-size:6px}.top-box.mini .top-box-value{font-size:12px}.top-box.mini .top-box-sub{font-size:6px}.m-row.header .m-col-head.player-head{padding-left:42px;text-align:left;color:#e6d5a0}.main-row{flex:1;display:flex;gap:10px;padding:0 16px 12px;overflow:hidden}.big-window{flex:2.1;display:flex;flex-direction:column;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:12px;overflow:hidden}.big-head{padding:10px 12px;border-bottom:1px solid #2a3a4a;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#e6d5a0;display:flex;justify-content:space-between;align-items:center}.big-body{flex:1;overflow:auto}.m-row{display:grid;grid-template-columns:38px 1fr 86px 86px 86px 28px;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(30,42,50,.4)}.m-row.header{position:sticky;top:0;background:rgba(20,26,34,.95);font:700 7px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#6a7a8a;padding:8px 10px;z-index:1}.m-row.header .m-col-head{ text-align:right }.m-row.header .m-col-head:first-child{ text-align:left }.m-row.leader{border-left:3px solid #e6d5a0;background:rgba(230,213,160,.06)}.m-row.empty{opacity:.55}.m-rank{font:900 13px 'JetBrains Mono',monospace;color:#e6d5a0;text-align:center}.m-player{display:flex;gap:8px;align-items:center;overflow:hidden}.m-ava{width:34px;height:34px;min-width:34px;border-radius:6px;background:transparent;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center}.m-ava img{width:100%;height:100%;object-fit:cover}.m-info{display:flex;flex-direction:column;gap:1px;overflow:hidden}.m-name{font:700 10px Inter,sans-serif;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.m-sub{font:400 7px 'JetBrains Mono',monospace;color:#6a7a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-col{display:flex;flex-direction:column;gap:2px;text-align:right}.m-gold{font:700 9px 'JetBrains Mono',monospace;color:#d0b040}.m-kick{display:flex;align-items:center;justify-content:center;width:28px;min-width:28px}.m-kick button{background:#ff5050;color:#fff;border:none;border-radius:6px;width:22px;height:22px;cursor:pointer;font-weight:700;line-height:1;flex-shrink:0}.m-mobs{font:700 8px 'JetBrains Mono',monospace;color:#8a9aaa}.hall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px}.guild-bonus-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 10px 0}.guild-bonus-chip{flex:1 1 calc(16.66% - 6px);min-width:90px;max-width:calc(16.66% - 6px);box-sizing:border-box;background:rgba(74,154,255,.12);border:1px solid #4a9aff;border-radius:8px;padding:6px 8px;font:700 9px 'JetBrains Mono',monospace;color:#8fc0ff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.guild-bonus-chip--double{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:7.5px!important;line-height:1.35!important;padding:4px 6px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}.hall-card{background:rgba(0,0,0,.18);border:1px solid #2a3a4a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:center}.hall-card.max{opacity:.6}.hall-icon{font-size:20px}.hall-name{font:700 10px Inter,sans-serif;color:#e6d5a0;text-transform:uppercase}.hall-desc{font:400 8px 'JetBrains Mono',monospace;color:#8a9aaa;line-height:1.5;min-height:28px}.hall-lvl{font:700 8px 'JetBrains Mono',monospace;color:#d0b040}.bank-wrap{padding:12px;display:flex;flex-direction:column;gap:12px}.bank-top{display:flex;gap:10px}.bank-stat{flex:1;background:rgba(0,0,0,.18);border:1px solid #2a3a4a;border-radius:10px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px}.bank-stat-label{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#6a7a8a}.bank-stat-value{font:800 18px 'JetBrains Mono',monospace;color:#e6d5a0}.donate-row{display:flex;gap:8px}.donate-row input{flex:1;padding:10px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:700 11px 'JetBrains Mono',monospace}.donate-list{display:flex;flex-direction:column;gap:6px}.donate-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(0,0,0,.18);border:1px solid #2a3a4a;border-radius:8px;font:400 9px 'JetBrains Mono',monospace;color:#d8d2b8}.online-list{padding:10px;display:flex;flex-direction:column;gap:6px}.online-row{display:flex;gap:10px;align-items:center;padding:8px 10px;background:rgba(0,0,0,.18);border:1px solid #2a3a4a;border-radius:8px}.online-dot{width:10px;height:10px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080;flex-shrink:0}.online-dot.off{background:#5a6a7a;box-shadow:none}.chat{flex:1;display:flex;flex-direction:column;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:12px;overflow:hidden;min-width:0}.chat.global{flex:.85}.chat-head{padding:10px 12px;border-bottom:1px solid #2a3a4a;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#e6d5a0;display:flex;justify-content:space-between;align-items:center}.chat-status{font:700 7px 'JetBrains Mono',monospace;color:#3ad080;border:1px solid #3ad080;border-radius:4px;padding:2px 5px}.chat-status.soon{color:#8a9aaa;border-color:#5a6a7a}.chat-body{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}.chat-msg{font:400 9px 'JetBrains Mono',monospace;line-height:1.5;color:#d8d2b8;background:rgba(0,0,0,.18);border-radius:8px;padding:7px 9px}.chat-msg b{color:#e6d5a0}.chat-msg.sys{color:#8a9aaa;text-align:center;background:transparent;border:1px dashed #2a3a4a}.chat-input{display:flex;gap:6px;padding:8px;border-top:1px solid #2a3a4a}.chat-input input{flex:1;padding:8px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:400 9px 'JetBrains Mono',monospace}.btn{padding:10px 14px;border-radius:8px;border:1px solid #2a3a4a;background:#1a242f;color:#d8d2b8;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer;text-align:center;transition:.15s;white-space:nowrap}.btn:hover{border-color:#e6d5a0;color:#e6d5a0}.btn.primary{background:#e6d5a0;color:#121214;font-weight:800;border-color:#e6d5a0}.btn.danger{background:rgba(255,80,80,.15);border-color:#ff7a7a;color:#ff8a8a;font-weight:800}.btn.sm{padding:7px 10px;font-size:8px}.input{width:100%;padding:10px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:700 11px 'JetBrains Mono',monospace}.emblem-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.emblem-opt{height:56px;border-radius:8px;background:transparent;border:1px solid #2a3a4a;overflow:hidden;cursor:pointer;padding:4px}.emblem-opt.selected{border-color:#e6d5a0;box-shadow:0 0 10px rgba(230,213,160,.3)}.emblem-opt img{width:100%;height:100%;object-fit:cover;border-radius:6px}.card{width:100%;max-width:560px;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;margin:auto}.card-title{font:900 13px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.12em;text-align:center}.log{font:700 9px 'JetBrains Mono',monospace;min-height:16px;text-align:center}.log.ok{color:#3ad080}.log.err{color:#e05050}@media(max-width:1100px){.chat.global{display:none}.m-row{grid-template-columns:32px 1fr 72px 72px 72px 28px}.hall-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:1100px){.top-boxes-header{flex-wrap:wrap}.top-box.mini{min-width:100px}}@media(max-width:800px){.main-row{flex-direction:column;overflow:auto}.big-window{flex:none}.chat{flex:none;min-height:280px}.guild-header{flex-wrap:wrap}.top-boxes-header{width:100%}.top-box.mini{flex:1 1 45%}}</style>
+<style>
+.wrap{display:flex !important;position:fixed !important;inset:0 !important}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0}
+.bg img{width:100%;height:100%;object-fit:cover}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.22)}
+.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-right:130px}
+.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}
+.top-res{display:flex;gap:12px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa}
+.top-res span{color:#d0b040}
+.guild-header{display:flex;gap:14px;align-items:center;padding:12px 16px;background:rgba(38,48,60,.85);border-bottom:1px solid #2a3a4a}
+.guild-emblem{width:64px;height:64px;min-width:64px;border-radius:12px;background:transparent;border:1px solid #e6d5a0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.guild-emblem img{width:100%;height:100%;object-fit:cover}
+.guild-meta{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.guild-name{font:900 20px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guild-line2{display:flex;gap:10px;flex-wrap:wrap;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#8a9aaa}
+.guild-line2 b{color:#e6d5a0}
+.guild-desc{font:400 9px 'JetBrains Mono',monospace;color:#8a9aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.bars{display:flex;gap:12px;padding:10px 16px;background:transparent}
+.bar-box{flex:1;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.bar-label{display:flex;justify-content:space-between;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#8a9aaa}
+.bar-label b{color:#e6d5a0}
+.bar-track{height:10px;background:#0a0e14;border-radius:6px;overflow:hidden;border:1px solid #2a3a4a}
+.bar-fill{height:100%;background:linear-gradient(90deg,#d0b040,#e6d5a0);border-radius:6px;transition:.3s}
+.bar-fill.xp{background:linear-gradient(90deg,#3ad080,#7ae0a0)}
+.guild-tag .bracket{color:#8a9aaa}
+.guild-tag .tag-name{color:#ffd700}
+.chat-tag .bracket{color:#8a9aaa}
+.chat-tag .tag-name{color:#ffd700}
+.chat-tag{margin:0 2px}
+.leader-badge{display:inline-block;font:700 7px 'JetBrains Mono',monospace;color:#4a9aff;border:1px solid #4a9aff;border-radius:4px;padding:1px 4px;letter-spacing:.1em;vertical-align:middle}
+.m-player-label{font:700 6px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#6a7a8a}
+.m-sub{color:#e6d5a0 !important}
+.top-boxes{display:flex;gap:10px;padding:0 16px 10px}
+.top-box{flex:1;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.15s}
+.top-box:hover{border-color:#e6d5a0}
+.top-box.active{border-color:#e6d5a0;box-shadow:0 0 10px rgba(230,213,160,.25)}
+.top-box-icon{width:40px;height:40px;min-width:40px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid #2a3a4a;display:flex;align-items:center;justify-content:center;font-size:18px}
+.top-box-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.top-box-label{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#e6d5a0}
+.top-box-value{font:800 15px 'JetBrains Mono',monospace;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-box-sub{font:400 7px 'JetBrains Mono',monospace;color:#8a9aaa}
+.top-boxes-header{display:flex;gap:8px;flex-shrink:0;align-items:center}
+.top-box.mini{padding:6px 8px;gap:8px;min-width:118px}
+.top-box.mini .top-box-icon{width:28px;height:28px;min-width:28px;font-size:14px;border-radius:6px}
+.top-box.mini .top-box-label{font-size:6px}
+.top-box.mini .top-box-value{font-size:12px}
+.top-box.mini .top-box-sub{font-size:6px}
+.m-row.header .m-col-head.player-head{padding-left:42px;text-align:left;color:#e6d5a0}
+.main-row{flex:1;display:flex;gap:10px;padding:0 16px 12px;overflow:hidden}
+.big-window{flex:2.1;display:flex;flex-direction:column;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:12px;overflow:hidden}
+.big-head{padding:10px 12px;border-bottom:1px solid #2a3a4a;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#e6d5a0;display:flex;justify-content:space-between;align-items:center}
+.big-body{flex:1;overflow:auto}
+.m-row{display:grid;grid-template-columns:38px 1fr 86px 86px 86px 28px;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(30,42,50,.4)}
+.m-row.header{position:sticky;top:0;background:rgba(20,26,34,.95);font:700 7px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#6a7a8a;padding:8px 10px;z-index:1}
+.m-row.header .m-col-head{text-align:right}
+.m-row.header .m-col-head:first-child{text-align:left}
+.m-row.leader{border-left:3px solid #e6d5a0;background:rgba(230,213,160,.06)}
+.m-row.empty{opacity:.55}
+.m-rank{font:900 13px 'JetBrains Mono',monospace;color:#e6d5a0;text-align:center}
+.m-player{display:flex;gap:8px;align-items:center;overflow:hidden}
+.m-ava{width:34px;height:34px;min-width:34px;border-radius:6px;background:transparent;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.m-ava img{width:100%;height:100%;object-fit:cover}
+.m-info{display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.m-name{font:700 10px Inter,sans-serif;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.m-sub{font:400 7px 'JetBrains Mono',monospace;color:#6a7a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-col{display:flex;flex-direction:column;gap:2px;text-align:right}
+.m-gold{font:700 9px 'JetBrains Mono',monospace;color:#d0b040}
+.m-kick{display:flex;align-items:center;justify-content:center;width:28px;min-width:28px}
+.m-kick button{background:#ff5050;color:#fff;border:none;border-radius:6px;width:22px;height:22px;cursor:pointer;font-weight:700;line-height:1;flex-shrink:0}
+.m-mobs{font:700 8px 'JetBrains Mono',monospace;color:#8a9aaa}
+.hall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px}
+.guild-bonus-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 10px 0}
+.guild-bonus-chip{flex:1 1 calc(16.66% - 6px);min-width:90px;max-width:calc(16.66% - 6px);box-sizing:border-box;background:rgba(74,154,255,.12);border:1px solid #4a9aff;border-radius:8px;padding:6px 8px;font:700 9px 'JetBrains Mono',monospace;color:#8fc0ff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guild-bonus-chip--double{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;font-size:7.5px !important;line-height:1.35 !important;padding:4px 6px !important;display:flex !important;flex-direction:column !important;justify-content:center !important;align-items:center !important}
+.hall-card{background:rgba(0,0,0,.18);border:1px solid #2a3a4a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.hall-card.max{opacity:.6}
+.hall-icon{font-size:20px}
+.hall-name{font:700 10px Inter,sans-serif;color:#e6d5a0;text-transform:uppercase}
+.hall-desc{font:400 8px 'JetBrains Mono',monospace;color:#8a9aaa;line-height:1.5;min-height:28px}
+.hall-lvl{font:700 8px 'JetBrains Mono',monospace;color:#d0b040}
+.bank-wrap{padding:12px;display:flex;flex-direction:column;gap:12px}
+.bank-top{display:flex;gap:10px}
+.bank-stat{flex:1;background:rgba(0,0,0,.18);border:1px solid #2a3a4a;border-radius:10px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.bank-stat-label{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#6a7a8a}
+.bank-stat-value{font:800 18px 'JetBrains Mono',monospace;color:#e6d5a0}
+.donate-row{display:flex;gap:8px}
+.donate-row input{flex:1;padding:10px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:700 11px 'JetBrains Mono',monospace}
+.donate-list{display:flex;flex-direction:column;gap:6px}
+.donate-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(0,0,0,.18);border:1px solid #2a3a4a;border-radius:8px;font:400 9px 'JetBrains Mono',monospace;color:#d8d2b8}
+.online-list{padding:10px;display:flex;flex-direction:column;gap:6px}
+.online-row{display:flex;gap:10px;align-items:center;padding:8px 10px;background:rgba(0,0,0,.18);border:1px solid #2a3a4a;border-radius:8px}
+.online-dot{width:10px;height:10px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080;flex-shrink:0}
+.online-dot.off{background:#5a6a7a;box-shadow:none}
+.chat{flex:1;display:flex;flex-direction:column;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:12px;overflow:hidden;min-width:0}
+.chat.global{flex:.85}
+.chat-head{padding:10px 12px;border-bottom:1px solid #2a3a4a;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#e6d5a0;display:flex;justify-content:space-between;align-items:center}
+.chat-status{font:700 7px 'JetBrains Mono',monospace;color:#3ad080;border:1px solid #3ad080;border-radius:4px;padding:2px 5px}
+.chat-status.soon{color:#8a9aaa;border-color:#5a6a7a}
+.chat-body{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.chat-msg{font:400 9px 'JetBrains Mono',monospace;line-height:1.5;color:#d8d2b8;background:rgba(0,0,0,.18);border-radius:8px;padding:7px 9px}
+.chat-msg b{color:#e6d5a0}
+.chat-msg.sys{color:#8a9aaa;text-align:center;background:transparent;border:1px dashed #2a3a4a}
+.chat-input{display:flex;gap:6px;padding:8px;border-top:1px solid #2a3a4a}
+.chat-input input{flex:1;padding:8px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:400 9px 'JetBrains Mono',monospace}
+.btn{padding:10px 14px;border-radius:8px;border:1px solid #2a3a4a;background:#1a242f;color:#d8d2b8;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer;text-align:center;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#e6d5a0;color:#e6d5a0}
+.btn.primary{background:#e6d5a0;color:#121214;font-weight:800;border-color:#e6d5a0}
+.btn.danger{background:rgba(255,80,80,.15);border-color:#ff7a7a;color:#ff8a8a;font-weight:800}
+.btn.sm{padding:7px 10px;font-size:8px}
+.input{width:100%;padding:10px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;color:#e6d5a0;font:700 11px 'JetBrains Mono',monospace}
+.emblem-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.emblem-opt{height:56px;border-radius:8px;background:transparent;border:1px solid #2a3a4a;overflow:hidden;cursor:pointer;padding:4px}
+.emblem-opt.selected{border-color:#e6d5a0;box-shadow:0 0 10px rgba(230,213,160,.3)}
+.emblem-opt img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.card{width:100%;max-width:560px;background:rgba(38,48,60,.85);border:1px solid #2a3a4a;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;margin:auto}
+.card-title{font:900 13px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.12em;text-align:center}
+.log{font:700 9px 'JetBrains Mono',monospace;min-height:16px;text-align:center}
+.log.ok{color:#3ad080}
+.log.err{color:#e05050}
+@media(max-width:1100px){.chat.global{display:none}.m-row{grid-template-columns:32px 1fr 72px 72px 72px 28px}.hall-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1100px){.top-boxes-header{flex-wrap:wrap}.top-box.mini{min-width:100px}}
+@media(max-width:800px){.main-row{flex-direction:column;overflow:auto}.big-window{flex:none}.chat{flex:none;min-height:280px}.guild-header{flex-wrap:wrap}.top-boxes-header{width:100%}.top-box.mini{flex:1 1 45%}}
+</style>
 </head>
 <body>
 <div class="bg"><img src="./assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
 <div class="wrap">
 <div class="left-nav" id="voland-nav"></div>
 <div class="center">
-  <div class="top-bar">
-    <div class="top-title">ГИЛЬДИЯ</div>
-    <div class="top-res"><div><span id="goldLabel">ЗОЛОТО:</span> <span id="goldDisplay">0</span></div><div><span id="resLabel">РЕС:</span> <span id="resDisplay">0</span></div></div>
-  </div>
-  <div id="guildContent" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div>
+<div class="top-bar">
+<div class="top-title">ГИЛЬДИЯ</div>
+<div class="top-res"><div><span id="goldLabel">ЗОЛОТО:</span> <span id="goldDisplay">0</span></div><div><span id="resLabel">РЕС:</span> <span id="resDisplay">0</span></div></div>
+</div>
+<div id="guildContent" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div>
 </div>
 </div>
 <script src="./assets/js/lang.js"></script>
 <script src="./assets/js/config.js"></script>
-<script src="./assets/js/db/heroes.js"></script>
-<script src="./assets/js/db/tiers.js"></script>
-<script src="./assets/js/db/resources.js"></script>
-<script src="./assets/js/db/items.js"></script>
-<script src="./assets/js/db/starter.js"></script>
-<script src="./assets/js/db/locations.js"></script>
-<script src="./assets/js/db/enemies.js"></script>
-<script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
 <script>
-var GUILD_CREATE_COST=1000;
-var EMBLEMS=['./assets/ui/guild/emblems/emblem-01.webp','./assets/ui/guild/emblems/emblem-02.webp','./assets/ui/guild/emblems/emblem-03.webp','./assets/ui/guild/emblems/emblem-04.webp','./assets/ui/guild/emblems/emblem-05.webp','./assets/ui/guild/emblems/emblem-06.webp','./assets/ui/guild/emblems/emblem-07.webp','./assets/ui/guild/emblems/emblem-08.webp','./assets/ui/guild/emblems/emblem-09.webp','./assets/ui/guild/emblems/emblem-10.webp','./assets/ui/guild/emblems/emblem-11.webp','./assets/ui/guild/emblems/emblem-12.webp','./assets/ui/guild/emblems/emblem-13.webp','./assets/ui/guild/emblems/emblem-14.webp','./assets/ui/guild/emblems/emblem-15.webp','./assets/ui/guild/emblems/emblem-16.webp','./assets/ui/guild/emblems/emblem-17.webp','./assets/ui/guild/emblems/emblem-18.webp'];
-function guildMemberIcon(heroId){ var map={'archer-f':'archer-f-guild.webp','archer-m':'archer-m-guild.webp','mage-f':'mage-f-guild.webp','mage-m':'mage-m-guild.webp','mage-f':'mage-f-guild.webp','mage-m':'mage-m-guild.webp','necro-f':'necro-f-guild.webp','necro-m':'necro-m-guild.webp','necro-f':'necro-f-guild.webp','warrior-f':'warrior-f-guild.webp','warrior-m':'warrior-m-guild.webp'}; var f=map[heroId]||'warrior-m-guild.webp'; return './assets/ui/guild/members/'+f; }
-var selectedEmblem=EMBLEMS[0];
-var activeView='members';
-var _guild=null;
-var _guildList=[];
-var HALL=[
-  {id:'treasury', icon:'💰', nameRU:'КАЗНА', nameEN:'TREASURY', descRU:'+10% золота с миссий за уровень', descEN:'+10% gold from missions per level', cost:1},
-  {id:'xp', icon:'⭐', nameRU:'ОПЫТ', nameEN:'EXPERIENCE', descRU:'+5% XP за уровень', descEN:'+5% XP per level', cost:1},
-  {id:'power', icon:'⚔️', nameRU:'СИЛА', nameEN:'POWER', descRU:'+10 DMG за уровень', descEN:'+10 DMG per level', cost:1},
-  {id:'slots', icon:'👥', nameRU:'МЕСТА', nameEN:'SLOTS', descRU:'+5 мест в гильдии за уровень', descEN:'+5 guild slots per level', cost:2},
-  {id:'hp', icon:'❤️', nameRU:'ЗДОРОВЬЕ', nameEN:'HEALTH', descRU:'+50 HP за уровень', descEN:'+50 HP per level', cost:1},
-  {id:'stam', icon:'🔋', nameRU:'ВЫНОСЛИВОСТЬ', nameEN:'STAMINA', descRU:'+10 STAM за уровень', descEN:'+10 STAM per level', cost:1},
-  {id:'loot', icon:'🎒', nameRU:'ДОБЫЧА', nameEN:'LOOT', descRU:'+1% ресурсов +10% золота с мобов за уровень', descEN:'+1% resources +10% gold from mobs per level', cost:1},
-  {id:'discount', icon:'🏷️', nameRU:'СКИДКА', nameEN:'DISCOUNT', descRU:'-5% цен в магазине (page10) за уровень', descEN:'-5% market prices (page10) per level', cost:1},
-  {id:'regen', icon:'🔄', nameRU:'ВОССТАНОВЛЕНИЕ', nameEN:'REGEN', descRU:'+5% к восстановлению STAM за уровень', descEN:'+5% STAM regen per level', cost:1},
-  {id:'crit', icon:'🎯', nameRU:'КРИТ', nameEN:'CRIT', descRU:'+1% к криту за уровень', descEN:'+1% crit per level', cost:1},
-  {id:'def', icon:'🛡️', nameRU:'ЗАЩИТА', nameEN:'DEFENSE', descRU:'+10 защиты за уровень', descEN:'+10 defense per level', cost:1},
-  {id:'craft', icon:'⚗️', nameRU:'КРАФТ', nameEN:'CRAFT', descRU:'-5% золота за улучшение шмота (page12) за уровень', descEN:'-5% gold for gear upgrade (page12) per level', cost:1}
-];
-function volandGetGuild(){ return _guild; }
-function guildToken(){ try{ return localStorage.getItem('voland_token'); }catch(e){ return null; } }
-function guildHeaders(){ return {'Content-Type':'application/json','Authorization':'Bearer '+(guildToken()||'')}; }
-function activeHeroInfo(){ try{ var saves=volandGetSaves(); var idx=volandGetActiveIndex(); if(saves[idx]) return saves[idx]; }catch(e){} return null; }
-function volandGetGuildSlots(){ var g=_guild; var extra=0; if(g&&g.upgrades&&g.upgrades.slots) extra=g.upgrades.slots*5; return 20+extra; }
-function volandGetUpgradesDone(){ var g=_guild; if(!g||!g.upgrades) return 0; var c=0; Object.values(g.upgrades).forEach(function(v){ c+=(parseInt(v)||0); }); return c; }
-function volandGetGuildBonusChips(g){ var chips=[]; try{ var b=(typeof volandGetGuildBonus==='function') ? volandGetGuildBonus() : {}; var u=(g&&g.upgrades)||{}; if(b.TREASURY>0) chips.push('+'+b.TREASURY+'% '+volandT('ЗОЛОТО С МИССИЙ','GOLD MISSIONS')); if(b.XP>0) chips.push('+'+b.XP+'% XP'); if(b.DMG>0) chips.push('+'+b.DMG+' DMG'); if(u.slots>0) chips.push('+'+(u.slots*5)+' '+volandT('МЕСТ','SLOTS')); if(b.HP>0) chips.push('+'+b.HP+' HP'); if(b.STAM>0) chips.push('+'+b.STAM+' STAM'); if(b.LOOT>0||(b.GOLD_MOBS||0)>0) chips.push('+'+b.LOOT+'% '+volandT('РЕСУРСЫ','LOOT')+'<br>+'+(b.GOLD_MOBS||0)+'% '+volandT('ЗОЛОТО С МОБОВ','GOLD MOBS')); if(b.DISCOUNT>0) chips.push('-'+b.DISCOUNT+'%G MARKET'); if(b.REGEN>0) chips.push('+'+b.REGEN+'% STAM REGEN'); if(b.CRIT>0) chips.push('+'+b.CRIT+'% CRIT'); if(b.DEF>0) chips.push('+'+b.DEF+' DEF'); if(b.CRAFT>0) chips.push('-'+b.CRAFT+'%G KRAFT'); }catch(e){} return chips; }
-function refreshTop(){ try{ var gl=document.getElementById('goldLabel'); if(gl) gl.textContent=volandT('ЗОЛОТО:','GOLD:'); var rl=document.getElementById('resLabel'); if(rl) rl.textContent=volandT('РЕС:','RES:'); document.getElementById('goldDisplay').textContent=volandGetGold(); var res=volandGetResources(); var total=Object.values(res).reduce(function(a,b){return a+b;},0); document.getElementById('resDisplay').textContent=total; }catch(e){} }
-function selectEmblem(idx){ selectedEmblem=EMBLEMS[idx]; document.querySelectorAll('.emblem-opt').forEach(function(el,i){ el.classList.toggle('selected',i===idx); }); }
-function showLog(id,msg,cls){ try{ var el=document.getElementById(id); if(el){ el.textContent=msg; el.className='log '+(cls||''); } }catch(e){} }
-async function fetchMyGuild(){ try{ var r=await fetch('/api/guild/my',{headers:{'Authorization':'Bearer '+(guildToken()||'')}}); var d=await r.json(); if(d.ok){ _guild=d.guild; return _guild; } }catch(e){} return null; }
-async function fetchGuildList(){ try{ var r=await fetch('/api/guild/list',{headers:{'Authorization':'Bearer '+(guildToken()||'')}}); var d=await r.json(); if(d.ok){ _guildList=d.guilds||[]; return _guildList; } }catch(e){} return []; }
-async function volandSaveGuild(g){ try{ if(!g) return; _guild=g; await fetch('/api/guild/save',{method:'POST',headers:guildHeaders(),body:JSON.stringify({data:{v:g.v,level:g.level,xp:g.xp,xpNeed:g.xpNeed,goldGoal:g.goldGoal,points:g.points,treasury:g.treasury,upgrades:g.upgrades||{},xpKills:g.xpKills||0}})}); }catch(e){} }
-function checkLevelUp(g){ var leveled=false; while((g.xp||0)>=(g.xpNeed||2000)){ g.xp=(g.xp||0)-(g.xpNeed||2000); g.level=(g.level||1)+1; g.points=(g.points||0)+1; g.xpNeed=Math.round((g.xpNeed||2000)*1.1); leveled=true; } while((g.treasury||0)>=(g.goldGoal||5000)){ g.treasury=(g.treasury||0)-(g.goldGoal||5000); g.level=(g.level||1)+1; g.points=(g.points||0)+1; g.goldGoal=Math.round((g.goldGoal||5000)*1.1); leveled=true; } if(leveled) volandSaveGuild(g); return leveled; }
-async function createGuild(){ try{ var name=(document.getElementById('guildName').value||'').trim(); var tag=(document.getElementById('guildTag').value||'').trim().toUpperCase(); var desc=(document.getElementById('guildDesc').value||'').trim(); if(name.length<3){ showLog('createLog',volandT('Название от 3 символов','Name min 3 chars'),'err'); return; } if(tag.length<2||tag.length>4){ showLog('createLog',volandT('Тег 2-4 буквы','Tag 2-4 letters'),'err'); return; } var gold=volandGetGold(); if(gold<GUILD_CREATE_COST){ showLog('createLog',volandT('Недостаточно золота: ','Not enough gold: ')+gold+'/'+GUILD_CREATE_COST,'err'); return; } var hero=activeHeroInfo(); if(!hero){ showLog('createLog',volandT('Сначала создай героя','Create hero first'),'err'); return; } volandSpendGold(GUILD_CREATE_COST); if(typeof volandPushProgress==='function') volandPushProgress(); var r=await fetch('/api/guild/create',{method:'POST',headers:guildHeaders(),body:JSON.stringify({name:name,tag:tag,emblem:selectedEmblem,desc:desc||'',heroName:hero.name,heroClass:hero.hero})}); var d=await r.json(); if(!r.ok){ showLog('createLog',d.error||'error','err'); return; } _guild=d.guild; refreshTop(); render(); }catch(e){ showLog('createLog',volandT('Ошибка: ','Error: ')+e.message,'err'); } }
-async function joinGuild(gid){ try{ var hero=activeHeroInfo(); if(!hero){ alert(volandT('Сначала создай героя','Create hero first')); return; } var r=await fetch('/api/guild/join',{method:'POST',headers:guildHeaders(),body:JSON.stringify({guildId:gid,heroName:hero.name,heroClass:hero.hero})}); var d=await r.json(); if(!r.ok){ alert(d.error||'error'); return; } _guild=d.guild; render(); }catch(e){ alert(e.message); } }
-async function leaveGuild(){ var g=_guild; if(!g) return; if(!confirm(volandT('Покинуть гильдию ','Leave guild ')+g.name+'?')) return; try{ await fetch('/api/guild/leave',{method:'POST',headers:guildHeaders(),body:JSON.stringify({})}); _guild=null; await fetchGuildList(); render(); }catch(e){} }
-function switchView(v){ activeView=v; render(); }
-async function upgradeHall(id){ try{ var g=_guild; if(!g) return; if(!g.upgrades) g.upgrades={}; var hall=HALL.find(function(h){ return h.id===id; }); var cost=hall?hall.cost:1; var lvl=g.upgrades[id]||0; if(lvl>=5){ showLog('hallLog',volandT('Максимум','Max'),'err'); return; } if((g.points||0)<cost){ showLog('hallLog',volandT('Недостаточно очков гильдии: ','Not enough guild points: ')+(g.points||0)+'/'+cost,'err'); return; } g.points=(g.points||0)-cost; g.upgrades[id]=lvl+1; await volandSaveGuild(g); refreshTop(); render(); showLog('hallLog',volandT('Улучшено: ','Upgraded: ')+id+' LVL '+(lvl+1)+' • '+volandT('Очков осталось: ','Points left: ')+g.points,'ok'); }catch(e){ showLog('hallLog',volandT('Ошибка: ','Error: ')+e.message,'err'); } }
-async function donateGold(){ try{ var inp=document.getElementById('donateInput'); var amt=parseInt(inp.value||'0',10); if(!amt||amt<=0){ showLog('bankLog',volandT('Введи сумму','Enter amount'),'err'); return; } var gold=volandGetGold(); if(gold<amt){ showLog('bankLog',volandT('Недостаточно золота: ','Not enough gold: ')+gold+'/'+amt,'err'); return; } volandSpendGold(amt); if(typeof volandPushProgress==='function') volandPushProgress(); var r=await fetch('/api/guild/donate',{method:'POST',headers:guildHeaders(),body:JSON.stringify({amount:amt,heroName:(function(){ try{ var hh=activeHeroInfo(); return hh?hh.name:''; }catch(e){ return ''; } })()})}); var d=await r.json(); if(!r.ok){ showLog('bankLog',d.error||'error','err'); return; } await fetchMyGuild(); refreshTop(); render(); showLog('bankLog',volandT('Донат: ','Donated: ')+amt+'g','ok'); }catch(e){ showLog('bankLog',volandT('Ошибка: ','Error: ')+e.message,'err'); } }
-async function sendChat(key,inputId){ try{ var inp=document.getElementById(inputId); var txt=(inp.value||'').trim(); if(!txt) return; if(key==='global'){ showLog('globalLog',volandT('Общий чат — SOON','Global chat — SOON'),'err'); return; } var hero=activeHeroInfo(); var r=await fetch('/api/guild/chat',{method:'POST',headers:guildHeaders(),body:JSON.stringify({message:txt,heroName:hero?hero.name:''})}); if(!r.ok) return; inp.value=''; await fetchMyGuild(); render(); }catch(e){} }
-function renderMembers(g){ var slots=volandGetGuildSlots(); var members=g.members||[]; var html=''; html+='<div class="m-row header"><div class="m-col-head"></div><div class="m-col-head player-head">'+volandT('ИГРОК','PLAYER')+'</div><div class="m-col-head">'+volandT('ДЕНЬ','DAY')+'</div><div class="m-col-head">'+volandT('НЕДЕЛЯ','WEEK')+'</div><div class="m-col-head">'+volandT('ВСЕГО','TOTAL')+'</div><div class="m-col-head"></div></div>'; for(var i=0;i<slots;i++){ var m=members[i]; if(m){ var heroName=(m.hero_name||'').toUpperCase(); var playerName=m.username||''; var heroInfo=''; try{ var hh=VOLAND_HEROES[m.hero_class]; if(hh) heroInfo=hh.n; }catch(e){} var isLeader=m.role==='leader'; var myName=''; try{ myName=localStorage.getItem('voland_username')||localStorage.getItem('voland_v1_username')||''; }catch(e){} var amILeader=false; try{ for(var _j=0;_j<members.length;_j++){ if(members[_j].username===myName && members[_j].role==='leader') amILeader=true; } }catch(e){} var canKick=amILeader && !isLeader && playerName!==myName; var st=m.stats||{goldDay:0,goldWeek:0,goldTotal:0,killsDay:0,killsWeek:0,killsTotal:0}; html+='<div class="m-row '+(isLeader?'leader':'')+'"><div class="m-rank">'+(i+1)+'</div><div class="m-player"><div class="m-ava"><img src="'+guildMemberIcon(m.hero_class)+'" onerror="this.style.display=\'none\'"></div><div class="m-info"><div class="m-name">'+heroName+'</div><div class="m-sub">'+playerName+' • '+(heroInfo||m.hero_class||'')+' '+(isLeader?'<span class="leader-badge">'+volandT('ЛИДЕР','LEADER')+'</span>':'')+'</div></div></div><div class="m-col"><div class="m-gold">'+(st.goldDay||0)+'g</div><div class="m-mobs">⚔ '+(st.killsDay||0)+'</div></div><div class="m-col"><div class="m-gold">'+(st.goldWeek||0)+'g</div><div class="m-mobs">⚔ '+(st.killsWeek||0)+'</div></div><div class="m-col"><div class="m-gold">'+(st.goldTotal||0)+'g</div><div class="m-mobs">⚔ '+(st.killsTotal||0)+'</div></div><div class="m-kick">'+(canKick?'<button onclick="kickMember(\''+playerName+'\')">✕</button>':'')+'</div></div>'; } else { html+='<div class="m-row empty"><div class="m-rank">'+(i+1)+'</div><div class="m-player"><div class="m-ava"><span style="font-size:16px;color:#5a6a7a">+</span></div><div class="m-info"><div class="m-name">'+volandT('ПУСТОЙ СЛОТ','EMPTY SLOT')+'</div><div class="m-sub">'+volandT('Свободно','Free')+'</div></div></div><div class="m-col"><div class="m-gold">—</div><div class="m-mobs">—</div></div><div class="m-col"><div class="m-gold">—</div><div class="m-mobs">—</div></div><div class="m-col"><div class="m-gold">—</div><div class="m-mobs">—</div></div><div class="m-kick"></div></div>'; } } return html; }
-
-function renderUpgrades(g){ var chips=volandGetGuildBonusChips(g); var chipsHtml= chips.length ? '<div class="guild-bonus-chips">'+chips.map(function(c){ var d=c.indexOf('<br>')!==-1; return '<div class="guild-bonus-chip'+(d?' guild-bonus-chip--double':'')+'">'+c+'</div>'; }).join('')+'</div>' : ''; var cards=HALL.map(function(h){ var lvl=(g.upgrades&&g.upgrades[h.id])||0; var max=lvl>=5; var cost=h.cost||1; var costText=cost===1?volandT('1 ОЧКО','1 POINT'):volandT('2 ОЧКА','2 POINTS'); var canBuy=!max&&(g.points||0)>=cost; return '<div class="hall-card '+(max?'max':'')+'"><div class="hall-icon">'+h.icon+'</div><div class="hall-name">'+volandT(h.nameRU,h.nameEN)+'</div><div class="hall-desc">'+volandT(h.descRU,h.descEN)+'</div><div class="hall-lvl">LVL '+lvl+'/5 • '+(max?volandT('МАКС','MAX'):costText)+'</div><div class="btn primary" '+(canBuy?'onclick="upgradeHall(\''+h.id+'\')"':'style="opacity:.4;pointer-events:none"')+'>'+volandT('УЛУЧШИТЬ','UPGRADE')+' • '+costText+'</div></div>'; }).join(''); return chipsHtml+'<div class="hall-grid">'+cards+'</div><div class="log" id="hallLog"></div>'; }
-function renderBank(g){ var treasury=g.treasury||0; var dons=g.donations||[]; var today=new Date().toISOString().slice(0,10); var todaySum=0, totalSum=0; dons.forEach(function(d){ totalSum+=(d.amount||0); try{ if(new Date(d.created).toISOString().slice(0,10)===today) todaySum+=(d.amount||0); }catch(e){} }); var hist=dons.slice(-20).reverse().map(function(d){ var dt=''; try{ dt=new Date(d.created).toLocaleDateString(); }catch(e){} return '<div class="donate-item"><span>'+((d.hero_name||d.username||'').toUpperCase())+' • '+dt+'</span><b style="color:#d0b040">+'+(d.amount||0)+'g</b></div>'; }).join(''); if(!hist) hist='<div style="font:400 9px \'JetBrains Mono\',monospace;color:#8a9aaa;text-align:center">'+volandT('Пока нет донатов','No donations yet')+'</div>'; return '<div class="bank-wrap"><div class="bank-top"><div class="bank-stat"><div class="bank-stat-label">'+volandT('КАЗНА','TREASURY')+'</div><div class="bank-stat-value">'+treasury+'g</div></div><div class="bank-stat"><div class="bank-stat-label">'+volandT('СЕГОДНЯ','TODAY')+'</div><div class="bank-stat-value">'+todaySum+'g</div></div><div class="bank-stat"><div class="bank-stat-label">'+volandT('ВСЕГО','TOTAL')+'</div><div class="bank-stat-value">'+totalSum+'g</div></div></div><div class="donate-row"><input id="donateInput" type="number" min="1" placeholder="'+volandT('Сумма доната','Donate amount')+'"><div class="btn primary" onclick="donateGold()">'+volandT('DONATE','DONATE')+'</div></div><div class="log" id="bankLog"></div><div style="font:700 8px \'JetBrains Mono\',monospace;letter-spacing:.15em;color:#8a9aaa">'+volandT('ИСТОРИЯ ДОНАТОВ','DONATION HISTORY')+'</div><div class="donate-list">'+hist+'</div></div>'; }
-
-function renderOnline(g){ var members=g.members||[]; var html=''; members.forEach(function(m){ html+='<div class="online-row"><span class="online-dot"></span><div class="m-ava"><img src="'+guildMemberIcon(m.hero_class)+'" onerror="this.style.display=\'none\'"></div><div class="m-info"><div class="m-name">'+(m.hero_name||'').toUpperCase()+'</div><div class="m-sub">'+(m.username||'')+' • '+volandT('В ГИЛЬДИИ','IN GUILD')+'</div></div><span style="font:700 7px \'JetBrains Mono\',monospace;color:#3ad080">● '+volandT('ОНЛАЙН','ONLINE')+'</span></div>'; }); if(!members.length) html='<div class="online-row"><span>'+volandT('Нет участников','No members')+'</span></div>'; return '<div class="online-list">'+html+'</div>'; }
-function renderChats(g){ var gc=g.chat||[]; if(!gc.length) gc=[{username:'SYS',message:volandT('Добро пожаловать в гильдию','Welcome to the guild')}]; var gHtml=gc.map(function(m){ var who=(m.hero_name||m.username||'SYS').toUpperCase(); return '<div class="chat-msg '+(who==='SYS'?'sys':'')+'"><b>'+who+'</b> • '+(m.message||m.text||'')+'</div>'; }).join(''); var glHtml='<div class="chat-msg sys"><b>SYS</b> • '+volandT('Глобальный чат — SOON','Global chat — SOON')+'</div>'; return {guild:gHtml,global:glHtml}; }
-function topBoxesHTML(slots,upDone,treasury){ var cnt=(_guild&&_guild.members)?_guild.members.length:0; return `<div class="top-boxes-header"><div class="top-box mini ${activeView==='members'?'active':''}" onclick="switchView('members')"><div class="top-box-icon">👥</div><div class="top-box-info"><div class="top-box-label">${volandT('УЧАСТНИКИ','MEMBERS')}</div><div class="top-box-value">${cnt}/${slots}</div><div class="top-box-sub">${volandT('Нажми — список','Tap — list')}</div></div></div><div class="top-box mini ${activeView==='upgrades'?'active':''}" onclick="switchView('upgrades')"><div class="top-box-icon">⚒️</div><div class="top-box-info"><div class="top-box-label">${volandT('УЛУЧШЕНИЯ','UPGRADES')}</div><div class="top-box-value">${upDone}/60</div><div class="top-box-sub">${volandT('Нажми — улучшения','Tap — upgrades')}</div></div></div><div class="top-box mini ${activeView==='bank'?'active':''}" onclick="switchView('bank')"><div class="top-box-icon">💰</div><div class="top-box-info"><div class="top-box-label">${volandT('БАНК','BANK')}</div><div class="top-box-value">${treasury}g</div><div class="top-box-sub">${volandT('Нажми — донат','Tap — donate')}</div></div></div><div class="top-box mini ${activeView==='online'?'active':''}" onclick="switchView('online')"><div class="top-box-icon">🟢</div><div class="top-box-info"><div class="top-box-label">${volandT('ОНЛАЙН','ONLINE')}</div><div class="top-box-value">${cnt} ${volandT('ОНЛАЙН','ONLINE')}</div><div class="top-box-sub">${volandT('Нажми — кто онлайн','Tap — who is online')}</div></div></div></div>`; }
+// Страница 14 тонкий клиент. Вся логика на сервере в page14.js.
+// Страница только показывает готовое и шлет действие.
+// Внешний вид не меняем, меняем только то, кто считает.
+function getUsername(){
+  try{
+    var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
+    if(u) return u;
+  }catch(e){}
+  try{
+    var keys = ['voland_user','voland_username','voland_name','username','user','voland_account'];
+    for(var i=0;i<keys.length;i++){
+      var v = localStorage.getItem(keys[i]) || '';
+      if(v) return v;
+    }
+  }catch(e){}
+  return '';
+}
+function getToken(){
+  try{
+    var keys = ['voland_token','token','volandToken'];
+    for(var i=0;i<keys.length;i++){
+      var v = localStorage.getItem(keys[i]) || '';
+      if(v) return v;
+    }
+  }catch(e){}
+  return '';
+}
+var USERNAME = getUsername();
+var TOKEN = getToken();
+if(!USERNAME || !TOKEN){
+  window.location.href = './index.html';
+}
+function txtRu(ru, en){
+  try{ if(typeof volandT === 'function') return volandT(ru, en); }catch(e){}
+  return ru;
+}
+function getLang(){
+  try{ if(typeof volandGetLang === 'function') return volandGetLang(); }catch(e){}
+  try{ return localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru'; }catch(e){ return 'ru'; }
+}
+var serverState = null;
+var selectedEmblemIdx = 0;
+var activeView = 'members';
+async function loadFromServer(){
+  var url = '/api/page14?user=' + encodeURIComponent(USERNAME) + '&token=' + encodeURIComponent(TOKEN);
+  var res = await fetch(url, { method: 'GET', headers: { 'Content-Type': 'application/json' } });
+  var json = await res.json().catch(function(){ return {}; });
+  if(!json || !json.ok){
+    if(json && json.error) throw new Error(json.error);
+    throw new Error('Ошибка загрузки');
+  }
+  serverState = json;
+  return json;
+}
+async function callPage14(path, body){
+  var payload = Object.assign({ username: USERNAME, token: TOKEN }, body || {});
+  var res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  var json = await res.json().catch(function(){ return {}; });
+  if(json && json.state) serverState = json.state;
+  return json;
+}
+function refreshTop(){
+  try{
+    var gl = document.getElementById('goldLabel');
+    if(gl) gl.textContent = txtRu('ЗОЛОТО:','GOLD:');
+    var rl = document.getElementById('resLabel');
+    if(rl) rl.textContent = txtRu('РЕС:','RES:');
+    var goldEl = document.getElementById('goldDisplay');
+    if(goldEl && serverState) goldEl.textContent = serverState.gold || 0;
+    var resEl = document.getElementById('resDisplay');
+    if(resEl && serverState) resEl.textContent = serverState.totalResources || 0;
+  }catch(e){}
+}
+function selectEmblem(idx){
+  selectedEmblemIdx = idx;
+  document.querySelectorAll('.emblem-opt').forEach(function(el, i){ el.classList.toggle('selected', i === idx); });
+}
+function showLog(id, msg, cls){
+  try{
+    var el = document.getElementById(id);
+    if(el){ el.textContent = msg; el.className = 'log ' + (cls || ''); }
+  }catch(e){}
+}
+async function createGuild(){
+  try{
+    var name = (document.getElementById('guildName').value || '').trim();
+    var tag = (document.getElementById('guildTag').value || '').trim().toUpperCase();
+    var desc = (document.getElementById('guildDesc').value || '').trim();
+    if(name.length < 3){ showLog('createLog', txtRu('Название от 3 символов','Name min 3 chars'), 'err'); return; }
+    if(tag.length < 2 || tag.length > 4){ showLog('createLog', txtRu('Тег 2-4 буквы','Tag 2-4 letters'), 'err'); return; }
+    var d = await callPage14('/api/page14/create', { name: name, tag: tag, desc: desc, emblemIdx: selectedEmblemIdx });
+    if(!d || !d.ok){ showLog('createLog', (d && d.error) || 'error', 'err'); return; }
+    refreshTop();
+    render();
+  }catch(e){ showLog('createLog', txtRu('Ошибка: ','Error: ') + e.message, 'err'); }
+}
+async function joinGuild(gid){
+  try{
+    var d = await callPage14('/api/page14/join', { guildId: gid });
+    if(!d || !d.ok){ alert((d && d.error) || 'error'); return; }
+    if(d.pending){ alert(txtRu('Заявка отправлена, жди лидера','Request sent, wait for leader')); }
+    render();
+  }catch(e){ alert(e.message); }
+}
+async function approveGuild(uname){
+  try{
+    var d = await callPage14('/api/page14/approve', { targetUsername: uname });
+    if(!d || !d.ok){ alert((d && d.error) || 'error'); return; }
+    render();
+  }catch(e){ alert(e.message); }
+}
+async function declineGuild(uname){
+  try{
+    var d = await callPage14('/api/page14/decline', { targetUsername: uname });
+    if(!d || !d.ok){ alert((d && d.error) || 'error'); return; }
+    render();
+  }catch(e){ alert(e.message); }
+}
+async function kickMember(uname){
+  if(!confirm(txtRu('Выгнать ','Kick ') + uname + '?')) return;
+  try{
+    var d = await callPage14('/api/page14/kick', { targetUsername: uname });
+    if(!d || !d.ok){ alert((d && d.error) || 'error'); return; }
+    render();
+  }catch(e){ alert(e.message); }
+}
+async function leaveGuild(){
+  var g = serverState && serverState.guild;
+  if(!g) return;
+  if(!confirm(txtRu('Покинуть гильдию ','Leave guild ') + g.name + '?')) return;
+  try{
+    await callPage14('/api/page14/leave', {});
+    render();
+  }catch(e){}
+}
+function switchView(v){ activeView = v; render(); }
+async function upgradeHall(id){
+  try{
+    var d = await callPage14('/api/page14/upgradeHall', { hallId: id });
+    if(!d || !d.ok){ showLog('hallLog', (d && d.error) || 'error', 'err'); return; }
+    refreshTop();
+    render();
+    showLog('hallLog', txtRu('Улучшено: ','Upgraded: ') + id + ' LVL ' + (d.lvl || '') + ' • ' + txtRu('Очков осталось: ','Points left: ') + (d.points != null ? d.points : ''), 'ok');
+  }catch(e){ showLog('hallLog', txtRu('Ошибка: ','Error: ') + e.message, 'err'); }
+}
+async function donateGold(){
+  try{
+    var inp = document.getElementById('donateInput');
+    var amt = parseInt(inp.value || '0', 10);
+    if(!amt || amt <= 0){ showLog('bankLog', txtRu('Введи сумму','Enter amount'), 'err'); return; }
+    var d = await callPage14('/api/page14/donate', { amount: amt });
+    if(!d || !d.ok){ showLog('bankLog', (d && d.error) || 'error', 'err'); return; }
+    refreshTop();
+    render();
+    showLog('bankLog', txtRu('Донат: ','Donated: ') + amt + 'g', 'ok');
+  }catch(e){ showLog('bankLog', txtRu('Ошибка: ','Error: ') + e.message, 'err'); }
+}
+async function sendChat(key, inputId){
+  try{
+    var inp = document.getElementById(inputId);
+    var txt = (inp.value || '').trim();
+    if(!txt) return;
+    if(key === 'global'){ return; }
+    var d = await callPage14('/api/page14/chat', { message: txt });
+    if(!d || !d.ok) return;
+    inp.value = '';
+    render();
+  }catch(e){}
+}
+function renderPending(g){
+  var pending = (g && g.pending) || [];
+  if(!pending.length) return '';
+  var html = '<div style="padding:10px;background:rgba(74,154,255,.12);border:1px solid #4a9aff;border-radius:10px;margin:10px"><div style="font-weight:700;margin-bottom:8px">' + txtRu('ЗАЯВКИ В ГИЛЬДИЮ','GUILD REQUESTS') + '</div>';
+  pending.forEach(function(pr){
+    var uname = pr.username || '';
+    var hname = pr.hero_name || '';
+    html += '<div style="display:flex;gap:8px;align-items:center;padding:4px 0"><span style="flex:1">' + hname + ' (' + uname + ')</span><button onclick="approveGuild(\'' + uname + '\')" style="padding:6px 10px;background:#e6d5a0;border:none;border-radius:6px;font-weight:800;cursor:pointer">' + txtRu('ПРИНЯТЬ','ACCEPT') + '</button><button onclick="declineGuild(\'' + uname + '\')" style="padding:6px 10px;background:#1a242f;color:#d8d2b8;border:1px solid #2a3a4a;border-radius:6px;cursor:pointer">' + txtRu('ОТКЛОНИТЬ','DECLINE') + '</button></div>';
+  });
+  html += '</div>';
+  return html;
+}
+function renderMembers(g){
+  var slots = g.slots || 20;
+  var members = g.members || [];
+  var html = '';
+  html += renderPending(g);
+  html += '<div class="m-row header"><div class="m-col-head"></div><div class="m-col-head player-head">' + txtRu('ИГРОК','PLAYER') + '</div><div class="m-col-head">' + txtRu('ДЕНЬ','DAY') + '</div><div class="m-col-head">' + txtRu('НЕДЕЛЯ','WEEK') + '</div><div class="m-col-head">' + txtRu('ВСЕГО','TOTAL') + '</div><div class="m-col-head"></div></div>';
+  var amILeader = false;
+  try{ for(var j=0;j<members.length;j++){ if(members[j].username === USERNAME && members[j].role === 'leader') amILeader = true; } }catch(e){}
+  for(var i=0;i<slots;i++){
+    var m = members[i];
+    if(m){
+      var heroName = (m.hero_name || '').toUpperCase();
+      var playerName = m.username || '';
+      var heroInfo = m.heroDisplay || m.hero_class || '';
+      var isLeader = m.isLeader || m.role === 'leader';
+      var canKick = amILeader && !isLeader && playerName !== USERNAME;
+      var st = m.stats || {};
+      html += '<div class="m-row ' + (isLeader ? 'leader' : '') + '"><div class="m-rank">' + (i+1) + '</div><div class="m-player"><div class="m-ava"><img src="' + (m.icon || '') + '" onerror="this.style.display=\'none\'"></div><div class="m-info"><div class="m-name">' + heroName + '</div><div class="m-sub">' + playerName + ' • ' + heroInfo + ' ' + (isLeader ? '<span class="leader-badge">' + txtRu('ЛИДЕР','LEADER') + '</span>' : '') + '</div></div></div><div class="m-col"><div class="m-gold">' + (st.goldDay || 0) + 'g</div><div class="m-mobs">⚔ ' + (st.killsDay || 0) + '</div></div><div class="m-col"><div class="m-gold">' + (st.goldWeek || 0) + 'g</div><div class="m-mobs">⚔ ' + (st.killsWeek || 0) + '</div></div><div class="m-col"><div class="m-gold">' + (st.goldTotal || 0) + 'g</div><div class="m-mobs">⚔ ' + (st.killsTotal || 0) + '</div></div><div class="m-kick">' + (canKick ? '<button onclick="kickMember(\'' + playerName + '\')">✕</button>' : '') + '</div></div>';
+    } else {
+      html += '<div class="m-row empty"><div class="m-rank">' + (i+1) + '</div><div class="m-player"><div class="m-ava"><span style="font-size:16px;color:#5a6a7a">+</span></div><div class="m-info"><div class="m-name">' + txtRu('ПУСТОЙ СЛОТ','EMPTY SLOT') + '</div><div class="m-sub">' + txtRu('Свободно','Free') + '</div></div></div><div class="m-col"><div class="m-gold">—</div><div class="m-mobs">—</div></div><div class="m-col"><div class="m-gold">—</div><div class="m-mobs">—</div></div><div class="m-col"><div class="m-gold">—</div><div class="m-mobs">—</div></div><div class="m-kick"></div></div>';
+    }
+  }
+  return html;
+}
+function renderUpgrades(g){
+  var chips = g.bonusChips || [];
+  var isEn = getLang() === 'en';
+  var chipsHtml = chips.length ? '<div class="guild-bonus-chips">' + chips.map(function(c){ var txt = isEn ? (c.textEn || c.text) : (c.text || c.textEn); return '<div class="guild-bonus-chip' + (c.double ? ' guild-bonus-chip--double' : '') + '">' + txt + '</div>'; }).join('') + '</div>' : '';
+  var cards = (g.hall || []).map(function(h){
+    var lvl = h.lvl || 0;
+    var max = h.max;
+    var costText = (h.cost === 1 ? txtRu('1 ОЧКО','1 POINT') : txtRu('2 ОЧКА','2 POINTS'));
+    var canBuy = h.canBuy;
+    return '<div class="hall-card ' + (max ? 'max' : '') + '"><div class="hall-icon">' + h.icon + '</div><div class="hall-name">' + (isEn ? h.nameEN : h.nameRU) + '</div><div class="hall-desc">' + (isEn ? h.descEN : h.descRU) + '</div><div class="hall-lvl">LVL ' + lvl + '/5 • ' + (max ? txtRu('МАКС','MAX') : costText) + '</div><div class="btn primary" ' + (canBuy ? 'onclick="upgradeHall(\'' + h.id + '\')"' : 'style="opacity:.4;pointer-events:none"') + '>' + txtRu('УЛУЧШИТЬ','UPGRADE') + ' • ' + costText + '</div></div>';
+  }).join('');
+  return chipsHtml + '<div class="hall-grid">' + cards + '</div><div class="log" id="hallLog"></div>';
+}
+function renderBank(g){
+  var treasury = g.treasury || 0;
+  var dons = g.donations || [];
+  var hist = dons.map(function(d){ return '<div class="donate-item"><span>' + (d.hero_name || '') + ' • ' + (d.date || '') + '</span><b style="color:#d0b040">+' + (d.amount || 0) + 'g</b></div>'; }).join('');
+  if(!hist) hist = '<div style="font:400 9px JetBrains Mono,monospace;color:#8a9aaa;text-align:center">' + txtRu('Пока нет донатов','No donations yet') + '</div>';
+  return '<div class="bank-wrap"><div class="bank-top"><div class="bank-stat"><div class="bank-stat-label">' + txtRu('КАЗНА','TREASURY') + '</div><div class="bank-stat-value">' + treasury + 'g</div></div><div class="bank-stat"><div class="bank-stat-label">' + txtRu('СЕГОДНЯ','TODAY') + '</div><div class="bank-stat-value">' + (g.todaySum || 0) + 'g</div></div><div class="bank-stat"><div class="bank-stat-label">' + txtRu('ВСЕГО','TOTAL') + '</div><div class="bank-stat-value">' + (g.totalSum || 0) + 'g</div></div></div><div class="donate-row"><input id="donateInput" type="number" min="1" placeholder="' + txtRu('Сумма доната','Donate amount') + '"><div class="btn primary" onclick="donateGold()">' + txtRu('ДОНАТ','DONATE') + '</div></div><div class="log" id="bankLog"></div><div style="font:700 8px JetBrains Mono,monospace;letter-spacing:.15em;color:#8a9aaa">' + txtRu('ИСТОРИЯ ДОНАТОВ','DONATION HISTORY') + '</div><div class="donate-list">' + hist + '</div></div>';
+}
+function renderOnline(g){
+  var members = g.members || [];
+  var html = '';
+  members.forEach(function(m){
+    html += '<div class="online-row"><span class="online-dot"></span><div class="m-ava"><img src="' + (m.icon || '') + '" onerror="this.style.display=\'none\'"></div><div class="m-info"><div class="m-name">' + (m.hero_name || '').toUpperCase() + '</div><div class="m-sub">' + (m.username || '') + ' • ' + txtRu('В ГИЛЬДИИ','IN GUILD') + '</div></div><span style="font:700 7px JetBrains Mono,monospace;color:#3ad080">● ' + txtRu('ОНЛАЙН','ONLINE') + '</span></div>';
+  });
+  if(!members.length) html = '<div class="online-row"><span>' + txtRu('Нет участников','No members') + '</span></div>';
+  return '<div class="online-list">' + html + '</div>';
+}
+function renderChats(g){
+  var gc = g.chat || [];
+  if(!gc.length) gc = [{ hero_name:'SYS', message: txtRu('Добро пожаловать в гильдию','Welcome to the guild') }];
+  var gHtml = gc.map(function(m){ var who = (m.hero_name || m.username || 'SYS').toUpperCase(); return '<div class="chat-msg ' + (who === 'SYS' ? 'sys' : '') + '"><b>' + who + '</b> • ' + (m.message || '') + '</div>'; }).join('');
+  var glHtml = '<div class="chat-msg sys"><b>SYS</b> • ' + txtRu('Глобальный чат, СКОРО','Global chat, SOON') + '</div>';
+  return { guild: gHtml, global: glHtml };
+}
+function topBoxesHTML(g){
+  var slots = g.slots || 20;
+  var upDone = g.upDone || 0;
+  var treasury = g.treasury || 0;
+  var cnt = g.memberCount || (g.members || []).length;
+  return '<div class="top-boxes-header"><div class="top-box mini ' + (activeView === 'members' ? 'active' : '') + '" onclick="switchView(\'members\')"><div class="top-box-icon">👥</div><div class="top-box-info"><div class="top-box-label">' + txtRu('УЧАСТНИКИ','MEMBERS') + '</div><div class="top-box-value">' + cnt + '/' + slots + '</div><div class="top-box-sub">' + txtRu('Нажми, список','Tap, list') + '</div></div></div><div class="top-box mini ' + (activeView === 'upgrades' ? 'active' : '') + '" onclick="switchView(\'upgrades\')"><div class="top-box-icon">⚒</div><div class="top-box-info"><div class="top-box-label">' + txtRu('УЛУЧШЕНИЯ','UPGRADES') + '</div><div class="top-box-value">' + upDone + '/60</div><div class="top-box-sub">' + txtRu('Нажми, улучшения','Tap, upgrades') + '</div></div></div><div class="top-box mini ' + (activeView === 'bank' ? 'active' : '') + '" onclick="switchView(\'bank\')"><div class="top-box-icon">💰</div><div class="top-box-info"><div class="top-box-label">' + txtRu('БАНК','BANK') + '</div><div class="top-box-value">' + treasury + 'g</div><div class="top-box-sub">' + txtRu('Нажми, донат','Tap, donate') + '</div></div></div><div class="top-box mini ' + (activeView === 'online' ? 'active' : '') + '" onclick="switchView(\'online\')"><div class="top-box-icon">🟢</div><div class="top-box-info"><div class="top-box-label">' + txtRu('ОНЛАЙН','ONLINE') + '</div><div class="top-box-value">' + cnt + ' ' + txtRu('ОНЛАЙН','ONLINE') + '</div><div class="top-box-sub">' + txtRu('Нажми, кто онлайн','Tap, who is online') + '</div></div></div></div>';
+}
 function render(){
   refreshTop();
-  var g=_guild;
-  var el=document.getElementById('guildContent');
+  if(!serverState) return;
+  var g = serverState.guild;
+  var el = document.getElementById('guildContent');
+  if(!el) return;
   if(!g){
-    var listHtml='';
-    if(_guildList && _guildList.length){
-      listHtml='<div style="margin-top:16px"><div style="font:700 9px \'JetBrains Mono\',monospace;letter-spacing:.15em;color:#e6d5a0;margin-bottom:8px">'+volandT('ЕСТЬ ГИЛЬДИИ — ВСТУПИТЬ','JOIN A GUILD')+'</div>'+_guildList.map(function(gg){ return '<div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid #2a3a4a;border-radius:10px;padding:10px;margin-bottom:8px"><img src="'+(gg.emblem||EMBLEMS[0])+'" style="width:36px;height:36px;border-radius:8px;object-fit:cover"><div style="flex:1;min-width:0"><div style="font:900 13px \'Cinzel Decorative\',serif;color:#e6d5a0">'+(gg.name||'').toUpperCase()+' ['+(gg.tag||'')+']</div><div style="font:400 8px \'JetBrains Mono\',monospace;color:#8a9aaa">'+volandT('Участники: ','Members: ')+gg.member_count+' • '+volandT('Лидер: ','Leader: ')+(gg.leader_name||'')+'</div></div><div class="btn primary sm" onclick="joinGuild('+gg.id+')">'+volandT('ВСТУПИТЬ','JOIN')+'</div></div>'; }).join('')+'</div>';
+    var list = serverState.guildList || [];
+    var emblems = serverState.emblems || [];
+    var createCost = serverState.createCost || 1000;
+    var listHtml = '';
+    if(list && list.length){
+      listHtml = '<div style="margin-top:16px"><div style="font:700 9px JetBrains Mono,monospace;letter-spacing:.15em;color:#e6d5a0;margin-bottom:8px">' + txtRu('ЕСТЬ ГИЛЬДИИ, ВСТУПИТЬ','JOIN A GUILD') + '</div>' + list.map(function(gg){ return '<div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid #2a3a4a;border-radius:10px;padding:10px;margin-bottom:8px"><img src="' + (gg.emblem || emblems[0]) + '" style="width:36px;height:36px;border-radius:8px;object-fit:cover"><div style="flex:1;min-width:0"><div style="font:900 13px Cinzel Decorative,serif;color:#e6d5a0">' + (gg.name || '').toUpperCase() + ' [' + (gg.tag || '') + ']</div><div style="font:400 8px JetBrains Mono,monospace;color:#8a9aaa">' + txtRu('Участники: ','Members: ') + gg.member_count + ' • ' + txtRu('Лидер: ','Leader: ') + (gg.leader_name || '') + '</div></div><div class="btn primary sm" onclick="joinGuild(\'' + gg.id + '\')">' + txtRu('ВСТУПИТЬ','JOIN') + '</div></div>'; }).join('') + '</div>';
     } else {
-      listHtml='<div style="margin-top:16px;font:400 8px \'JetBrains Mono\',monospace;color:#8a9aaa;text-align:center">'+volandT('Пока нет гильдий — создай первую','No guilds yet — create the first')+'</div>';
+      listHtml = '<div style="margin-top:16px;font:400 8px JetBrains Mono,monospace;color:#8a9aaa;text-align:center">' + txtRu('Пока нет гильдий, создай первую','No guilds yet, create the first') + '</div>';
     }
-    el.innerHTML='<div style="flex:1;display:flex;overflow:auto;padding:20px"><div class="card"><div class="card-title">'+volandT('СОЗДАТЬ ГИЛЬДИЮ','CREATE GUILD')+'</div><div style="font:400 9px \'JetBrains Mono\',monospace;color:#8a9aaa;text-align:center;line-height:1.6">'+volandT('Пока ты один. Создай гильдию — друзья увидят её в списке и вступят.','You are alone for now. Create a guild — friends will see it in the list and join.')+'</div><input class="input" id="guildName" placeholder="'+volandT('Название гильдии','Guild name')+'" maxlength="24"><input class="input" id="guildTag" placeholder="'+volandT('Тег 2-4 буквы, напр. VLND','Tag 2-4 letters, e.g. VLND')+'" maxlength="4" style="text-transform:uppercase"><div class="emblem-grid">'+EMBLEMS.map(function(e,i){ return '<div class="emblem-opt '+(i===0?'selected':'')+'" onclick="selectEmblem('+i+')"><img src="'+e+'" onerror="this.style.display=\'none\'"></div>'; }).join('')+'</div><input class="input" id="guildDesc" placeholder="'+volandT('Описание (необязательно)','Description (optional)')+'" maxlength="80"><div class="btn primary" onclick="createGuild()">'+volandT('СОЗДАТЬ ГИЛЬДИЮ • ','CREATE GUILD • ')+GUILD_CREATE_COST+'g</div><div class="log" id="createLog"></div>'+listHtml+'</div></div>';
+    el.innerHTML = '<div style="flex:1;display:flex;overflow:auto;padding:20px"><div class="card"><div class="card-title">' + txtRu('СОЗДАТЬ ГИЛЬДИЮ','CREATE GUILD') + '</div><div style="font:400 9px JetBrains Mono,monospace;color:#8a9aaa;text-align:center;line-height:1.6">' + txtRu('Пока ты один. Создай гильдию, друзья увидят ее в списке и вступят.','You are alone for now. Create a guild, friends will see it in the list and join.') + '</div><input class="input" id="guildName" placeholder="' + txtRu('Название гильдии','Guild name') + '" maxlength="24"><input class="input" id="guildTag" placeholder="' + txtRu('Тег 2-4 буквы, напр. VLND','Tag 2-4 letters, e.g. VLND') + '" maxlength="4" style="text-transform:uppercase"><div class="emblem-grid">' + emblems.map(function(e, i){ return '<div class="emblem-opt ' + (i === 0 ? 'selected' : '') + '" onclick="selectEmblem(' + i + ')"><img src="' + e + '" onerror="this.style.display=\'none\'"></div>'; }).join('') + '</div><input class="input" id="guildDesc" placeholder="' + txtRu('Описание (необязательно)','Description (optional)') + '" maxlength="80"><div class="btn primary" onclick="createGuild()">' + txtRu('СОЗДАТЬ ГИЛЬДИЮ • ','CREATE GUILD • ') + createCost + 'g</div><div class="log" id="createLog"></div>' + listHtml + '</div></div>';
     return;
   }
-  var xp=g.xp||0; var xpNeed=g.xpNeed||2000; var xpPct=Math.min(100,Math.round(xp/xpNeed*100)); var goldGoal=g.goldGoal||5000; var treasury=g.treasury||0; var goldPct=Math.min(100,Math.round(treasury/goldGoal*100)); var chats=renderChats(g); var slots=volandGetGuildSlots(); var upDone=volandGetUpgradesDone(); var bigHead='', bigBody=''; if(activeView==='members'){ bigHead='<span>'+volandT('УЧАСТНИКИ ГИЛЬДИИ','GUILD MEMBERS')+'</span><span>'+(g.members||[]).length+'/'+slots+'</span>'; bigBody=renderMembers(g); } else if(activeView==='upgrades'){ bigHead='<span>'+volandT('УЛУЧШЕНИЯ','UPGRADES')+'</span><span>'+volandT('ОЧКИ: ','POINTS: ')+(g.points||0)+' • '+upDone+'/60</span>'; bigBody=renderUpgrades(g); } else if(activeView==='bank'){ bigHead='<span>'+volandT('БАНК','BANK')+'</span><span>'+treasury+'g</span>'; bigBody=renderBank(g); } else { bigHead='<span>'+volandT('ОНЛАЙН','ONLINE')+'</span><span>'+(g.members||[]).length+' '+volandT('ОНЛАЙН','ONLINE')+'</span>'; bigBody=renderOnline(g); } el.innerHTML='<div class="guild-header"><div class="guild-emblem"><img src="'+(g.emblem||EMBLEMS[0])+'" onerror="this.style.display=\'none\'"></div><div class="guild-meta"><div class="guild-name">'+(g.name||'').toUpperCase()+'</div><div class="guild-line2"><span class="guild-tag"><span class="bracket">[</span><span class="tag-name">'+g.tag+'</span><span class="bracket">]</span></span><span>LVL <b>'+(g.level||1)+'</b></span><span>'+volandT('УЧАСТНИКИ: ','MEMBERS: ')+'<b>'+(g.members||[]).length+'/'+slots+'</b></span><span>'+volandT('СОЗДАНА ','CREATED ')+new Date(g.created).toLocaleDateString()+'</span></div><div class="guild-desc">'+(g.desc||'')+'</div></div>'+topBoxesHTML(slots,upDone,treasury)+'<div class="header-actions"><div class="btn sm danger" onclick="leaveGuild()">'+volandT('ПОКИНУТЬ','LEAVE')+'</div></div></div><div class="bars"><div class="bar-box"><div class="bar-label"><span>XP • '+volandT('ОПЫТ ГИЛЬДИИ','GUILD XP')+'</span><b>'+xp+' / '+xpNeed+' • '+xpPct+'%</b></div><div class="bar-track"><div class="bar-fill xp" style="width:'+xpPct+'%"></div></div></div><div class="bar-box"><div class="bar-label"><span>GOLD • '+volandT('КАЗНА','TREASURY')+'</span><b>'+treasury+'g / '+goldGoal+'g • '+goldPct+'%</b></div><div class="bar-track"><div class="bar-fill" style="width:'+goldPct+'%"></div></div></div></div><div class="main-row"><div class="big-window"><div class="big-head">'+bigHead+'</div><div class="big-body">'+bigBody+'</div></div><div class="chat"><div class="chat-head"><span>'+volandT('ЧАТ ГИЛЬДИИ','GUILD CHAT')+'</span><span class="chat-status">'+volandT('ОНЛАЙН','ONLINE')+'</span></div><div class="chat-body">'+chats.guild+'</div><div class="chat-input"><input id="guildChatInput" placeholder="'+volandT('Написать в гильдию...','Write to guild...')+'" onkeydown="if(event.key===\'Enter\') sendChat(\'guild\',\'guildChatInput\')"><div class="btn primary sm" onclick="sendChat(\'guild\',\'guildChatInput\')">'+volandT('ОТПРАВИТЬ','SEND')+'</div></div></div><div class="chat global"><div class="chat-head"><span>'+volandT('ОБЩИЙ ЧАТ','GLOBAL CHAT')+'</span><span class="chat-status soon">SOON</span></div><div class="chat-body">'+chats.global+'</div><div class="chat-input"><input id="globalChatInput" placeholder="'+volandT('Общий чат — SOON...','Global chat — SOON...')+'" onkeydown="if(event.key===\'Enter\') sendChat(\'global\',\'globalChatInput\')"><div class="btn sm" onclick="sendChat(\'global\',\'globalChatInput\')">'+volandT('ОТПРАВИТЬ','SEND')+'</div></div></div></div>';
+  var xp = g.xp || 0;
+  var xpNeed = g.xpNeed || 2000;
+  var xpPct = g.xpPct || 0;
+  var goldGoal = g.goldGoal || 5000;
+  var treasury = g.treasury || 0;
+  var goldPct = g.goldPct || 0;
+  var chats = renderChats(g);
+  var slots = g.slots || 20;
+  var upDone = g.upDone || 0;
+  var bigHead = '', bigBody = '';
+  if(activeView === 'members'){ bigHead = '<span>' + txtRu('УЧАСТНИКИ ГИЛЬДИИ','GUILD MEMBERS') + '</span><span>' + (g.members || []).length + '/' + slots + '</span>'; bigBody = renderMembers(g); }
+  else if(activeView === 'upgrades'){ bigHead = '<span>' + txtRu('УЛУЧШЕНИЯ','UPGRADES') + '</span><span>' + txtRu('ОЧКИ: ','POINTS: ') + (g.points || 0) + ' • ' + upDone + '/60</span>'; bigBody = renderUpgrades(g); }
+  else if(activeView === 'bank'){ bigHead = '<span>' + txtRu('БАНК','BANK') + '</span><span>' + treasury + 'g</span>'; bigBody = renderBank(g); }
+  else { bigHead = '<span>' + txtRu('ОНЛАЙН','ONLINE') + '</span><span>' + (g.members || []).length + ' ' + txtRu('ОНЛАЙН','ONLINE') + '</span>'; bigBody = renderOnline(g); }
+  el.innerHTML = '<div class="guild-header"><div class="guild-emblem"><img src="' + (g.emblem || (serverState.emblems && serverState.emblems[0])) + '" onerror="this.style.display=\'none\'"></div><div class="guild-meta"><div class="guild-name">' + (g.name || '').toUpperCase() + '</div><div class="guild-line2"><span class="guild-tag"><span class="bracket">[</span><span class="tag-name">' + g.tag + '</span><span class="bracket">]</span></span><span>LVL <b>' + (g.level || 1) + '</b></span><span>' + txtRu('УЧАСТНИКИ: ','MEMBERS: ') + '<b>' + (g.members || []).length + '/' + slots + '</b></span><span>' + txtRu('СОЗДАНА ','CREATED ') + (g.createdStr || '') + '</span></div><div class="guild-desc">' + (g.desc || '') + '</div></div>' + topBoxesHTML(g) + '<div class="header-actions"><div class="btn sm danger" onclick="leaveGuild()">' + txtRu('ПОКИНУТЬ','LEAVE') + '</div></div></div><div class="bars"><div class="bar-box"><div class="bar-label"><span>XP • ' + txtRu('ОПЫТ ГИЛЬДИИ','GUILD XP') + '</span><b>' + xp + ' / ' + xpNeed + ' • ' + xpPct + '%</b></div><div class="bar-track"><div class="bar-fill xp" style="width:' + xpPct + '%"></div></div></div><div class="bar-box"><div class="bar-label"><span>GOLD • ' + txtRu('КАЗНА','TREASURY') + '</span><b>' + treasury + 'g / ' + goldGoal + 'g • ' + goldPct + '%</b></div><div class="bar-track"><div class="bar-fill" style="width:' + goldPct + '%"></div></div></div></div><div class="main-row"><div class="big-window"><div class="big-head">' + bigHead + '</div><div class="big-body">' + bigBody + '</div></div><div class="chat"><div class="chat-head"><span>' + txtRu('ЧАТ ГИЛЬДИИ','GUILD CHAT') + '</span><span class="chat-status">' + txtRu('ОНЛАЙН','ONLINE') + '</span></div><div class="chat-body">' + chats.guild + '</div><div class="chat-input"><input id="guildChatInput" placeholder="' + txtRu('Написать в гильдию...','Write to guild...') + '" onkeydown="if(event.key===\'Enter\') sendChat(\'guild\',\'guildChatInput\')"><div class="btn primary sm" onclick="sendChat(\'guild\',\'guildChatInput\')">' + txtRu('ОТПРАВИТЬ','SEND') + '</div></div></div><div class="chat global"><div class="chat-head"><span>' + txtRu('ОБЩИЙ ЧАТ','GLOBAL CHAT') + '</span><span class="chat-status soon">SOON</span></div><div class="chat-body">' + chats.global + '</div><div class="chat-input"><input id="globalChatInput" placeholder="' + txtRu('Общий чат, СКОРО...','Global chat, SOON...') + '" onkeydown="if(event.key===\'Enter\') sendChat(\'global\',\'globalChatInput\')"><div class="btn sm" onclick="sendChat(\'global\',\'globalChatInput\')">' + txtRu('ОТПРАВИТЬ','SEND') + '</div></div></div></div>';
 }
 (async function(){
-  try{ if(typeof volandRequireAuth==='function') volandRequireAuth(); }catch(e){}
-  try{ if(typeof volandPullProgress==='function') await volandPullProgress(); }catch(e){}
-  await fetchMyGuild();
-  if(!_guild) await fetchGuildList();
-  render();
-  setInterval(async function(){ try{ var old=JSON.stringify(_guild||{}); await fetchMyGuild(); if(JSON.stringify(_guild||{})!==old) render(); }catch(e){} }, 5000);
+  try{
+    await loadFromServer();
+    if(!serverState) return;
+    var heroId = serverState.heroId || '';
+    if(!heroId){
+      window.location.href = './page2.html';
+      return;
+    }
+    render();
+    setInterval(async function(){
+      try{
+        var old = JSON.stringify((serverState && serverState.guild) || {});
+        await loadFromServer();
+        if(JSON.stringify((serverState && serverState.guild) || {}) !== old) render();
+      }catch(e){}
+    }, 5000);
+  }catch(e){
+    var el = document.getElementById('guildContent');
+    if(el) el.innerHTML = '<div style="padding:20px;color:#e05050">Не удалось загрузить гильдию с сервера</div>';
+  }
 })();
 </script>
-
 <script src="./assets/js/nav.js"></script>
 </body>
 </html>
-
-
-<script>
-async function joinGuild(gid){
-  try{
-    var hero=activeHeroInfo();
-    if(!hero){ alert('Create hero first'); return; }
-    var r=await fetch('/api/guild/join',{method:'POST',headers:guildHeaders(),body:JSON.stringify({guildId:gid,heroName:hero.name,heroClass:hero.hero})});
-    var d=await r.json();
-    if(!r.ok){ alert(d.error||'error'); return; }
-    if(d.pending){ alert('Заявка отправлена, жди лидера'); await fetchGuildList(); render(); return; }
-    _guild=d.guild; render();
-  }catch(e){ alert(e.message); }
-}
-async function approveGuild(username){
-  var r=await fetch('/api/guild/approve',{method:'POST',headers:guildHeaders(),body:JSON.stringify({username:username})});
-  var d=await r.json();
-  if(!r.ok){ alert(d.error||'error'); return; }
-  _guild=d.guild; render();
-}
-async function declineGuild(username){
-  var r=await fetch('/api/guild/decline',{method:'POST',headers:guildHeaders(),body:JSON.stringify({username:username})});
-  var d=await r.json();
-  if(!r.ok){ alert(d.error||'error'); return; }
-  _guild=d.guild; render();
-}
-async function kickMember(username){
-  if(!confirm('Выгнать '+username+'?')) return;
-  var r=await fetch('/api/guild/kick',{method:'POST',headers:guildHeaders(),body:JSON.stringify({username:username})});
-  var d=await r.json();
-  if(!r.ok){ alert(d.error||'error'); return; }
-  _guild=d.guild; render();
-}
-</script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<script>
-setInterval(function(){
-  try{
-    var g = window._guild;
-    if(!g || !g.pending || !g.pending.length) return;
-    var el = document.getElementById('guildContent');
-    if(!el || document.getElementById('pendingBox')) return;
-    var div = document.createElement('div');
-    div.id = 'pendingBox';
-    div.style.cssText = 'padding:10px;background:rgba(74,154,255,.12);border:1px solid #4a9aff;border-radius:10px;margin:10px';
-    var html = '<div style="font-weight:700;margin-bottom:8px">ЗАЯВКИ В ГИЛЬДИЮ</div>';
-    g.pending.forEach(function(pr){
-      html += '<div style="display:flex;gap:8px;align-items:center;padding:4px 0"><span style="flex:1">' + pr.hero_name + ' (' + pr.username + ')</span><button onclick="approveGuild(\'' + pr.username + '\')">ПРИНЯТЬ</button><button onclick="declineGuild(\'' + pr.username + '\')">ОТКЛОНИТЬ</button></div>';
-    });
-    div.innerHTML = html;
-    el.prepend(div);
-  }catch(e){}
-}, 2000);
-</script>
-

@@ -89,8 +89,9 @@ function normalizeActive(active){
   // Стартовый шмот: если у героя пусто и на герое и в сумке, выдаем стартовый набор в сумку.
   // Раньше это делал браузер, теперь делает сервер.
   var hasEquip = Object.keys(active.equip).length > 0;
-  var hasInv = active.inventory.length > 0;
-  if(!hasEquip && !hasInv){
+  var hasInvGear = false;
+  try{ (active.inventory||[]).forEach(function(entry){ var _it = getItem(invId(entry)); if(_it && !_it.isPotion) hasInvGear = true; }); }catch(e){}
+  if(!hasEquip && !hasInvGear){
     var heroId = active.hero || active.heroId || '';
     var starter = getStarterGearForHero(heroId);
     // Только те предметы, которые есть в списке предметов сервера

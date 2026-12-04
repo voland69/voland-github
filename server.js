@@ -2,6 +2,7 @@
 // Один мозг на сервере. Страницы только показывают и шлют действия.
 // Хранит пользователей, сейвы, гильдии, пвп-лобби и бои.
 // День входа считает только центр, при каждом сохранении. Страницы сами дни не считают.
+// Страница 12 мастерская тоже на сервере, страница только показывает и шлет номер предмета.
 // Внешний вид не меняем, меняем только то, кто считает.
 
 const express = require('express');
@@ -19,6 +20,9 @@ const page7 = require('./server/page7.js');
 const page9 = require('./server/page9.js');
 const page10 = require('./server/page10.js');
 const page11 = require('./server/page11.js');
+const page12 = require('./server/page12.js');
+const page13 = require('./server/page13.js');
+const page14 = require('./server/page14.js');
 const censor = require('./server/censor.js');
 const progress = require('./server/progress.js');
 
@@ -33,6 +37,9 @@ page7(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkTo
 page9(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 page10(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 page11(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
+page12(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
+page13(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
+page14(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 
 function isHeroNameTaken(wanted, excludeUsername){
   try{
@@ -141,7 +148,13 @@ function battleGetGuildForUser(username){
   try{
     const guilds = loadGuilds();
     for(const g of Object.values(guilds)){
-      if(Array.isArray(g.members) && g.members.includes(username)) return g;
+      if(!g) continue;
+      if(Array.isArray(g.members)){
+        for(const m of g.members){
+          if(typeof m === 'string' && m === username) return g;
+          if(m && m.username === username) return g;
+        }
+      }
       if(g.members && g.members[username]) return g;
     }
   }catch(e){}
@@ -428,6 +441,34 @@ app.post('/api/battle/action', (req, res)=>{
         }
         battleSaveUserData(username, userData);
       }
+      // Бой только сообщает, считает только центр. Победа = килл для гильдии.
+      // Правило А: любой килл любого моба дает участнику +1 килл и гильдии +1 опыт. Казна не трогается.
+      try{
+        if(battle.result === 'win'){
+          const guilds = loadGuilds();
+          let gFound = null;
+          for(const g of Object.values(guilds)){
+            if(!g) continue;
+            if(Array.isArray(g.members)){
+              for(const m of g.members){
+                if((typeof m === 'string' && m === username) || (m && m.username === username)){ gFound = g; break; }
+              }
+            }
+            if(gFound) break;
+          }
+          if(gFound && progress && progress.addGuildKill){
+            // Нормализуем старые гильдии, где члены строками
+            if(!Array.isArray(gFound.members)) gFound.members = [];
+            gFound.members = gFound.members.map(function(m){
+              if(typeof m === 'string') return { username: m, hero_name: m, hero_class: '', role: (gFound.leader === m ? 'leader' : 'member'), stats: { goldDay: 0, goldWeek: 0, goldTotal: 0, killsDay: 0, killsWeek: 0, killsTotal: 0 } };
+              if(m && typeof m === 'object' && !m.stats) m.stats = { goldDay: 0, goldWeek: 0, goldTotal: 0, killsDay: 0, killsWeek: 0, killsTotal: 0 };
+              return m;
+            });
+            progress.addGuildKill(gFound, username);
+            saveGuilds(guilds);
+          }
+        }
+      }catch(e){ console.error('guild kill', e); }
       const st = battleEngine.getPublicState(battle);
       battles.delete(username);
       return res.json({ok:true, state: st});

@@ -3,347 +3,333 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VOLAND - WORKSHOP</title>
+<title>ВОЛАНД - МАСТЕРСКАЯ</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/nav.css">
-<style>.wrap{
-  display:flex !important;
-  position:fixed !important;
-  inset:0 !important;
-}*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}.bg{position:fixed;inset:0;z-index:0}.bg img{width:100%;height:100%;object-fit:cover}.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.22);min-width:0}.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px}.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}.top-res{display:flex;gap:12px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa}.top-res span{color:#d0b040}.main-area{flex:1;display:flex;overflow:hidden;padding:0 20px;justify-content:center;gap:20px}.left-list{width:320px;min-width:320px;background:rgba(18,24,33,.55);border-right:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;overflow:hidden}.list-header{padding:12px 14px;border-bottom:1px solid rgba(30,42,50,.3);font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#6a7a8a;display:flex;justify-content:space-between}.item-list{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}.gear-row{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;cursor:pointer;transition:.15s}.gear-row:hover{border-color:#e6d5a0;transform:translateY(-1px)}.gear-row.selected{border-color:#e6d5a0;background:#1e2f3e;box-shadow:0 0 10px rgba(230,213,160,.15)}.gear-row.max{opacity:.5;cursor:not-allowed}.gear-icon{width:42px;height:42px;min-width:42px;border-radius:6px;background:#0a0e14;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:20px}.gear-icon img{width:100%;height:100%;object-fit:cover;display:block}.gear-info{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}.gear-name{font:700 10px Inter,sans-serif;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.gear-tier{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.1em}.gear-tier.bw{color:#8a8a8a}.gear-tier.green{color:#3ad080}.gear-tier.blue{color:#6ab0ff}.gear-tier.red{color:#e05050}.gear-tier.gold{color:#d0b040}.gear-lvl{font:400 8px 'JetBrains Mono',monospace;color:#6a7a8a}.right-preview{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto;background:radial-gradient(ellipse at center, rgba(230,213,160,.05), transparent 70%)}.preview-empty{font:400 11px 'JetBrains Mono',monospace;color:#5a6a7a;text-align:center}.upgrade-card{width:100%;max-width:680px;background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,.5)}.upgrade-top{display:flex;gap:16px;align-items:flex-start}.upgrade-icons{display:flex;gap:12px;align-items:center}.up-icon{width:64px;height:64px;border-radius:10px;background:#0a0e14;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative}.up-icon img{width:100%;height:100%;object-fit:cover;display:block}.up-arrow{font:900 18px 'Cinzel Decorative',serif;color:#e6d5a0}.up-info{flex:1;display:flex;flex-direction:column;gap:6px}.up-name{font:800 13px Inter,sans-serif;color:#e6d5a0;text-transform:uppercase;white-space:nowrap}.up-stats{display:flex;flex-direction:column;gap:3px;margin-top:4px}.up-stat{font:600 10px 'JetBrains Mono',monospace;color:#8a9aaa}.up-stat b{color:#3ad080}.up-stat.next b{color:#6ab0ff}.cost-box{background:rgba(0,0,0,.3);border:1px solid rgba(42,58,74,.5);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}.cost-title{font:700 8px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#6a7a8a}.cost-row{display:flex;gap:8px;flex-wrap:wrap}.cost-item{display:flex;align-items:center;gap:4px;background:#1a242f;border:1px solid #2a3a4a;border-radius:6px;padding:4px 8px;font:700 10px 'JetBrains Mono',monospace;color:#d8d2b8}.cost-item.need{border-color:#e05050;color:#ff8a8a}.cost-item.have{border-color:#3ad080;color:#3ad080}.cost-item.gold{color:#d0b040}.guild-discount{color:#4a9aff;font:700 10px 'JetBrains Mono',monospace}.price-old{color:#6a7a8a;text-decoration:line-through}.up-btn{height:42px;border-radius:10px;border:1px solid #e6d5a0;background:linear-gradient(180deg,#e6d5a0,#c0a860);color:#0a0e14;font:800 10px 'JetBrains Mono',monospace;letter-spacing:.15em;cursor:pointer;transition:.15s}.up-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.up-btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5);transform:none}.up-log{margin-top:10px;font:400 9px 'JetBrains Mono',monospace;color:#6a7a8a;text-align:center;min-height:14px}.right{width:200px;min-width:200px;flex:0 0 200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px);margin-right:0}.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}</style>
+<style>
+.wrap{display:flex !important;position:fixed !important;inset:0 !important}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0}
+.bg img{width:100%;height:100%;object-fit:cover}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.22);min-width:0}
+.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}
+.top-res{display:flex;gap:12px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa}
+.top-res span{color:#d0b040}
+.main-area{flex:1;display:flex;overflow:hidden;padding:0 20px;justify-content:center;gap:20px}
+.left-list{width:320px;min-width:320px;background:rgba(18,24,33,.55);border-right:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;overflow:hidden}
+.list-header{padding:12px 14px;border-bottom:1px solid rgba(30,42,50,.3);font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#6a7a8a;display:flex;justify-content:space-between}
+.item-list{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.gear-row{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;cursor:pointer;transition:.15s}
+.gear-row:hover{border-color:#e6d5a0;transform:translateY(-1px)}
+.gear-row.selected{border-color:#e6d5a0;background:#1e2f3e;box-shadow:0 0 10px rgba(230,213,160,.15)}
+.gear-row.max{opacity:.5;cursor:not-allowed}
+.gear-icon{width:42px;height:42px;min-width:42px;border-radius:6px;background:#0a0e14;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:20px}
+.gear-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.gear-info{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.gear-name{font:700 10px Inter,sans-serif;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.gear-tier{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.1em}
+.gear-tier.bw{color:#8a8a8a}
+.gear-tier.green{color:#3ad080}
+.gear-tier.blue{color:#6ab0ff}
+.gear-tier.red{color:#e05050}
+.gear-tier.gold{color:#d0b040}
+.gear-lvl{font:400 8px 'JetBrains Mono',monospace;color:#6a7a8a}
+.right-preview{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto;background:radial-gradient(ellipse at center, rgba(230,213,160,.05), transparent 70%)}
+.preview-empty{font:400 11px 'JetBrains Mono',monospace;color:#5a6a7a;text-align:center}
+.upgrade-card{width:100%;max-width:680px;background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.2);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.upgrade-top{display:flex;gap:16px;align-items:flex-start}
+.upgrade-icons{display:flex;gap:12px;align-items:center}
+.up-icon{width:64px;height:64px;border-radius:10px;background:#0a0e14;border:1px solid #2a3a4a;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative}
+.up-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.up-arrow{font:900 18px 'Cinzel Decorative',serif;color:#e6d5a0}
+.up-info{flex:1;display:flex;flex-direction:column;gap:6px}
+.up-name{font:800 13px Inter,sans-serif;color:#e6d5a0;text-transform:uppercase;white-space:nowrap}
+.up-stats{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.up-stat{font:600 10px 'JetBrains Mono',monospace;color:#8a9aaa}
+.up-stat b{color:#3ad080}
+.up-stat.next b{color:#6ab0ff}
+.cost-box{background:rgba(0,0,0,.3);border:1px solid rgba(42,58,74,.5);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cost-title{font:700 8px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#6a7a8a}
+.cost-row{display:flex;gap:8px;flex-wrap:wrap}
+.cost-item{display:flex;align-items:center;gap:4px;background:#1a242f;border:1px solid #2a3a4a;border-radius:6px;padding:4px 8px;font:700 10px 'JetBrains Mono',monospace;color:#d8d2b8}
+.cost-item.need{border-color:#e05050;color:#ff8a8a}
+.cost-item.have{border-color:#3ad080;color:#3ad080}
+.cost-item.gold{color:#d0b040}
+.guild-discount{color:#4a9aff;font:700 10px 'JetBrains Mono',monospace}
+.price-old{color:#6a7a8a;text-decoration:line-through}
+.up-btn{height:42px;border-radius:10px;border:1px solid #e6d5a0;background:linear-gradient(180deg,#e6d5a0,#c0a860);color:#0a0e14;font:800 10px 'JetBrains Mono',monospace;letter-spacing:.15em;cursor:pointer;transition:.15s}
+.up-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.up-btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5);transform:none}
+.up-log{margin-top:10px;font:400 9px 'JetBrains Mono',monospace;color:#6a7a8a;text-align:center;min-height:14px}
+.right{width:200px;min-width:200px;flex:0 0 200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px);margin-right:0}
+.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}
+.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}
+.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}
+.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}
+.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}
+.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}
+</style>
 </head>
 <body>
 <div class="bg"><img src="./assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
 <div class="wrap">
 <div class="left-nav" id="voland-nav"></div>
 <div class="center">
-  <div class="top-bar">
-    <div class="top-title">МАСТЕРСКАЯ • МОДЕРНИЗАЦИЯ</div>
-    <div class="top-res">
-      <div>ЗОЛОТО: <span id="goldDisplay">0</span></div>
-      <div>РЕС: <span id="resDisplay">0</span></div>
-    </div>
-  </div>
-  <div class="main-area">
-    <div class="left-list">
-      <div class="list-header"><span>ТВОЙ ШМОТ</span><span id="countDisplay">0</span></div>
-      <div class="item-list" id="itemList"></div>
-    </div>
-    <div class="right-preview" id="previewArea">
-      <div class="preview-empty" id="previewEmpty">Выбери предмет слева для модернизации<br><br>Система: 5 мастей (bw → green → blue → red → gold) × 10 уровней<br>Золото: 50×lvl, Ресурсы: кварц/дерево/алмаз/вода/камень/кость + клык/эссенция</div>
-    </div>
-  </div>
+<div class="top-bar">
+<div class="top-title">МАСТЕРСКАЯ • МОДЕРНИЗАЦИЯ</div>
+<div class="top-res">
+<div>ЗОЛОТО: <span id="goldDisplay">0</span></div>
+<div>РЕС: <span id="resDisplay">0</span></div>
+</div>
+</div>
+<div class="main-area">
+<div class="left-list">
+<div class="list-header"><span>ТВОЙ ШМОТ</span><span id="countDisplay">0</span></div>
+<div class="item-list" id="itemList"></div>
+</div>
+<div class="right-preview" id="previewArea">
+<div class="preview-empty" id="previewEmpty">Выбери предмет слева для модернизации<br><br>Система: 5 мастей (bw, green, blue, red, gold) по 10 уровней<br>Золото: 50 на уровень, Ресурсы: кварц, дерево, алмаз, вода, камень, кость, клык, эссенция</div>
+</div>
+</div>
 </div>
 <div class="right">
-<div class="chat-header"><div class="dot"></div><div class="chat-title">CHAT</div></div>
-<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат — заглушка. Мультиплеер будет с сервером.</div></div>
+<div class="chat-header"><div class="dot"></div><div class="chat-title">ЧАТ</div></div>
+<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат, заглушка. Мультиплеер будет с сервером.</div></div>
 <div class="chat-input"><input id="chatIn" placeholder="..."><button id="chatBtn">▶</button></div>
 </div>
 </div>
-<script>(function(){var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');if(!b||!i||!body)return;function send(){var v=i.value.trim();if(!v)return;var d=document.createElement('div');d.className='sys-msg';d.textContent='Ты: '+v;body.appendChild(d);body.scrollTop=9999;i.value='';}b.onclick=send;i.addEventListener('keydown',function(e){if(e.key==='Enter')send();});})();</script>
+<script>
+(function(){
+  var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');
+  if(!b||!i||!body) return;
+  function send(){
+    var v=i.value.trim();
+    if(!v) return;
+    var d=document.createElement('div');
+    d.className='sys-msg';
+    d.textContent='Ты: '+v;
+    body.appendChild(d);
+    body.scrollTop=9999;
+    i.value='';
+  }
+  b.onclick=send;
+  i.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+})();
+</script>
 <script src="./assets/js/lang.js"></script>
 <script src="./assets/js/config.js"></script>
-<script src="./assets/js/db/heroes.js"></script>
-<script src="./assets/js/db/tiers.js"></script>
-<script src="./assets/js/db/resources.js"></script>
-<script src="./assets/js/db/items.js"></script>
-<script src="./assets/js/db/starter.js"></script>
-<script src="./assets/js/db/locations.js"></script>
-<script src="./assets/js/db/enemies.js"></script>
-<script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
 <script>
-if (!volandHasSave()){ location.href='./page2.html'; }
-
-function getAllUpgradeable(){
-  let equippedRaw = {};
-  let inv = [];
-  try{ equippedRaw = volandGetEquipRaw(); }catch(e){  }
-  try{ inv = volandGetInventory(); }catch(e){  }
-  let equippedIds = new Set(Object.values(equippedRaw).map(id=>volandResolveItemId(id)));
-  let equippedBases = new Set();
+// Страница 12 тонкий клиент. Вся логика на сервере в page12.js.
+// Страница только показывает готовое и шлет номер предмета.
+// Внешний вид не меняем, меняем только то, кто считает.
+function getUsername(){
   try{
-    Object.values(equippedRaw).forEach(eid=>{
-      try{
-        let eIt = volandGetItemById(eid) || volandGetItemById(volandResolveItemId(eid));
-        if(eIt){
-          equippedBases.add(eIt.baseId || eIt.id.split('-')[0]);
-        }
-      }catch(e){}
-    });
+    var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
+    if(u) return u;
   }catch(e){}
-  let heroId = null;
-  let allowedWeaponBases = null;
   try{
-    heroId = (typeof volandGetHeroId==='function') ? volandGetHeroId() : null;
-    if(heroId && typeof VOLAND_HERO_WEAPON_TYPE!=='undefined' && typeof VOLAND_WEAPON_SETS!=='undefined'){
-      let wType = VOLAND_HERO_WEAPON_TYPE[heroId] || 'sword';
-      let weaponIds = VOLAND_WEAPON_SETS[wType] || [];
-      allowedWeaponBases = new Set();
-      weaponIds.forEach(wid=>{
-        try{
-          let it = VOLAND_ITEMS.find(x=>x.id===wid);
-          if(it) allowedWeaponBases.add(it.baseId || wid.split('-')[0]);
-          else allowedWeaponBases.add(wid.split('-')[0]);
-        }catch(e){}
-      });
-      if(typeof VOLAND_BASE_CLOTHING_IDS!=='undefined'){
-        VOLAND_BASE_CLOTHING_IDS.forEach(cid=>{
-          try{
-            let it = VOLAND_ITEMS.find(x=>x.id===cid);
-            if(it) allowedWeaponBases.add(it.baseId);
-            else allowedWeaponBases.add(cid.split('-')[0]);
-          }catch(e){}
-        });
-      }
+    var keys = ['voland_user','voland_username','voland_name','username','user','voland_account'];
+    for(var i=0;i<keys.length;i++){
+      var v = localStorage.getItem(keys[i]) || '';
+      if(v) return v;
     }
-  }catch(e){  }
-  
-  let all = [];
-  let baseMap = {};
-  const tierOrder = {bw:0,green:1,blue:2,red:3,gold:4};
-  inv.forEach(entry=>{
-    let it = null;
-    try{ it = volandGetItemById(entry.id); }catch(e){}
-    if(!it){
-      try{
-        let rid = volandResolveItemId(entry.id);
-        it = volandGetItemById(rid);
-      }catch(e){}
-    }
-    if(it){
-      if(!it.tier) it.tier='bw';
-      if(!it.level) it.level=1;
-      let resolvedId = volandResolveItemId(it.id);
-      if(equippedIds.has(it.id) || equippedIds.has(resolvedId)){
-        
-        return;
-      }
-      let base = it.baseId || it.id.split('-')[0];
-      if(equippedBases.has(base)){
-        
-        return;
-      }
-      if(allowedWeaponBases && ['bow','staff','sword','shield'].includes(base) && !allowedWeaponBases.has(base)){
-        
-        return;
-      }
-      let cost = null;
-      try{ cost = volandGetUpgradeCost(it.id); }catch(e){}
-      let existing = baseMap[base];
-      if(!existing){
-        baseMap[base] = {item:it, slot:it.slot, equipped:false, cost:cost, isMax:!cost, invEntry:entry};
-      } else {
-        let ea = existing.item, eb = it;
-        let ta = tierOrder[ea.tier]||0, tb = tierOrder[eb.tier]||0;
-        if(tb>ta || (tb===ta && (eb.level||0)>(ea.level||0))){
-          baseMap[base] = {item:it, slot:it.slot, equipped:false, cost:cost, isMax:!cost, invEntry:entry};
-        }
-      }
-    }
-  });
-  all = Object.values(baseMap);
-  // FALLBACK only if inventory truly empty - show starter gear NOT equipped and filtered by class
-  if(all.length===0){
-    
-    try{
-      let starterIds = [];
-      if(heroId && typeof VOLAND_GET_STARTER_GEAR_FOR_HERO==='function'){
-        starterIds = VOLAND_GET_STARTER_GEAR_FOR_HERO(heroId);
-      } else if(heroId && allowedWeaponBases){
-        // Build from allowed bases
-        starterIds = Array.from(allowedWeaponBases).map(b=> b+'-bw-lvl1');
-      } else if(typeof VOLAND_BASE_CLOTHING_IDS!=='undefined'){
-        starterIds = [...VOLAND_BASE_CLOTHING_IDS];
-      }
-      baseMap = {};
-      starterIds.forEach(sid=>{
-        if(equippedIds.has(sid)) return;
-        let it = volandGetItemById(sid);
-        if(!it) return;
-        let base = it.baseId || it.id.split('-')[0];
-        if(equippedBases.has(base)) return;
-        if(baseMap[base]) return;
-        if(allowedWeaponBases && ['bow','staff','sword','shield'].includes(base) && !allowedWeaponBases.has(base)) return;
-        let cost = volandGetUpgradeCost(it.id);
-        baseMap[base] = {item:it, slot:it.slot, equipped:false, cost:cost, isMax:!cost, isFallback:true};
-      });
-      all = Object.values(baseMap);
-    }catch(e){  }
-  }
-  all.sort((a,b)=>{
-    if((tierOrder[a.item.tier]||0)!==(tierOrder[b.item.tier]||0)) return (tierOrder[a.item.tier]||0)-(tierOrder[b.item.tier]||0);
-    return (a.item.level||1)-(b.item.level||1);
-  });
-  return all;
+  }catch(e){}
+  return '';
 }
-
-function renderList(){
-  let list = getAllUpgradeable();
-  let container = document.getElementById('itemList');
-  let countEl = document.getElementById('countDisplay');
-  countEl.textContent = list.length;
-  container.innerHTML='';
-  list.forEach((entry,idx)=>{
-    let div = document.createElement('div');
-    div.className = 'gear-row' + (entry.isMax?' max':'');
-    let iconHtml = '';
-    if(entry.item.icon && entry.item.icon.includes('.webp')){
-      iconHtml = `<img src="${entry.item.icon}" onerror="this.style.display='none'; this.parentElement.textContent='${entry.item.emoji||'⚔️'}'">`;
-    } else {
-      iconHtml = entry.item.emoji||'⚔️';
+function getToken(){
+  try{
+    var keys = ['voland_token','token','volandToken'];
+    for(var i=0;i<keys.length;i++){
+      var v = localStorage.getItem(keys[i]) || '';
+      if(v) return v;
     }
-    div.innerHTML = `
-      <div class="gear-icon">${iconHtml}</div>
-      <div class="gear-info">
-        <div class="gear-name">${volandItemName(entry.item)}</div>
-        <div class="gear-tier ${entry.item.tier}">${entry.item.tier.toUpperCase()} LVL${entry.item.level} • ${entry.item.slot.toUpperCase()} ${entry.equipped?(typeof volandT==='function' ? volandT('[НАДЕТО]','[EQUIPPED]') : '[НАДЕТО]'):''}</div>
-        <div class="gear-lvl">${entry.item.desc}</div>
-      </div>
-    `;
+  }catch(e){}
+  return '';
+}
+var USERNAME = getUsername();
+var TOKEN = getToken();
+if(!USERNAME || !TOKEN){
+  window.location.href = './index.html';
+}
+function txtRu(ru, en){
+  try{ if(typeof volandT === 'function') return volandT(ru, en); }catch(e){}
+  return ru;
+}
+function getLang(){
+  try{ if(typeof volandGetLang === 'function') return volandGetLang(); }catch(e){}
+  try{ return localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru'; }catch(e){ return 'ru'; }
+}
+function itemDisplayName(item){
+  if(!item) return '';
+  if(getLang() === 'en') return item.nameEn || item.name || item.id;
+  return item.name || item.id;
+}
+function resourceDisplayName(r){
+  if(!r) return '';
+  if(getLang() === 'en') return r.nameEn || r.name || r.id;
+  return r.name || r.id;
+}
+var serverState = null;
+async function loadFromServer(){
+  var url = '/api/page12?user=' + encodeURIComponent(USERNAME) + '&token=' + encodeURIComponent(TOKEN);
+  var res = await fetch(url, { method: 'GET', headers: { 'Content-Type': 'application/json' } });
+  var json = await res.json().catch(function(){ return {}; });
+  if(!json || !json.ok){
+    if(json && json.error) throw new Error(json.error);
+    throw new Error('Ошибка загрузки');
+  }
+  serverState = json;
+  return json;
+}
+async function upgradeOnServer(itemId){
+  var res = await fetch('/api/page12/upgrade', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: USERNAME, token: TOKEN, itemId: itemId })
+  });
+  var json = await res.json().catch(function(){ return {}; });
+  if(!json || !json.ok){
+    return { success: false, reason: (json && json.error) || 'Ошибка' };
+  }
+  if(json.state) serverState = json.state;
+  return { success: true, nextId: json.nextId, cost: json.cost };
+}
+function renderList(){
+  if(!serverState) return;
+  var list = serverState.items || [];
+  var container = document.getElementById('itemList');
+  var countEl = document.getElementById('countDisplay');
+  if(countEl) countEl.textContent = list.length;
+  if(!container) return;
+  container.innerHTML = '';
+  list.forEach(function(entry){
+    var div = document.createElement('div');
+    div.className = 'gear-row' + (entry.isMax ? ' max' : '');
+    var iconHtml = '';
+    if(entry.icon && String(entry.icon).indexOf('.webp') !== -1){
+      iconHtml = '<img src="' + entry.icon + '" onerror="this.style.display=\'none\'">';
+    } else {
+      iconHtml = entry.emoji || '⚔';
+    }
+    var desc = entry.desc || '';
+    div.innerHTML = '<div class="gear-icon">' + iconHtml + '</div><div class="gear-info"><div class="gear-name">' + itemDisplayName(entry) + '</div><div class="gear-tier ' + (entry.tier || 'bw') + '">' + String(entry.tier || 'bw').toUpperCase() + ' LVL' + (entry.level || 1) + ' • ' + String(entry.slot || '').toUpperCase() + ' ' + (entry.equipped ? txtRu('[НАДЕТО]', '[EQUIPPED]') : '') + '</div><div class="gear-lvl">' + desc + '</div></div>';
     if(!entry.isMax){
-      div.onclick = ()=> selectItem(entry, div);
+      div.onclick = function(){ selectItem(entry, div); };
     }
     container.appendChild(div);
   });
-  // gold/res display
   try{
-    document.getElementById('goldDisplay').textContent = volandGetGold();
-    let res = volandGetResources();
-    let total = Object.values(res).reduce((a,b)=>a+b,0);
-    document.getElementById('resDisplay').textContent = total;
+    document.getElementById('goldDisplay').textContent = serverState.gold || 0;
+    document.getElementById('resDisplay').textContent = serverState.totalResources || 0;
   }catch(e){}
 }
-
-let selectedEntry = null;
-let selectedDiv = null;
-
+var selectedEntry = null;
+var selectedDiv = null;
 function selectItem(entry, divEl){
   selectedEntry = entry;
   if(selectedDiv) selectedDiv.classList.remove('selected');
   selectedDiv = divEl;
   if(divEl) divEl.classList.add('selected');
-  
-  let preview = document.getElementById('previewArea');
-  let cur = entry.item;
-  let cost = entry.cost;
-  if(!cost){
-    preview.innerHTML = `<div class="preview-empty">${volandT('МАКС УРОВЕНЬ','MAX LEVEL')}<br>${volandItemName(cur)} ${volandT('уже', 'already')} GOLD LVL10</div>`;
+  var preview = document.getElementById('previewArea');
+  var cur = entry;
+  var cost = entry.cost;
+  if(!cost || entry.isMax){
+    preview.innerHTML = '<div class="preview-empty">' + txtRu('МАКС УРОВЕНЬ', 'MAX LEVEL') + '<br>' + itemDisplayName(cur) + ' ' + txtRu('уже', 'already') + ' GOLD LVL10</div>';
     return;
   }
-  let next = volandGetItemById(cost.nextId);
+  var next = entry.next;
   if(!next){
-    preview.innerHTML = `<div class="preview-empty">${volandT('Следующий предмет не найден: ','Next item not found: ')}${cost.nextId}</div>`;
+    preview.innerHTML = '<div class="preview-empty">' + txtRu('Следующий предмет не найден: ', 'Next item not found: ') + (cost.nextId || '') + '</div>';
     return;
   }
-  // check can upgrade
-  let can = volandCanUpgrade(cur.id);
-  
-  let curIcon = cur.icon && cur.icon.includes('.webp') ? `<img src="${cur.icon}" onerror="this.style.display='none'; this.parentElement.textContent='${cur.emoji||'⚔️'}'">` : (cur.emoji||'⚔️');
-  let nextIcon = next.icon && next.icon.includes('.webp') ? `<img src="${next.icon}" onerror="this.style.display='none'; this.parentElement.textContent='${next.emoji||'⚔️'}'">` : (next.emoji||'⚔️');
-  
-  let curStats = Object.entries(cur.bonus).map(([k,v])=>`<div class="up-stat">${k}: <b>${v}</b></div>`).join('');
-  let nextStats = Object.entries(next.bonus).map(([k,v])=>{
-    let curV = cur.bonus[k]||0;
-    let diff = v-curV;
-    return `<div class="up-stat next">${k}: <b>${v} (+${diff})</b></div>`;
-  }).join('');
-  
-  // cost display
-  let gold = volandGetGold();
-  let res = volandGetResources();
-  let baseGoldNeed = cost.gold;
-  let craftDisc = (typeof volandGetCraftDiscount==='function' ? volandGetCraftDiscount() : 0);
-  let goldNeed = (typeof volandGetDiscountedUpgradeGold==='function' ? volandGetDiscountedUpgradeGold(baseGoldNeed) : baseGoldNeed);
-  let goldClass = gold>=goldNeed ? 'have' : 'need';
-  let guildCraftHtml = (craftDisc>0 && baseGoldNeed!==goldNeed) ? ` <span class="price-old">${baseGoldNeed}g</span> <span class="guild-discount">${volandT('Гильдия','Guild')} -${craftDisc}% • ${baseGoldNeed}g → ${goldNeed}g</span>` : '';
-  
-  let resHtml = '';
-  for(let rid in cost.resources){
-    let need = cost.resources[rid];
-    let have = res[rid]||0;
-    let cls = have>=need ? 'have' : 'need';
-    let iconRes = `./assets/ui/loot/${rid}.webp`;
-    let resName = (typeof volandResourceName==='function' ? volandResourceName({id:rid, name:rid.toUpperCase()}) : rid.toUpperCase());
-    resHtml += `<div class="cost-item ${cls}"><img src="${iconRes}" style="width:16px;height:16px;object-fit:contain" onerror="this.style.display='none'"> ${resName}: ${have}/${need}</div>`;
+  var can = entry.can;
+  var reason = entry.reason || '';
+  var curIcon = cur.icon && String(cur.icon).indexOf('.webp') !== -1 ? '<img src="' + cur.icon + '" onerror="this.style.display=\'none\'">' : (cur.emoji || '⚔');
+  var nextIcon = next.icon && String(next.icon).indexOf('.webp') !== -1 ? '<img src="' + next.icon + '" onerror="this.style.display=\'none\'">' : (next.emoji || '⚔');
+  var curStats = '';
+  var curBonus = cur.bonus || {};
+  for(var k in curBonus){ curStats += '<div class="up-stat">' + k + ': <b>' + curBonus[k] + '</b></div>'; }
+  var nextStats = '';
+  var nextBonus = next.bonus || {};
+  for(var k2 in nextBonus){
+    var curV = curBonus[k2] || 0;
+    var diff = nextBonus[k2] - curV;
+    nextStats += '<div class="up-stat next">' + k2 + ': <b>' + nextBonus[k2] + ' (+' + diff + ')</b></div>';
   }
-  
-  preview.innerHTML = `
-    <div class="upgrade-card">
-      <div class="upgrade-top">
-        <div class="upgrade-icons">
-          <div class="up-icon">${curIcon}</div>
-          <div class="up-arrow">→</div>
-          <div class="up-icon">${nextIcon}</div>
-        </div>
-        <div class="up-info">
-          <div class="up-name">${volandItemName(cur)} → ${volandItemName(next)}</div>
-          <div class="up-stats">${curStats}</div>
-          <div class="up-stats" style="margin-top:8px; border-top:1px solid rgba(42,58,74,.5); padding-top:6px">${nextStats}</div>
-        </div>
-      </div>
-      <div class="cost-box">
-        <div class="cost-title">${volandT('СТОИМОСТЬ МОДЕРНИЗАЦИИ','UPGRADE COST')}</div>
-        <div class="cost-row">
-          <div class="cost-item gold ${goldClass}">🪙 ${volandT('ЗОЛОТО','GOLD')}: ${gold}/${goldNeed}${guildCraftHtml}</div>
-          ${resHtml}
-        </div>
-      </div>
-      <button class="up-btn" id="upBtn" ${!can.can?'disabled':''}>${can.can ? volandT('МОДЕРНИЗАЦИЯ ЗА '+goldNeed+' ЗОЛОТО','UPGRADE FOR '+goldNeed+' GOLD') : can.reason}</button>
-      <div class="up-log" id="upLog"></div>
-    </div>
-  `;
-  
-  let btn = document.getElementById('upBtn');
+  var gold = serverState.gold || 0;
+  var baseGoldNeed = cost.baseGold || cost.gold || 0;
+  var goldNeed = cost.discountedGold || cost.gold || 0;
+  var craftDisc = serverState.discount || 0;
+  var goldClass = gold >= goldNeed ? 'have' : 'need';
+  var guildCraftHtml = (craftDisc > 0 && baseGoldNeed !== goldNeed) ? ' <span class="price-old">' + baseGoldNeed + 'g</span> <span class="guild-discount">' + txtRu('Гильдия', 'Guild') + ' -' + craftDisc + '% • ' + baseGoldNeed + 'g → ' + goldNeed + 'g</span>' : '';
+  var resHtml = '';
+  var resList = cost.resources || [];
+  for(var ri=0; ri<resList.length; ri++){
+    var r = resList[ri];
+    var cls = r.ok ? 'have' : 'need';
+    var iconRes = './assets/ui/loot/' + r.id + '.webp';
+    resHtml += '<div class="cost-item ' + cls + '"><img src="' + iconRes + '" style="width:16px;height:16px;object-fit:contain" onerror="this.style.display=\'none\'"> ' + resourceDisplayName(r) + ': ' + r.have + '/' + r.need + '</div>';
+  }
+  preview.innerHTML = '<div class="upgrade-card"><div class="upgrade-top"><div class="upgrade-icons"><div class="up-icon">' + curIcon + '</div><div class="up-arrow">→</div><div class="up-icon">' + nextIcon + '</div></div><div class="up-info"><div class="up-name">' + itemDisplayName(cur) + ' → ' + itemDisplayName(next) + '</div><div class="up-stats">' + curStats + '</div><div class="up-stats" style="margin-top:8px; border-top:1px solid rgba(42,58,74,.5); padding-top:6px">' + nextStats + '</div></div></div><div class="cost-box"><div class="cost-title">' + txtRu('СТОИМОСТЬ МОДЕРНИЗАЦИИ', 'UPGRADE COST') + '</div><div class="cost-row"><div class="cost-item gold ' + goldClass + '">🪙 ' + txtRu('ЗОЛОТО', 'GOLD') + ': ' + gold + '/' + goldNeed + guildCraftHtml + '</div>' + resHtml + '</div></div><button class="up-btn" id="upBtn" ' + (!can ? 'disabled' : '') + '>' + (can ? txtRu('МОДЕРНИЗАЦИЯ ЗА ', 'UPGRADE FOR ') + goldNeed + txtRu(' ЗОЛОТО', ' GOLD') : reason) + '</button><div class="up-log" id="upLog"></div></div>';
+  var btn = document.getElementById('upBtn');
   if(btn){
-    btn.onclick = ()=>{
-      let result = volandUpgradeItem(cur.id);
-      let logEl = document.getElementById('upLog');
+    btn.onclick = async function(){
+      var result = await upgradeOnServer(cur.id);
+      var logEl = document.getElementById('upLog');
       if(result.success){
-        let _craftDisc = (typeof volandGetCraftDiscount==='function' ? volandGetCraftDiscount() : 0); let _baseGold = (result.cost && result.cost.baseGold) ? result.cost.baseGold : baseGoldNeed; let _paidGold = (result.cost && result.cost.gold) ? result.cost.gold : goldNeed; logEl.textContent = volandT('УСПЕХ! → ','SUCCESS! → ') + result.nextId + (_craftDisc>0 && _baseGold!==_paidGold ? ' ('+volandT('Гильдия','Guild')+' -'+_craftDisc+'% • '+volandT('было','was')+' '+_baseGold+'g)' : '');
-        logEl.style.color = '#3ad080';
-        setTimeout(()=>{
+        var baseGold2 = result.cost ? result.cost.baseGold : baseGoldNeed;
+        var paidGold2 = result.cost ? result.cost.gold : goldNeed;
+        if(logEl){ logEl.textContent = txtRu('УСПЕХ! → ', 'SUCCESS! → ') + result.nextId + (craftDisc > 0 && baseGold2 !== paidGold2 ? ' (' + txtRu('Гильдия', 'Guild') + ' -' + craftDisc + '% • ' + txtRu('было', 'was') + ' ' + baseGold2 + 'g)' : ''); logEl.style.color = '#3ad080'; }
+        setTimeout(async function(){
+          try{ await loadFromServer(); }catch(e){}
           renderList();
-          // auto select next
-          let newList = getAllUpgradeable();
-          let newEntry = newList.find(x=>x.item.id===result.nextId);
+          var newList = serverState.items || [];
+          var newEntry = null;
+          for(var i=0;i<newList.length;i++){ if(newList[i].id === result.nextId){ newEntry = newList[i]; break; } }
           if(newEntry){
-            // find div
-            let divs = document.querySelectorAll('.gear-row');
-            let idx = newList.indexOf(newEntry);
+            var divs = document.querySelectorAll('.gear-row');
+            var idx = newList.indexOf(newEntry);
             if(divs[idx]) selectItem(newEntry, divs[idx]);
           } else {
-            document.getElementById('previewArea').innerHTML = '<div class="preview-empty">' + volandT('Модернизация завершена! Выбери следующий предмет','Upgrade complete! Choose next item') + '</div>';
+            document.getElementById('previewArea').innerHTML = '<div class="preview-empty">' + txtRu('Модернизация завершена! Выбери следующий предмет', 'Upgrade complete! Choose next item') + '</div>';
           }
         }, 600);
       } else {
-        logEl.textContent = volandT('ОШИБКА: ','ERROR: ') + result.reason;
-        logEl.style.color = '#e05050';
+        if(logEl){ logEl.textContent = txtRu('ОШИБКА: ', 'ERROR: ') + result.reason; logEl.style.color = '#e05050'; }
       }
     };
   }
 }
-
-renderList();
+async function initPage(){
+  try{
+    await loadFromServer();
+    renderList();
+  }catch(e){
+    var list = document.getElementById('itemList');
+    if(list) list.innerHTML = '<div style="padding:20px;color:#e05050">Не удалось загрузить мастерскую с сервера</div>';
+  }
+}
+initPage();
 </script>
-
 <script>
-// Tooltip positioning for page12 WORKSHOP
-document.querySelectorAll('.nav-group').forEach(g=>{
-  let label = g.querySelector('.nav-label');
-  if(!label) return;
-  g.addEventListener('mouseenter', ()=>{
-    let rect = g.getBoundingClientRect();
-    label.style.top = (rect.top + rect.height/2) + 'px';
+document.querySelectorAll('.nav-group').forEach(function(g){
+  const label = g.querySelector('.nav-label');
+  if (!label) return;
+  g.addEventListener('mouseenter', function(){
+    const rect = g.getBoundingClientRect();
+    label.style.top = (rect.top + rect.height / 2) + 'px';
     label.style.transform = 'translateY(-50%) translateX(0)';
   });
-  g.addEventListener('mouseleave', ()=>{
+  g.addEventListener('mouseleave', function(){
     label.style.transform = 'translateY(-50%) translateX(-6px)';
   });
 });
 </script>
 <script src="./assets/js/nav.js"></script>
 </body>
-
 </html>

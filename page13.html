@@ -3,459 +3,411 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VOLAND - PASS</title>
+<title>ВОЛАНД - ПАСС</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/nav.css">
-<style>.wrap{
-  display:flex !important;
-  position:fixed !important;
-  inset:0 !important;
-}.center{
-  flex:1 !important;
-  padding:24px !important;
-  overflow:auto !important;
-  display:flex !important;
-  flex-direction:column !important;
-  align-items:center !important;
-  justify-content:flex-start !important;
-  background:rgba(16,22,30,.18) !important;
-  width:100% !important;
-}.placeholder-grid{
-  display:grid !important;
-  grid-template-columns:repeat(3,1fr) !important;
-  gap:18px !important;
-  width:100% !important;
-  max-width:1100px !important;
-  margin:28px auto 0 auto !important;
-  justify-content:center !important;
-  place-items:stretch !important;
-  justify-items:center !important;
-}.ph-card{
-  background:rgba(20,26,34,.88) !important;
-  border:1px solid rgba(122,144,168,.22) !important;
-  border-radius:12px !important;
-  padding:22px !important;
-  text-align:center !important;
-  backdrop-filter:blur(8px) !important;
-  transition:.2s !important;
-  width:100% !important;
-  max-width:340px !important;
-  margin:0 auto !important;
-}@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
-
-*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}.page-title{font:900 32px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.15em;text-align:center}.page-sub{margin-top:8px;font:400 9px 'JetBrains Mono',monospace;letter-spacing:.35em;color:#7a90a8;text-transform:uppercase;text-align:center}.placeholder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;max-width:1100px;margin-top:28px}.ph-card{background:rgba(20,26,34,.88);border:1px solid rgba(122,144,168,.22);border-radius:12px;padding:22px;text-align:center;backdrop-filter:blur(8px);transition:.2s}.ph-card:hover{border-color:#e6d5a0;transform:translateY(-2px)}.ph-icon{font-size:36px;margin-bottom:12px}.ph-name{font:700 13px Inter,sans-serif;letter-spacing:.08em;color:#e6d5a0;text-transform:uppercase}.ph-desc{margin-top:8px;font:400 10px 'JetBrains Mono',monospace;color:#8a9aaa;line-height:1.5}.ph-badge{margin-top:14px;display:inline-block;font:900 10px 'JetBrains Mono',monospace;letter-spacing:.25em;color:#5a6e80;border:1px solid #3a4a5a;border-radius:6px;padding:5px 10px;background:rgba(0,0,0,.2)}.main,.center,.center-col,.hero-panel{
-  position:relative !important;
-  z-index:1 !important;
-}.section-title{font:900 16px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.12em}.section-sub{margin-top:6px;font:400 9px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#7a90a8;text-transform:uppercase}.back-btn{margin-bottom:12px;font:700 10px 'JetBrains Mono',monospace;padding:8px 14px;border-radius:8px;border:1px solid #e6d5a0;background:#0a0e14;color:#e6d5a0;cursor:pointer}.season-bar{margin-top:14px;height:10px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;overflow:hidden}.season-fill{height:100%;background:linear-gradient(90deg,#3ad080,#e6d5a0)}.news-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}.news-item{padding:10px 12px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;font:400 11px Inter,sans-serif;color:#d8d2b8;line-height:1.5}.news-item b{color:#e6d5a0}.calendar-grid{margin-top:16px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}@media(max-width:900px){.calendar-grid{grid-template-columns:repeat(5,1fr)}}.day-cell{background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;padding:10px 6px;text-align:center;min-height:78px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}.day-cell.today{border-color:#e6d5a0;box-shadow:0 0 12px rgba(230,213,160,.35)}.day-cell.claimed{border-color:rgba(58,208,128,.5);opacity:.75}.day-cell.missed{opacity:.45}.day-num{font:700 10px 'JetBrains Mono',monospace;color:#e6d5a0}.day-gift{font-size:18px}.day-label{font:400 8px 'JetBrains Mono',monospace;color:#8a9aaa;line-height:1.3}.day-btn{margin-top:4px;font:700 8px 'JetBrains Mono',monospace;padding:5px 8px;border-radius:6px;border:1px solid #e6d5a0;background:#e6d5a0;color:#0a0e14;cursor:pointer}/* PASS — как на скринах */
-.pass-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:16px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:12px}.pass-circle{width:110px;height:110px;min-width:110px;border-radius:50%;border:3px solid #e6d5a0;background:radial-gradient(circle,#1e2f3e,#0a0e14);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.pass-circle-lvl{font:900 10px 'JetBrains Mono',monospace;color:#e6d5a0;letter-spacing:.15em}.pass-circle-num{font:900 26px 'JetBrains Mono',monospace;color:#fff;line-height:1}.pass-circle-max{font:400 9px 'JetBrains Mono',monospace;color:#8a9aaa}.pass-top-info{flex:1;min-width:220px}.pass-xp{font:700 18px 'JetBrains Mono',monospace;color:#fff}.pass-xp span{color:#6ab0ff}.pass-xp-bar{margin-top:8px;height:8px;background:#121a26;border:1px solid #2a3a4a;border-radius:4px;overflow:hidden}.pass-xp-fill{height:100%;background:#e6d5a0}.pass-time{margin-top:10px;font:700 12px 'JetBrains Mono',monospace;color:#e6d5a0}.claim-all{font:700 11px 'JetBrains Mono',monospace;padding:12px 18px;border-radius:10px;border:1px solid #3ad080;background:#3ad080;color:#0a0e14;cursor:pointer;white-space:nowrap}.claim-all:disabled{opacity:.45;cursor:default}.pass-scroll{margin-top:16px;overflow-x:auto;padding-bottom:8px}.pass-inner{display:flex;flex-direction:column;gap:8px;min-width:calc(50*78px)}.pass-row{display:flex;gap:6px}.pass-header-cell{width:72px;min-width:72px;text-align:center;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa;padding:6px 0;background:#121a26;border:1px solid #2a3a4a;border-radius:6px}.pass-header-cell.cur{color:#e6d5a0;border-color:#e6d5a0}.pass-label{width:92px;min-width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 10px Inter,sans-serif;color:#e6d5a0;background:#121a26;border:1px solid #2a3a4a;border-radius:8px;padding:8px 4px}.pass-cell{width:72px;min-width:72px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;cursor:pointer;min-height:86px}.pass-cell.free.unlocked{border-color:rgba(58,208,128,.5)}.pass-cell.free.current{border-color:#e6d5a0;box-shadow:0 0 8px rgba(230,213,160,.3)}.pass-cell.prem{cursor:default;opacity:.9}.pass-cell-icon{font-size:20px}.pass-cell-label{font:400 8px 'JetBrains Mono',monospace;color:#d8d2b8;line-height:1.3}.pass-dot{width:10px;height:10px;border-radius:50%;background:#2a3a4a;margin:2px auto 0 auto}.pass-dot.avail{background:#3ad080;box-shadow:0 0 6px #3ad080}.pass-dot.done{background:#3ad080;opacity:.5}.right{width:200px;min-width:200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}</style>
+<style>
+.wrap{display:flex !important;position:fixed !important;inset:0 !important}
+.center{flex:1 !important;padding:24px !important;overflow:auto !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;background:rgba(16,22,30,.18) !important;width:100% !important}
+.placeholder-grid{display:grid !important;grid-template-columns:repeat(3,1fr) !important;gap:18px !important;width:100% !important;max-width:1100px !important;margin:28px auto 0 auto !important;justify-content:center !important;place-items:stretch !important;justify-items:center !important}
+.ph-card{background:rgba(20,26,34,.88) !important;border:1px solid rgba(122,144,168,.22) !important;border-radius:12px !important;padding:22px !important;text-align:center !important;backdrop-filter:blur(8px) !important;transition:.2s !important;width:100% !important;max-width:340px !important;margin:0 auto !important}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.page-title{font:900 32px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.15em;text-align:center}
+.page-sub{margin-top:8px;font:400 9px 'JetBrains Mono',monospace;letter-spacing:.35em;color:#7a90a8;text-transform:uppercase;text-align:center}
+.placeholder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;max-width:1100px;margin-top:28px}
+.ph-card{background:rgba(20,26,34,.88);border:1px solid rgba(122,144,168,.22);border-radius:12px;padding:22px;text-align:center;backdrop-filter:blur(8px);transition:.2s}
+.ph-card:hover{border-color:#e6d5a0;transform:translateY(-2px)}
+.ph-icon{font-size:36px;margin-bottom:12px}
+.ph-name{font:700 13px Inter,sans-serif;letter-spacing:.08em;color:#e6d5a0;text-transform:uppercase}
+.ph-desc{margin-top:8px;font:400 10px 'JetBrains Mono',monospace;color:#8a9aaa;line-height:1.5}
+.ph-badge{margin-top:14px;display:inline-block;font:900 10px 'JetBrains Mono',monospace;letter-spacing:.25em;color:#5a6e80;border:1px solid #3a4a5a;border-radius:6px;padding:5px 10px;background:rgba(0,0,0,.2)}
+.main,.center,.center-col,.hero-panel{position:relative !important;z-index:1 !important}
+.section-title{font:900 16px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.12em}
+.section-sub{margin-top:6px;font:400 9px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#7a90a8;text-transform:uppercase}
+.back-btn{margin-bottom:12px;font:700 10px 'JetBrains Mono',monospace;padding:8px 14px;border-radius:8px;border:1px solid #e6d5a0;background:#0a0e14;color:#e6d5a0;cursor:pointer}
+.season-bar{margin-top:14px;height:10px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;overflow:hidden}
+.season-fill{height:100%;background:linear-gradient(90deg,#3ad080,#e6d5a0)}
+.news-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.news-item{padding:10px 12px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;font:400 11px Inter,sans-serif;color:#d8d2b8;line-height:1.5}
+.news-item b{color:#e6d5a0}
+.calendar-grid{margin-top:16px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media(max-width:900px){.calendar-grid{grid-template-columns:repeat(5,1fr)}}
+.day-cell{background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;padding:10px 6px;text-align:center;min-height:78px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}
+.day-cell.today{border-color:#e6d5a0;box-shadow:0 0 12px rgba(230,213,160,.35)}
+.day-cell.claimed{border-color:rgba(58,208,128,.5);opacity:.75}
+.day-cell.missed{opacity:.45}
+.day-num{font:700 10px 'JetBrains Mono',monospace;color:#e6d5a0}
+.day-gift{font-size:18px}
+.day-label{font:400 8px 'JetBrains Mono',monospace;color:#8a9aaa;line-height:1.3}
+.day-btn{margin-top:4px;font:700 8px 'JetBrains Mono',monospace;padding:5px 8px;border-radius:6px;border:1px solid #e6d5a0;background:#e6d5a0;color:#0a0e14;cursor:pointer}
+.pass-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:16px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:12px}
+.pass-circle{width:110px;height:110px;min-width:110px;border-radius:50%;border:3px solid #e6d5a0;background:radial-gradient(circle,#1e2f3e,#0a0e14);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pass-circle-lvl{font:900 10px 'JetBrains Mono',monospace;color:#e6d5a0;letter-spacing:.15em}
+.pass-circle-num{font:900 26px 'JetBrains Mono',monospace;color:#fff;line-height:1}
+.pass-circle-max{font:400 9px 'JetBrains Mono',monospace;color:#8a9aaa}
+.pass-top-info{flex:1;min-width:220px}
+.pass-xp{font:700 18px 'JetBrains Mono',monospace;color:#fff}
+.pass-xp span{color:#6ab0ff}
+.pass-xp-bar{margin-top:8px;height:8px;background:#121a26;border:1px solid #2a3a4a;border-radius:4px;overflow:hidden}
+.pass-xp-fill{height:100%;background:#e6d5a0}
+.pass-time{margin-top:10px;font:700 12px 'JetBrains Mono',monospace;color:#e6d5a0}
+.claim-all{font:700 11px 'JetBrains Mono',monospace;padding:12px 18px;border-radius:10px;border:1px solid #3ad080;background:#3ad080;color:#0a0e14;cursor:pointer;white-space:nowrap}
+.claim-all:disabled{opacity:.45;cursor:default}
+.pass-scroll{margin-top:16px;overflow-x:auto;padding-bottom:8px}
+.pass-inner{display:flex;flex-direction:column;gap:8px;min-width:calc(50*78px)}
+.pass-row{display:flex;gap:6px}
+.pass-header-cell{width:72px;min-width:72px;text-align:center;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa;padding:6px 0;background:#121a26;border:1px solid #2a3a4a;border-radius:6px}
+.pass-header-cell.cur{color:#e6d5a0;border-color:#e6d5a0}
+.pass-label{width:92px;min-width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 10px Inter,sans-serif;color:#e6d5a0;background:#121a26;border:1px solid #2a3a4a;border-radius:8px;padding:8px 4px}
+.pass-cell{width:72px;min-width:72px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;cursor:pointer;min-height:86px}
+.pass-cell.free.unlocked{border-color:rgba(58,208,128,.5)}
+.pass-cell.free.current{border-color:#e6d5a0;box-shadow:0 0 8px rgba(230,213,160,.3)}
+.pass-cell.prem{cursor:default;opacity:.9}
+.pass-cell-icon{font-size:20px}
+.pass-cell-label{font:400 8px 'JetBrains Mono',monospace;color:#d8d2b8;line-height:1.3}
+.pass-dot{width:10px;height:10px;border-radius:50%;background:#2a3a4a;margin:2px auto 0 auto}
+.pass-dot.avail{background:#3ad080;box-shadow:0 0 6px #3ad080}
+.pass-dot.done{background:#3ad080;opacity:.5}
+.right{width:200px;min-width:200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}
+.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24}
+.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}
+.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}
+.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}
+.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ad080;box-shadow:0 0 6px #3ad080}
+.sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}
+</style>
 </head>
 <body>
 <div class="bg"></div>
 <div class="wrap">
 <div class="left-nav" id="voland-nav"></div>
 <div class="center">
-<div class="page-title">PASS</div>
-<div class="page-sub">VOLAND • SEASON • REWARDS • BATTLE PASS</div>
-
+<div class="page-title">ПАСС</div>
+<div class="page-sub">ВОЛАНД • СЕЗОН • НАГРАДЫ • БОЕВОЙ ПРОПУСК</div>
 <div id="mainView" style="width:100%;max-width:1100px;margin:28px auto 0 auto">
-  <div class="placeholder-grid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="ph-card" onclick="openView('season')" style="cursor:pointer"><div class="ph-icon">⭐</div><div class="ph-name">SEASON</div><div class="ph-desc">Сезон 1 • 1 ноября — 31 декабря<br>Новости и изменения</div><div class="ph-badge" id="seasonBadge">SEASON 1</div></div>
-    <div class="ph-card" onclick="openView('rewards')" style="cursor:pointer"><div class="ph-icon">🎁</div><div class="ph-name">REWARDS</div><div class="ph-desc">Календарь месяца • Ежедневные подарки<br>Пропустил — сгорел</div><div class="ph-badge" id="rewardsBadge">НОЯБРЬ 2026</div></div>
-    <div class="ph-card" onclick="openView('pass')" style="cursor:pointer"><div class="ph-icon">🎫</div><div class="ph-name">BATTLE PASS</div><div class="ph-desc">1 — 50 • БЕСПЛАТНО / ПРЕМИУМ<br>От общего XP героя</div><div class="ph-badge" id="passBadge">LVL 1 / 50</div></div>
-  </div>
+<div class="placeholder-grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="ph-card" onclick="openView('season')" style="cursor:pointer"><div class="ph-icon">⭐</div><div class="ph-name">СЕЗОН</div><div class="ph-desc">Сезон 1 • 1 ноября, 31 декабря<br>Новости и изменения</div><div class="ph-badge" id="seasonBadge">СЕЗОН 1</div></div>
+<div class="ph-card" onclick="openView('rewards')" style="cursor:pointer"><div class="ph-icon">🎁</div><div class="ph-name">НАГРАДЫ</div><div class="ph-desc">Календарь месяца • Ежедневные подарки<br>Пропустил, сгорел</div><div class="ph-badge" id="rewardsBadge">НОЯБРЬ 2026</div></div>
+<div class="ph-card" onclick="openView('pass')" style="cursor:pointer"><div class="ph-icon">🎫</div><div class="ph-name">БОЕВОЙ ПРОПУСК</div><div class="ph-desc">1, 50 • БЕСПЛАТНО / ПРЕМИУМ<br>От общего опыта героя</div><div class="ph-badge" id="passBadge">УР. 1 / 50</div></div>
 </div>
-
-<!-- SEASON FULLSCREEN -->
+</div>
 <div id="seasonView" style="display:none;width:100%;max-width:1100px;margin:28px auto 0 auto">
-  <button class="back-btn" onclick="closeView()">← НАЗАД</button>
-  <div class="section-card" id="seasonCard"></div>
+<button class="back-btn" onclick="closeView()">← НАЗАД</button>
+<div class="section-card" id="seasonCard"></div>
 </div>
-
-<!-- REWARDS FULLSCREEN -->
 <div id="rewardsView" style="display:none;width:100%;max-width:1100px;margin:28px auto 0 auto">
-  <button class="back-btn" onclick="closeView()">← НАЗАД</button>
-  <div class="section-card" id="rewardsCard"></div>
+<button class="back-btn" onclick="closeView()">← НАЗАД</button>
+<div class="section-card" id="rewardsCard"></div>
 </div>
-
-<!-- PASS FULLSCREEN -->
 <div id="passView" style="display:none;width:100%;max-width:1100px;margin:28px auto 0 auto">
-  <button class="back-btn" onclick="closeView()">← НАЗАД</button>
-  <div class="section-card" id="passCard"></div>
+<button class="back-btn" onclick="closeView()">← НАЗАД</button>
+<div class="section-card" id="passCard"></div>
 </div>
-
 </div>
 <div class="right">
-<div class="chat-header"><div class="dot"></div><div class="chat-title">CHAT</div></div>
-<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат — заглушка. Мультиплеер будет с сервером.</div></div>
+<div class="chat-header"><div class="dot"></div><div class="chat-title">ЧАТ</div></div>
+<div class="chat-body" id="chatBody"><div class="sys-msg">Система: Общий чат, заглушка. Мультиплеер будет с сервером.</div></div>
 <div class="chat-input"><input id="chatIn" placeholder="..."><button id="chatBtn">▶</button></div>
 </div>
 </div>
-
-<script>(function(){var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');if(!b||!i||!body)return;function send(){var v=i.value.trim();if(!v)return;var d=document.createElement('div');d.className='sys-msg';d.textContent='Ты: '+v;body.appendChild(d);body.scrollTop=9999;i.value='';}b.onclick=send;i.addEventListener('keydown',function(e){if(e.key==='Enter')send();});})();</script>
 <script>
-// ===== PAGE13 v2 — 3 окошка + fullscreen =====
+(function(){
+  var b=document.getElementById('chatBtn'),i=document.getElementById('chatIn'),body=document.getElementById('chatBody');
+  if(!b||!i||!body) return;
+  function send(){
+    var v=i.value.trim();
+    if(!v) return;
+    var d=document.createElement('div');
+    d.className='sys-msg';
+    d.textContent='Ты: '+v;
+    body.appendChild(d);
+    body.scrollTop=9999;
+    i.value='';
+  }
+  b.onclick=send;
+  i.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+})();
+</script>
+<script src="./assets/js/lang.js"></script>
+<script src="./assets/js/config.js"></script>
+<script>
+// Страница 13 тонкий клиент. Вся логика на сервере в page13.js.
+// Страница только показывает готовое и шлет действие.
+// Внешний вид не меняем, меняем только то, кто считает.
+function getUsername(){
+  try{
+    var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
+    if(u) return u;
+  }catch(e){}
+  try{
+    var keys = ['voland_user','voland_username','voland_name','username','user','voland_account'];
+    for(var i=0;i<keys.length;i++){
+      var v = localStorage.getItem(keys[i]) || '';
+      if(v) return v;
+    }
+  }catch(e){}
+  return '';
+}
+function getToken(){
+  try{
+    var keys = ['voland_token','token','volandToken'];
+    for(var i=0;i<keys.length;i++){
+      var v = localStorage.getItem(keys[i]) || '';
+      if(v) return v;
+    }
+  }catch(e){}
+  return '';
+}
+var USERNAME = getUsername();
+var TOKEN = getToken();
+if(!USERNAME || !TOKEN){
+  window.location.href = './index.html';
+}
+function txtRu(ru, en){
+  try{ if(typeof volandT === 'function') return volandT(ru, en); }catch(e){}
+  return ru;
+}
+function getLang(){
+  try{ if(typeof volandGetLang === 'function') return volandGetLang(); }catch(e){}
+  try{ return localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru'; }catch(e){ return 'ru'; }
+}
+function pickRuEn(ru, en){
+  return getLang() === 'en' ? (en || ru) : ru;
+}
+var serverState = null;
+async function loadFromServer(){
+  var url = '/api/page13?user=' + encodeURIComponent(USERNAME) + '&token=' + encodeURIComponent(TOKEN);
+  var res = await fetch(url, { method: 'GET', headers: { 'Content-Type': 'application/json' } });
+  var json = await res.json().catch(function(){ return {}; });
+  if(!json || !json.ok){
+    if(json && json.error) throw new Error(json.error);
+    throw new Error('Ошибка загрузки');
+  }
+  serverState = json;
+  return json;
+}
+async function claimDailyOnServer(day){
+  var res = await fetch('/api/page13/claimDaily', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: USERNAME, token: TOKEN, day: day })
+  });
+  var json = await res.json().catch(function(){ return {}; });
+  if(!json || !json.ok){
+    return { ok: false, error: (json && json.error) || 'Ошибка' };
+  }
+  if(json.state) serverState = json.state;
+  return { ok: true, gift: json.gift };
+}
+async function claimPassOnServer(lvl){
+  var res = await fetch('/api/page13/claimPass', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: USERNAME, token: TOKEN, lvl: lvl })
+  });
+  var json = await res.json().catch(function(){ return {}; });
+  if(!json || !json.ok){
+    return { ok: false, error: (json && json.error) || 'Ошибка' };
+  }
+  if(json.state) serverState = json.state;
+  return { ok: true, prize: json.prize };
+}
+async function claimAllPassOnServer(){
+  var res = await fetch('/api/page13/claimAllPass', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: USERNAME, token: TOKEN })
+  });
+  var json = await res.json().catch(function(){ return {}; });
+  if(!json || !json.ok){
+    return { ok: false, error: (json && json.error) || 'Ошибка' };
+  }
+  if(json.state) serverState = json.state;
+  return { ok: true, claimed: json.claimed };
+}
 function openView(name){
-  document.getElementById('mainView').style.display='none';
-  document.getElementById('seasonView').style.display='none';
-  document.getElementById('rewardsView').style.display='none';
-  document.getElementById('passView').style.display='none';
-  if(name==='season'){ document.getElementById('seasonView').style.display='block'; renderSeason(); }
-  if(name==='rewards'){ document.getElementById('rewardsView').style.display='block'; renderRewards(); }
-  if(name==='pass'){ document.getElementById('passView').style.display='block'; renderPass(); }
-  window.scrollTo(0,0);
+  document.getElementById('mainView').style.display = 'none';
+  document.getElementById('seasonView').style.display = 'none';
+  document.getElementById('rewardsView').style.display = 'none';
+  document.getElementById('passView').style.display = 'none';
+  if(name === 'season'){ document.getElementById('seasonView').style.display = 'block'; renderSeason(); }
+  if(name === 'rewards'){ document.getElementById('rewardsView').style.display = 'block'; renderRewards(); }
+  if(name === 'pass'){ document.getElementById('passView').style.display = 'block'; renderPass(); }
+  window.scrollTo(0, 0);
 }
 function closeView(){
-  document.getElementById('mainView').style.display='block';
-  document.getElementById('seasonView').style.display='none';
-  document.getElementById('rewardsView').style.display='none';
-  document.getElementById('passView').style.display='none';
+  document.getElementById('mainView').style.display = 'block';
+  document.getElementById('seasonView').style.display = 'none';
+  document.getElementById('rewardsView').style.display = 'none';
+  document.getElementById('passView').style.display = 'none';
   updateBadges();
 }
-function getSeasonInfo(){
-  let now = new Date();
-  let y = now.getFullYear(), m = now.getMonth();
-  let startMonth = Math.floor(m/2)*2;
-  let start = new Date(y, startMonth, 1);
-  let end = new Date(y, startMonth+2, 0, 23,59,59);
-  let seasonNum = 1;
-  if(!(y===2026 && startMonth===10)){
-    seasonNum = 1 + ((y-2026)*6 + (startMonth/2 - 5));
-    if(seasonNum<1) seasonNum=1;
-  }
-  let total = Math.floor((new Date(y,startMonth+2,0) - new Date(y,startMonth,1))/86400000)+1;
-  let passed = Math.floor((now - new Date(y,startMonth,1))/86400000)+1;
-  if(passed<0) passed=0; if(passed>total) passed=total;
-  let left = total - passed;
-  let pct = Math.floor(passed/total*100);
-  let diff = end - now;
-  if(diff<0) diff=0;
-  let daysLeft = Math.floor(diff/86400000);
-  let hoursLeft = Math.floor((diff % 86400000)/3600000);
-  return {num:seasonNum, start:start, end:end, total:total, passed:passed, left:left, pct:pct, now:now, daysLeft:daysLeft, hoursLeft:hoursLeft};
-}
-function fmtDate(d){
-  let months=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'].map(x=>volandMonthGen(x));
-  return d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
-}
 function renderSeason(){
-  let s = getSeasonInfo();
-  let news = '';
-  if(s.num===1){
-    news = `
-      <div class="news-item"><b>${volandT('3 новые локи:', '3 new locations:')}</b> ${volandT('Болото, Вулкан, Руины — новые мобы, боссы и ресурсы Вода, Камень, Кость.', 'Swamp, Volcano, Ruins — new mobs, bosses and resources Water, Stone, Bone.')}</div>
-      <div class="news-item"><b>${volandT('51 миссия вместо 22:', '51 missions instead of 22:')}</b> ${volandT('6 фаз на каждой локе — 20, 50, 100, 200, 300, 500 мобов. Титулы на III фазе зелёные, IV — синие, V — красные, VI — жёлтые, ', '6 phases per location — 20, 50, 100, 200, 300, 500 mobs. Titles on phase III green, IV blue, V red, VI yellow, ')}<b>${volandT('ВЛАДЫКА + лока', 'LORD + location')}</b>.</div>
-      <div class="news-item"><b>${volandT('Новая формула стамины:', 'New stamina formula:')}</b> ${volandT('100 + 1,5% за каждый стат героя — теперь стамина растёт с героем.', '100 + 1.5% per hero stat — stamina now grows with hero.')}</div>
-      <div class="news-item"><b>${volandT('Маркет:', 'Market:')}</b> ${volandT('Вода, Камень, Кость по 50g ПОКУПКА / 20g ПРОДАЖА, как у базы. Обмен как у базы — 1к2 внутри базы, 1к4 с Клыком и Эссенцией.', 'Water, Stone, Bone at 50g BUY / 20g SELL, like base. Exchange like base — 1:2 inside base, 1:4 with Fang and Essence.')}</div>
-      <div class="news-item"><b>${volandT('Починка ульты:', 'Ult fix:')}</b> ${volandT('ульта теперь на ', 'ult is now on ')}<b>T</b>${volandT(', а не на ', ', not on ')}<b>R</b>${volandT(', и считается в миссии «Ученик Магии» — каждое нажатие T в бою +1.', ', and counts in mission «Apprentice» — each T press in battle +1.')}</div>
-      <div class="news-item"><b>Page3:</b> ${volandT('карточка QUESTS заменена на MISSIONS — X / 51, процент, клик ведёт на страницу миссий.', 'QUESTS card replaced with MISSIONS — X / 51, percent, click goes to missions page.')}</div>
-      <div class="news-item"><b>${volandT('Battle Pass и календарь:', 'Battle Pass and calendar:')}</b> ${volandT('новый PASS — сезон, ежедневные подарки и пасс от общего XP героя.', 'new PASS — season, daily gifts and pass from total hero XP.')}</div>
-    `;
-  } else {
-    news = `<div class="news-item">${volandT('Новости Сезона ', 'Season ')}${s.num} ${volandT('появятся в начале сезона.', 'news will appear at season start.')}</div>`;
+  if(!serverState || !serverState.season) return;
+  var s = serverState.season;
+  var isEn = getLang() === 'en';
+  var startLabel = isEn ? s.startEn : s.startRu;
+  var endLabel = isEn ? s.endEn : s.endRu;
+  var news = '';
+  (s.news || []).forEach(function(n){
+    var title = pickRuEn(n.titleRu || '', n.titleEn || '');
+    var text = pickRuEn(n.textRu || '', n.textEn || '');
+    var extra = pickRuEn(n.extraRu || '', n.extraEn || '');
+    var text2 = pickRuEn(n.text2Ru || '', n.text2En || '');
+    var extra2 = pickRuEn(n.extra2Ru || '', n.extra2En || '');
+    var text3 = pickRuEn(n.text3Ru || '', n.text3En || '');
+    var inner = '';
+    if(title) inner += '<b>' + title + '</b> ';
+    inner += text;
+    if(extra) inner += '<b>' + extra + '</b>';
+    if(text2) inner += text2;
+    if(extra2) inner += '<b>' + extra2 + '</b>';
+    if(text3) inner += text3;
+    news += '<div class="news-item">' + inner + '</div>';
+  });
+  document.getElementById('seasonCard').innerHTML = '<div class="section-title">⭐ ' + txtRu('СЕЗОН ', 'SEASON ') + s.num + '</div>'
+    + '<div class="section-sub">' + startLabel + ' , ' + endLabel + ' • ' + txtRu('2 месяца', '2 months') + ' • ' + s.total + ' ' + txtRu('дней', 'days') + '</div>'
+    + '<div style="margin-top:12px;font:400 11px Inter,sans-serif;color:#d8d2b8">' + txtRu('Прошло ', 'Passed ') + '<b style="color:#e6d5a0">' + s.passed + ' / ' + s.total + ' ' + txtRu('дней', 'days') + '</b> • ' + txtRu('Осталось ', 'Left ') + '<b style="color:#e6d5a0">' + s.daysLeft + txtRu('Д ', 'D ') + s.hoursLeft + txtRu('Ч', 'H') + '</b> • ' + s.pct + '% ' + txtRu('сезона', 'of season') + '</div>'
+    + '<div class="season-bar"><div class="season-fill" style="width:' + s.pct + '%"></div></div>'
+    + '<div style="margin-top:10px;font:700 11px JetBrains Mono,monospace;color:#e6d5a0">⏳ ' + txtRu('СЕЗОН ЗАКАНЧИВАЕТСЯ ЧЕРЕЗ , ', 'SEASON ENDS IN , ') + s.daysLeft + txtRu('Д ', 'D ') + s.hoursLeft + txtRu('Ч', 'H') + '</div>'
+    + '<div style="margin-top:16px;font:700 11px Inter,sans-serif;color:#e6d5a0;letter-spacing:.08em">' + txtRu('НОВОСТИ И ИЗМЕНЕНИЯ СЕЗОНА', 'SEASON NEWS AND CHANGES') + '</div>'
+    + '<div class="news-list">' + news + '</div>';
+}
+async function claimDaily(day){
+  var r = await claimDailyOnServer(day);
+  if(r && r.ok){
+    renderRewards();
+    updateBadges();
   }
-  document.getElementById('seasonCard').innerHTML = `
-    <div class="section-title">⭐ ${volandT('СЕЗОН ', 'SEASON ')}${s.num}</div>
-    <div class="section-sub">${fmtDate(s.start)} — ${fmtDate(s.end)} • ${volandT('2 месяца', '2 months')} • ${s.total} ${volandT('дней', 'days')}</div>
-    <div style="margin-top:12px;font:400 11px Inter,sans-serif;color:#d8d2b8">${volandT('Прошло ', 'Passed ')}<b style="color:#e6d5a0">${s.passed} / ${s.total} ${volandT('дней', 'days')}</b> • ${volandT('Осталось ', 'Left ')}<b style="color:#e6d5a0">${s.daysLeft}${volandT('Д ', 'D ')}${s.hoursLeft}${volandT('Ч', 'H')}</b> • ${s.pct}% ${volandT('сезона', 'of season')}</div>
-    <div class="season-bar"><div class="season-fill" style="width:${s.pct}%"></div></div>
-    <div style="margin-top:10px;font:700 11px 'JetBrains Mono',monospace;color:#e6d5a0">⏳ ${volandT('СЕЗОН ЗАКАНЧИВАЕТСЯ ЧЕРЕЗ — ', 'SEASON ENDS IN — ')}${s.daysLeft}${volandT('Д ', 'D ')}${s.hoursLeft}${volandT('Ч', 'H')}</div>
-    <div style="margin-top:16px;font:700 11px Inter,sans-serif;color:#e6d5a0;letter-spacing:.08em">${volandT('НОВОСТИ И ИЗМЕНЕНИЯ СЕЗОНА', 'SEASON NEWS AND CHANGES')}</div>
-    <div class="news-list">${news}</div>
-  `;
-}
-function getDailyGift(day, totalDays){
-  let resCycle = ['quartz','wood','diamond','water','stone','bone'];
-  let resNames = {quartz:volandResName('Кварц'),wood:volandResName('Дерево'),diamond:volandResName('Алмаз'),water:volandResName('Вода'),stone:volandResName('Камень'),bone:volandResName('Кость')};
-  let resIcons = {quartz:'💎',wood:'🪵',diamond:'💠',water:'💧',stone:'🪨',bone:'🦴'};
-  if(day===totalDays) return {icon:'🎁', label:'500G + 500 XP', give:function(){ try{volandAddGold(500);}catch(e){} try{volandAddXp(500);}catch(e){} }};
-  if(day%7===0){
-    if(day===7) return {icon:'🧪', label:volandT('Зелье HP XS + 200G','Potion HP XS + 200G'), give:function(){ try{volandAddToInventory('potion-hp-xs');}catch(e){} try{volandAddGold(200);}catch(e){} }};
-    if(day===14) return {icon:'🧪', label:volandT('Зелье Mana XS + 200G','Potion Mana XS + 200G'), give:function(){ try{volandAddToInventory('potion-mana-xs');}catch(e){} try{volandAddGold(200);}catch(e){} }};
-    if(day===21) return {icon:'🧪', label:volandT('Зелье Stam XS + 200G','Potion Stam XS + 200G'), give:function(){ try{volandAddToInventory('potion-stam-xs');}catch(e){} try{volandAddGold(200);}catch(e){} }};
-    if(day===28) return {icon:'🧪', label:volandT('Зелье HP S + 300G','Potion HP S + 300G'), give:function(){ try{volandAddToInventory('potion-hp-s');}catch(e){} try{volandAddGold(300);}catch(e){} }};
-    return {icon:'🧪', label:volandT('Зелье + 200G','Potion + 200G'), give:function(){ try{volandAddToInventory('potion-hp-xs');}catch(e){} try{volandAddGold(200);}catch(e){} }};
-  }
-  let mod = day % 4;
-  if(mod===1){ let amt = 50 + (day % 3) * 25; return {icon:'💰', label:amt+'G', give:function(){ try{volandAddGold(amt);}catch(e){} }}; }
-  if(mod===2){ let amt = 50 + (day % 3) * 25; return {icon:'⭐', label:amt+' XP', give:function(){ try{volandAddXp(amt);}catch(e){} }}; }
-  if(mod===3){ let rid = resCycle[Math.floor(day/4) % resCycle.length]; return {icon:resIcons[rid], label:'1 '+resNames[rid], give:function(){ try{volandAddResource(rid,1);}catch(e){} }}; }
-  return {icon:'💰', label:'75G', give:function(){ try{volandAddGold(75);}catch(e){} }};
-}
-function getHeroSuffix(){
-  try{
-    let cur = null;
-    try{ if(typeof volandGetCurrentSave==='function') cur = volandGetCurrentSave(); }catch(e){}
-    if(!cur){
-      try{
-        let saves = volandGetSaves(); let idx = volandGetActiveIndex();
-        if(saves && saves[idx]) cur = saves[idx];
-      }catch(e){}
-    }
-    if(cur && cur.created) return '_' + cur.created;
-    try{ let idx = volandGetActiveIndex(); return '_idx'+idx; }catch(e){ return ''; }
-  }catch(e){ return ''; }
-}
-function getDailyKey(y,m){ return 'voland_daily_'+y+'-'+String(m+1).padStart(2,'0') + getHeroSuffix(); }
-function getDailyKeyGlobal(y,m){ return 'voland_daily_'+y+'-'+String(m+1).padStart(2,'0'); }
-function getDailyClaimed(y,m){
-  try{
-    let perHeroKey = getDailyKey(y,m);
-    let v = localStorage.getItem(perHeroKey);
-    if(v) return JSON.parse(v);
-    // Миграция: старый глобальный ключ — только для старого героя, не для нового LVL 1
-    try{
-      let globalKey = getDailyKeyGlobal(y,m);
-      let gv = localStorage.getItem(globalKey);
-      if(gv){
-        let gArr = JSON.parse(gv);
-        if(gArr && gArr.length>0){
-          let isFresh = false;
-          try{
-            let lvl = 1; try{ lvl = volandGetLevel(); }catch(e){}
-            let xp = 0; try{ xp = volandGetXp(); }catch(e){}
-            let gold = 0; try{ gold = volandGetGold(); }catch(e){}
-            if(lvl<=1 && xp<=0 && gold<=0) isFresh = true;
-          }catch(e){}
-          if(!isFresh){
-            // Старый герой — переносим его старые забранные дни на его ключ, и чистим глобальный
-            try{ localStorage.setItem(perHeroKey, JSON.stringify(gArr)); }catch(e){}
-            try{ localStorage.removeItem(globalKey); }catch(e){}
-            return gArr;
-          }
-        }
-      }
-    }catch(e){}
-    return [];
-  }catch(e){ return []; }
-}
-function claimDaily(day){
-  let now = new Date(); let y = now.getFullYear(), m = now.getMonth();
-  if(day !== now.getDate()) return;
-  let claimed = getDailyClaimed(y,m);
-  if(claimed.includes(day)) return;
-  let totalDays = new Date(y, m+1, 0).getDate();
-  let gift = getDailyGift(day, totalDays);
-  try{ gift.give(); }catch(e){}
-  claimed.push(day);
-  try{ localStorage.setItem(getDailyKey(y,m), JSON.stringify(claimed)); }catch(e){}
-  renderRewards(); updateBadges();
+  return r;
 }
 function renderRewards(){
-  let now = new Date(); let y = now.getFullYear(), m = now.getMonth();
-  let months = ['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'].map(x=>volandMonthUp(x));
-  let totalDays = new Date(y, m+1, 0).getDate();
-  let claimed = getDailyClaimed(y,m);
-  let today = now.getDate();
-  let html = `<div class="section-title">🎁 ${volandT('НАГРАДЫ', 'REWARDS')} • ${months[m]} ${y}</div><div class="section-sub">${totalDays} ${volandT('дней', 'days')} • ${volandT('Забрать можно только сегодня', 'Can claim only today')} • ${volandT('Пропустил день — подарок сгорел', 'Missed day — gift burned')}</div><div class="calendar-grid">`;
-  for(let d=1; d<=totalDays; d++){
-    let gift = getDailyGift(d, totalDays);
-    let cls = '', btn = '';
-    if(claimed.includes(d)){ cls='claimed'; btn='<div style="font:700 8px JetBrains Mono,monospace;color:#3ad080">' + volandT("ЗАБРАНО", "CLAIMED") + '</div>'; }
-    else if(d < today){ cls='missed'; btn='<div style="font:700 8px JetBrains Mono,monospace;color:#8a8aaa">' + volandT("ПРОПУЩЕН", "MISSED") + '</div>'; }
-    else if(d === today){ cls='today'; btn=`<button class="day-btn" onclick="claimDaily(${d})">${volandT('ЗАБРАТЬ', 'CLAIM')}</button>`; }
-    else { cls='locked'; btn='<div style="font:700 8px JetBrains Mono,monospace;color:#5a6a7a">' + volandT("ЗАКРЫТО", "CLOSED") + '</div>'; }
-    html += `<div class="day-cell ${cls}"><div class="day-num">${volandT('ДЕНЬ ', 'DAY ')}${d}</div><div class="day-gift">${gift.icon}</div><div class="day-label">${gift.label}</div>${btn}</div>`;
-  }
-  html += `</div>`;
-  document.getElementById('rewardsCard').innerHTML = html;
-}
-function getXpForPassLevel(lvl){ return 1000 + (lvl-1)*200; }
-function getTotalXpForPassLevel(lvl){ let sum=0; for(let i=1;i<lvl;i++){ sum += getXpForPassLevel(i); } return sum; }
-function getPassLevel(totalXp){ let xp = parseInt(totalXp)||0; let lvl=1; for(let l=1;l<=50;l++){ if(xp >= getTotalXpForPassLevel(l)) lvl=l; else break; } return lvl; }
-function getFreePrize(lvl){
-  let potCycle = ['potion-hp-xs','potion-mana-xs','potion-stam-xs'];
-  let potNames = {'potion-hp-xs':volandT('Зелье HP XS','Potion HP XS'),'potion-mana-xs':volandT('Зелье Mana XS','Potion Mana XS'),'potion-stam-xs':volandT('Зелье Stam XS','Potion Stam XS')};
-  let resCycle = ['quartz','wood','diamond','water','stone','bone'];
-  let resNames = {quartz:volandResName('Кварц'),wood:volandResName('Дерево'),diamond:volandResName('Алмаз'),water:volandResName('Вода'),stone:volandResName('Камень'),bone:volandResName('Кость')};
-  let mod = lvl % 5;
-  if(mod===1){ let amt = 100 + (lvl-1)*10; return {label: amt+'G', icon:'💰', give:function(){ try{volandAddGold(amt);}catch(e){} }}; }
-  if(mod===2){ let amt = 100 + (lvl-2)*10; return {label: amt+' XP', icon:'⭐', give:function(){ try{volandAddXp(amt);}catch(e){} }}; }
-  if(mod===3){ let pid = potCycle[Math.floor(lvl/5) % 3]; return {label: potNames[pid], icon:'🧪', give:function(){ try{volandAddToInventory(pid);}catch(e){} }}; }
-  if(mod===4){ let rid = resCycle[Math.floor(lvl/5) % resCycle.length]; return {label: '1 '+resNames[rid], icon:'💎', give:function(){ try{volandAddResource(rid,1);}catch(e){} }}; }
-  if(lvl % 10 === 0){ return {label: volandT('Зелье S + 200G','Potion S + 200G'), icon:'🧪', give:function(){ try{volandAddToInventory('potion-hp-s');}catch(e){} try{volandAddGold(200);}catch(e){} }}; }
-  return {label: '200G + 100 XP', icon:'🎁', give:function(){ try{volandAddGold(200);}catch(e){} try{volandAddXp(100);}catch(e){} }};
-}
-function getPremiumPrize(lvl){
-  let free = getFreePrize(lvl);
-  if(free.label.includes('G') && free.label.includes('XP')) return {label:'2000G + 1000 XP', icon:'🔮'};
-  if(free.label.includes('S + 200G')) return {label:volandT('Зелье HP XL + 2000G', 'Potion HP XL + 2000G'), icon:'🔮'};
-  if(free.label.includes('Potion') || free.label.includes('Зелье')){ let xl = free.label.replace('XS','XL'); return {label: xl, icon:'🔮'}; }
-  if(free.label.includes('G')){ let amt = parseInt(free.label) * 10; return {label: amt+'G', icon:'💰'}; }
-  if(free.label.includes('XP')){ let amt = parseInt(free.label) * 10; return {label: amt+' XP', icon:'⭐'}; }
-  if(free.label.startsWith('1 ')){ return {label:'10 '+free.label.slice(2), icon:'🔮'}; }
-  return {label:free.label, icon:'🔮'};
-}
-function getPassKey(seasonNum){ return 'voland_pass_claimed_s'+seasonNum + getHeroSuffix(); }
-function getPassKeyGlobal(seasonNum){ return 'voland_pass_claimed_s'+seasonNum; }
-function getPassClaimed(seasonNum){
-  try{
-    let perHeroKey = getPassKey(seasonNum);
-    let v = localStorage.getItem(perHeroKey);
-    if(v) return JSON.parse(v);
-    try{
-      let gv = localStorage.getItem(getPassKeyGlobal(seasonNum));
-      if(gv){
-        let gArr = JSON.parse(gv);
-        if(gArr && gArr.length>0){
-          let isFresh = false;
-          try{
-            let lvl = 1; try{ lvl = volandGetLevel(); }catch(e){}
-            let xp = 0; try{ xp = volandGetXp(); }catch(e){}
-            let gold = 0; try{ gold = volandGetGold(); }catch(e){}
-            if(lvl<=1 && xp<=0 && gold<=0) isFresh = true;
-          }catch(e){}
-          if(!isFresh){
-            try{ localStorage.setItem(perHeroKey, JSON.stringify(gArr)); }catch(e){}
-            try{ localStorage.removeItem(getPassKeyGlobal(seasonNum)); }catch(e){}
-            return gArr;
-          }
-        }
-      }
-    }catch(e){}
-    return [];
-  }catch(e){ return []; }
-}
-function claimPass(lvl){
-  let totalXp = 0; try{ totalXp = volandGetXp(); }catch(e){}
-  let curLvl = getPassLevel(totalXp);
-  if(lvl > curLvl) return;
-  let s = getSeasonInfo();
-  let claimed = getPassClaimed(s.num);
-  if(claimed.includes(lvl)) return;
-  let prize = getFreePrize(lvl);
-  try{ prize.give(); }catch(e){}
-  claimed.push(lvl);
-  try{ localStorage.setItem(getPassKey(s.num), JSON.stringify(claimed)); }catch(e){}
-  renderPass(); updateBadges();
-}
-function claimAllPass(){
-  let totalXp = 0; try{ totalXp = volandGetXp(); }catch(e){}
-  let curLvl = getPassLevel(totalXp);
-  let s = getSeasonInfo();
-  let claimed = getPassClaimed(s.num);
-  let toClaim = [];
-  for(let lvl=1; lvl<=curLvl; lvl++){ if(!claimed.includes(lvl)) toClaim.push(lvl); }
-  if(toClaim.length===0) return;
-  toClaim.forEach(lvl=>{
-    let prize = getFreePrize(lvl);
-    try{ prize.give(); }catch(e){}
-    claimed.push(lvl);
+  if(!serverState || !serverState.rewards) return;
+  var rw = serverState.rewards;
+  var isEn = getLang() === 'en';
+  var monthLabel = isEn ? rw.monthUpEn : rw.monthUpRu;
+  var html = '<div class="section-title">🎁 ' + txtRu('НАГРАДЫ', 'REWARDS') + ' • ' + monthLabel + ' ' + rw.year + '</div><div class="section-sub">' + rw.totalDays + ' ' + txtRu('дней', 'days') + ' • ' + txtRu('Забрать можно только сегодня', 'Can claim only today') + ' • ' + txtRu('Пропустил день, подарок сгорел', 'Missed day, gift burned') + '</div><div class="calendar-grid">';
+  (rw.days || []).forEach(function(item){
+    var d = item.day;
+    var gift = item.gift || {};
+    var label = isEn ? (gift.labelEn || gift.labelRu) : (gift.labelRu || gift.labelEn);
+    var cls = '', btn = '';
+    if(item.status === 'claimed'){ cls = 'claimed'; btn = '<div style="font:700 8px JetBrains Mono,monospace;color:#3ad080">' + txtRu('ЗАБРАНО', 'CLAIMED') + '</div>'; }
+    else if(item.status === 'missed'){ cls = 'missed'; btn = '<div style="font:700 8px JetBrains Mono,monospace;color:#8a8aaa">' + txtRu('ПРОПУЩЕН', 'MISSED') + '</div>'; }
+    else if(item.status === 'today'){ cls = 'today'; btn = '<button class="day-btn" onclick="claimDaily(' + d + ')">' + txtRu('ЗАБРАТЬ', 'CLAIM') + '</button>'; }
+    else { cls = 'locked'; btn = '<div style="font:700 8px JetBrains Mono,monospace;color:#5a6a7a">' + txtRu('ЗАКРЫТО', 'CLOSED') + '</div>'; }
+    html += '<div class="day-cell ' + cls + '"><div class="day-num">' + txtRu('ДЕНЬ ', 'DAY ') + d + '</div><div class="day-gift">' + (gift.icon || '') + '</div><div class="day-label">' + (label || '') + '</div>' + btn + '</div>';
   });
-  try{ localStorage.setItem(getPassKey(s.num), JSON.stringify(claimed)); }catch(e){}
-  renderPass(); updateBadges();
+  html += '</div>';
+  var el = document.getElementById('rewardsCard');
+  if(el) el.innerHTML = html;
+}
+async function claimPass(lvl){
+  var r = await claimPassOnServer(lvl);
+  if(r && r.ok){
+    renderPass();
+    updateBadges();
+  }
+  return r;
+}
+async function claimAllPass(){
+  var r = await claimAllPassOnServer();
+  if(r && r.ok){
+    renderPass();
+    updateBadges();
+  }
+  return r;
 }
 function renderPass(){
-  let totalXp = 0; try{ totalXp = volandGetXp(); }catch(e){}
-  let curLvl = getPassLevel(totalXp);
-  let totalForCur = getTotalXpForPassLevel(curLvl);
-  let needForCur = curLvl>=50 ? getXpForPassLevel(50) : getXpForPassLevel(curLvl);
-  let inLvl = (parseInt(totalXp)||0) - totalForCur;
-  if(inLvl<0) inLvl=0;
-  let toNext = curLvl>=50 ? 0 : needForCur - inLvl;
-  let pct = needForCur>0 ? Math.floor(inLvl/needForCur*100) : 100;
-  if(pct>100) pct=100;
-  let s = getSeasonInfo();
-  let claimed = getPassClaimed(s.num);
-  let avail = 0;
-  for(let lvl=1; lvl<=curLvl; lvl++){ if(!claimed.includes(lvl)) avail++; }
-  let headerCells = '', freeCells = '', premCells = '';
-  for(let lvl=1; lvl<=50; lvl++){
-    let isCur = lvl===curLvl;
-    headerCells += `<div class="pass-header-cell ${isCur?'cur':''}">${lvl}</div>`;
-    let free = getFreePrize(lvl);
-    let prem = getPremiumPrize(lvl);
-    let freeCls = '', freeDot = '<div class="pass-dot"></div>';
-    if(claimed.includes(lvl)){ freeCls='unlocked'; freeDot='<div class="pass-dot done"></div>'; }
-    else if(lvl<=curLvl){ freeCls='current'; freeDot='<div class="pass-dot avail"></div>'; }
-    freeCells += `<div class="pass-cell free ${freeCls}" onclick="claimPass(${lvl})" title=volandT("БЕСПЛАТНО УР. ", "FREE LVL ") + lvl + " — " + free.label + volandT(" — нажми чтобы забрать", " — click to claim")><div class="pass-cell-icon">${free.icon}</div><div class="pass-cell-label">${free.label}</div>${freeDot}</div>`;
-    premCells += `<div class="pass-cell prem" title=volandT("ПРЕМИУМ УР. ", "PREMIUM LVL ") + lvl + " — " + prem.label + volandT(" — СКОРО", " — SOON")><div class="pass-cell-icon">${prem.icon}</div><div class="pass-cell-label">${prem.label}</div><div class="pass-dot"></div></div>`;
-  }
-  document.getElementById('passCard').innerHTML = `
-    <div class="section-title">🎫 ${volandT('БОЕВОЙ ПРОПУСК • СЕЗОН ', 'BATTLE PASS • SEASON ')}${s.num}</div>
-    <div class="section-sub">${volandT('1 — 50 • От общего XP героя • БЕСПЛАТНО — забрать можно • ПРЕМИУМ — СКОРО', '1 — 50 • From total hero XP • FREE — can claim • PREMIUM — SOON')}</div>
-    <div class="pass-top">
-      <div class="pass-circle"><div class="pass-circle-lvl">${volandT('УРОВЕНЬ', 'LEVEL')}</div><div class="pass-circle-num">${curLvl}</div><div class="pass-circle-max">/ 50</div></div>
-      <div class="pass-top-info">
-        <div style="font:700 12px 'JetBrains Mono',monospace;color:#e6d5a0;letter-spacing:.15em">${volandT('СЕЗОН ', 'SEASON ')}${s.num} • ${volandT('ПРОГРЕСС СЕЗОНА', 'SEASON PROGRESS')}</div>
-        <div class="pass-xp">${inLvl} / <span>${needForCur} XP</span></div>
-        <div class="pass-xp-bar"><div class="pass-xp-fill" style="width:${pct}%"></div></div>
-        <div style="margin-top:6px;font:400 10px 'JetBrains Mono',monospace;color:#8a9aaa">🏆 ${volandT('Ур.', 'Lvl.')} ${curLvl}/50 • ${volandT('Следующий: ', 'Next: ')}${volandT('Ур.', 'Lvl.')} ${curLvl>=50?volandT('МАКС','MAX'):curLvl+1} • ${volandT('До следующего: ', 'To next: ')}${toNext} XP • ${volandT('Всего XP: ', 'Total XP: ')}${totalXp}</div>
-        <div class="pass-time">⏳ ${volandT('СЕЗОН ЗАКАНЧИВАЕТСЯ ЧЕРЕЗ — ', 'SEASON ENDS IN — ')}${s.daysLeft}${volandT('Д ', 'D ')}${s.hoursLeft}${volandT('Ч', 'H')}</div>
-      </div>
-      <button class="claim-all" onclick="claimAllPass()" ${avail===0?'disabled':''}>🎁 ${volandT('ЗАБРАТЬ ВСЁ', 'CLAIM ALL')} • ${avail}</button>
-    </div>
-    <div class="pass-scroll"><div class="pass-inner">
-      <div class="pass-row"><div class="pass-label">УРОВЕНЬ</div>${headerCells}</div>
-      <div class="pass-row"><div class="pass-label">🎁<br>${volandT('БЕСПЛАТНО', 'FREE')}</div>${freeCells}</div>
-      <div class="pass-row"><div class="pass-label">👑<br>${volandT('ПРЕМИУМ', 'PREMIUM')}</div>${premCells}</div>
-    </div></div>
-    <div style="margin-top:10px;font:400 9px 'JetBrains Mono',monospace;color:#8a9aaa;text-align:center">${volandT('Нажми на окошко БЕСПЛАТНО — забрать по отдельности. Кнопка ЗАБРАТЬ ВСЁ — забрать всё активное сразу. ПРЕМИУМ — видно, но забрать нельзя.', 'Click FREE cell — claim one by one. CLAIM ALL button — claim all active at once. PREMIUM — visible but cannot claim.')}</div>
-  `;
+  if(!serverState || !serverState.pass) return;
+  var p = serverState.pass;
+  var isEn = getLang() === 'en';
+  var headerCells = '', freeCells = '', premCells = '';
+  (p.levels || []).forEach(function(item){
+    var lvl = item.lvl;
+    var isCur = item.isCurrent;
+    headerCells += '<div class="pass-header-cell ' + (isCur ? 'cur' : '') + '">' + lvl + '</div>';
+    var free = item.free || {};
+    var prem = item.premium || {};
+    var freeLabel = isEn ? (free.labelEn || free.labelRu) : (free.labelRu || free.labelEn);
+    var premLabel = isEn ? (prem.labelEn || prem.labelRu) : (prem.labelRu || prem.labelEn);
+    var freeCls = '', freeDot = '<div class="pass-dot"></div>';
+    if(item.status === 'claimed'){ freeCls = 'unlocked'; freeDot = '<div class="pass-dot done"></div>'; }
+    else if(item.status === 'available'){ freeCls = 'current'; freeDot = '<div class="pass-dot avail"></div>'; }
+    freeCells += '<div class="pass-cell free ' + freeCls + '" onclick="claimPass(' + lvl + ')" title="' + txtRu('БЕСПЛАТНО УР. ', 'FREE LVL ') + lvl + ' , ' + freeLabel + txtRu(' , нажми чтобы забрать', ' , click to claim') + '"><div class="pass-cell-icon">' + (free.icon || '') + '</div><div class="pass-cell-label">' + freeLabel + '</div>' + freeDot + '</div>';
+    premCells += '<div class="pass-cell prem" title="' + txtRu('ПРЕМИУМ УР. ', 'PREMIUM LVL ') + lvl + ' , ' + premLabel + txtRu(' , СКОРО', ' , SOON') + '"><div class="pass-cell-icon">' + (prem.icon || '') + '</div><div class="pass-cell-label">' + premLabel + '</div><div class="pass-dot"></div></div>';
+  });
+  var el = document.getElementById('passCard');
+  if(!el) return;
+  el.innerHTML = '<div class="section-title">🎫 ' + txtRu('БОЕВОЙ ПРОПУСК • СЕЗОН ', 'BATTLE PASS • SEASON ') + p.seasonNum + '</div>'
+    + '<div class="section-sub">' + txtRu('1 , 50 • От общего опыта героя • БЕСПЛАТНО , забрать можно • ПРЕМИУМ , СКОРО', '1 , 50 • From total hero XP • FREE , can claim • PREMIUM , SOON') + '</div>'
+    + '<div class="pass-top"><div class="pass-circle"><div class="pass-circle-lvl">' + txtRu('УРОВЕНЬ', 'LEVEL') + '</div><div class="pass-circle-num">' + p.curLvl + '</div><div class="pass-circle-max">/ 50</div></div>'
+    + '<div class="pass-top-info"><div style="font:700 12px JetBrains Mono,monospace;color:#e6d5a0;letter-spacing:.15em">' + txtRu('СЕЗОН ', 'SEASON ') + p.seasonNum + ' • ' + txtRu('ПРОГРЕСС СЕЗОНА', 'SEASON PROGRESS') + '</div>'
+    + '<div class="pass-xp">' + p.inLvl + ' / <span>' + p.needForCur + ' XP</span></div>'
+    + '<div class="pass-xp-bar"><div class="pass-xp-fill" style="width:' + p.pct + '%"></div></div>'
+    + '<div style="margin-top:6px;font:400 10px JetBrains Mono,monospace;color:#8a9aaa">🏆 ' + txtRu('Ур.', 'Lvl.') + ' ' + p.curLvl + '/50 • ' + txtRu('Следующий: ', 'Next: ') + txtRu('Ур.', 'Lvl.') + ' ' + (p.curLvl >= 50 ? txtRu('МАКС','MAX') : p.curLvl + 1) + ' • ' + txtRu('До следующего: ', 'To next: ') + p.toNext + ' XP • ' + txtRu('Всего опыта: ', 'Total XP: ') + p.totalXp + '</div>'
+    + '<div class="pass-time">⏳ ' + txtRu('СЕЗОН ЗАКАНЧИВАЕТСЯ ЧЕРЕЗ , ', 'SEASON ENDS IN , ') + p.daysLeft + txtRu('Д ', 'D ') + p.hoursLeft + txtRu('Ч', 'H') + '</div></div>'
+    + '<button class="claim-all" onclick="claimAllPass()" ' + (p.avail === 0 ? 'disabled' : '') + '>🎁 ' + txtRu('ЗАБРАТЬ ВСЕ', 'CLAIM ALL') + ' • ' + p.avail + '</button></div>'
+    + '<div class="pass-scroll"><div class="pass-inner"><div class="pass-row"><div class="pass-label">' + txtRu('УРОВЕНЬ','LEVEL') + '</div>' + headerCells + '</div>'
+    + '<div class="pass-row"><div class="pass-label">🎁<br>' + txtRu('БЕСПЛАТНО', 'FREE') + '</div>' + freeCells + '</div>'
+    + '<div class="pass-row"><div class="pass-label">👑<br>' + txtRu('ПРЕМИУМ', 'PREMIUM') + '</div>' + premCells + '</div></div></div>'
+    + '<div style="margin-top:10px;font:400 9px JetBrains Mono,monospace;color:#8a9aaa;text-align:center">' + txtRu('Нажми на окошко БЕСПЛАТНО, забрать по отдельности. Кнопка ЗАБРАТЬ ВСЕ, забрать все активное сразу. ПРЕМИУМ, видно, но забрать нельзя.', 'Click FREE cell, claim one by one. CLAIM ALL button, claim all active at once. PREMIUM, visible but cannot claim.') + '</div>';
 }
 function updateBadges(){
   try{
-    let s = getSeasonInfo();
-    let el = document.getElementById('seasonBadge');
-    if(el) el.textContent = volandT('СЕЗОН ','SEASON ')+s.num+' • '+s.daysLeft+volandT('Д ','D ')+s.hoursLeft+volandT('Ч','H');
-    let now = new Date();
-    let months = ['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'].map(x=>volandMonthUp(x));
-    let rb = document.getElementById('rewardsBadge');
-    if(rb) rb.textContent = months[now.getMonth()]+' '+now.getFullYear();
-    let totalXp = 0; try{ totalXp = volandGetXp(); }catch(e){}
-    let pb = document.getElementById('passBadge');
-    if(pb) pb.textContent = volandT('УР. ','LVL ')+getPassLevel(totalXp)+' / 50';
+    if(!serverState || !serverState.badges) return;
+    var b = serverState.badges;
+    var isEn = getLang() === 'en';
+    var el = document.getElementById('seasonBadge');
+    if(el) el.textContent = isEn ? (b.seasonEn || b.season) : (b.season || b.seasonEn);
+    var rb = document.getElementById('rewardsBadge');
+    if(rb) rb.textContent = isEn ? (b.rewardsEn || b.rewards) : (b.rewards || b.rewardsEn);
+    var pb = document.getElementById('passBadge');
+    if(pb) pb.textContent = isEn ? (b.passEn || b.pass) : (b.pass || b.passEn);
   }catch(e){}
 }
-updateBadges();
-</script>
-
-<script src="./assets/js/lang.js"></script>
-<script src="./assets/js/config.js"></script>
-<script src="./assets/js/db/heroes.js"></script>
-<script src="./assets/js/db/tiers.js"></script>
-<script src="./assets/js/db/resources.js"></script>
-<script src="./assets/js/db/items.js"></script>
-<script src="./assets/js/db/starter.js"></script>
-<script src="./assets/js/db/locations.js"></script>
-<script src="./assets/js/db/enemies.js"></script>
-<script src="./assets/js/db/missions.js"></script>
-<script src="./assets/js/storage.js"></script>
-<script src="./assets/js/sync.js"></script>
-<script>
-// active nav highlight fallback
-let path=location.pathname.toLowerCase();
-document.querySelectorAll('.nav-item').forEach(el=>{
-  let pg=el.dataset.page;
-  if(pg && path.includes(pg)){
-    el.classList.add('active');
-    el.closest('.nav-group')?.classList.add('active');
+async function initPage(){
+  try{
+    await loadFromServer();
+    updateBadges();
+  }catch(e){
+    var main = document.getElementById('mainView');
+    if(main) main.innerHTML = '<div style="padding:20px;color:#e05050">Не удалось загрузить пасс с сервера</div>';
   }
-});
+}
+initPage();
 </script>
-
 <script>
-document.querySelectorAll('.nav-group').forEach(g=>{
-  let label = g.querySelector('.nav-label');
-  if(!label) return;
-  g.addEventListener('mouseenter', ()=>{
-    let rect = g.getBoundingClientRect();
-    label.style.top = (rect.top + rect.height/2) + 'px';
-    label.style.transform = 'translateY(-50%) translateX(0)';
+(function(){
+  const path = location.pathname.toLowerCase();
+  document.querySelectorAll('.nav-item').forEach(function(el){
+    const pg = el.dataset.page;
+    if (pg && path.includes(pg)) {
+      el.classList.add('active');
+      const grp = el.closest('.nav-group');
+      if (grp) grp.classList.add('active');
+    }
   });
-  g.addEventListener('mouseleave', ()=>{
-    label.style.transform = 'translateY(-50%) translateX(-6px)';
+  document.querySelectorAll('.nav-group').forEach(function(g){
+    const label = g.querySelector('.nav-label');
+    if (!label) return;
+    g.addEventListener('mouseenter', function(){
+      const rect = g.getBoundingClientRect();
+      label.style.top = (rect.top + rect.height / 2) + 'px';
+      label.style.transform = 'translateY(-50%) translateX(0)';
+    });
+    g.addEventListener('mouseleave', function(){
+      label.style.transform = 'translateY(-50%) translateX(-6px)';
+    });
   });
-});
-let path=location.pathname.toLowerCase();
-document.querySelectorAll('.nav-item').forEach(el=>{
-  let pg=el.dataset.page;
-  if(pg && path.includes(pg)){
-    el.classList.add('active');
-    el.closest('.nav-group')?.classList.add('active');
-  }
-});
+})();
 </script>
 <script src="./assets/js/nav.js"></script>
 </body>
-
 </html>
