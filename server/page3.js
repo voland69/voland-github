@@ -1,10 +1,14 @@
 // Страница 3 на сервере. Считает статы, полосы, очки, карточки.
 // Страница только показывает готовое и шлёт очки.
+// Опыт, уровень, очки и вехи считает только центр. Страница 3 сама очки не считает.
+// Починка старого сохранения тоже идет через центр и сразу сохраняется.
+// Внешний вид не меняем, меняем только то, кто считает.
 const fs = require('fs');
 const path = require('path');
 const { HEROES, getHero } = require('./heroes.js');
 const { VOLAND_ITEMS } = require('./items.js');
 const battle = require('./battle.js');
+const progress = require('./progress.js');
 
 const HP_REGEN_MS = 6*1000;
 const MANA_REGEN_MS = 20*1000;
@@ -181,20 +185,22 @@ function buildPage3(username, userData, active, helpers){
     { icon: '💀', label: 'УБИЙСТВА МОБОВ', value: String(kills), sub: 'монстров убито', link: '' },
     { icon: '⚔', label: 'ПОБЕДЫ В ПВП', value: String(pvp), sub: 'побед на арене', link: '' }
   ];
-  const allocSrc = active.stat_alloc || active.statAlloc || {};
-  const alloc = {
-    HP: parseInt(allocSrc.HP || 0) || 0,
-    DEF: parseInt(allocSrc.DEF || 0) || 0,
-    DMG: parseInt(allocSrc.DMG || 0) || 0,
-    MANA: parseInt(allocSrc.MANA || 0) || 0,
-    CRIT: parseInt(allocSrc.CRIT || 0) || 0,
-    DODGE: parseInt(allocSrc.DODGE || 0) || 0,
-    PARRY: parseInt(allocSrc.PARRY || 0) || 0
-  };
-  const totalPoints = parseInt(active.stat_points || 0) || 0;
-  let spent = 0;
-  for(const k in alloc) spent += alloc[k];
-  const remaining = totalPoints - spent;
+  // Очки: считает только центр. Страница 3 только показывает готовый итог.
+  // Починка старого сохранения, где очко потеряно, тоже идет через центр и сразу сохраняется.
+  // Раньше страница 3 сама считала ожидаемые очки в памяти и не сохраняла, поэтому очко пропадало.
+  let pointsInfo = null;
+  try{
+    const repair = progress.repairPoints(active);
+    if(repair && repair.fixed){
+      if(helpers.battleSaveUserData) helpers.battleSaveUserData(username, userData);
+    }
+    pointsInfo = progress.getPointsInfo(active);
+  }catch(e){
+    pointsInfo = { total: parseInt(active.stat_points || 0) || 0, spent: 0, remaining: 0, alloc: { HP:0, DEF:0, DMG:0, MANA:0, CRIT:0, DODGE:0, PARRY:0 } };
+  }
+  const alloc = pointsInfo.alloc || { HP:0, DEF:0, DMG:0, MANA:0, CRIT:0, DODGE:0, PARRY:0 };
+  const totalPoints = pointsInfo.total || 0;
+  const remaining = pointsInfo.remaining;
   const rows = [
     { key: 'HP', name: 'HP', per: '1 очко = +30 HP', max: 20, bonus: (alloc.HP * 30) + '' },
     { key: 'DEF', name: 'DEF', per: '1 очко = +5 DEF', max: 20, bonus: (alloc.DEF * 5) + '' },
@@ -247,9 +253,16 @@ module.exports = function registerPage3(app, helpers){
         if(next[k] < savedV) return res.json({ ok:false, error:'Снять очки можно только через сброс' });
       }
     }
+    // Всего очков спрашиваем только у центра, страница 3 сама не считает.
+    let total = 0;
+    try{
+      const info = progress.getPointsInfo(active);
+      total = info.total;
+    }catch(e){
+      total = parseInt(active.stat_points || 0) || 0;
+    }
     let spent = 0;
     for(const k of keys) spent += next[k];
-    const total = parseInt(active.stat_points || 0) || 0;
     if(spent > total) return res.json({ ok:false, error:'Не хватает очков' });
     active.stat_alloc = next;
     delete active.statAlloc;

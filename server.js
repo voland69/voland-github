@@ -1,6 +1,8 @@
 // ВОЛАНД - СЕРВЕР
 // Один мозг на сервере. Страницы только показывают и шлют действия.
 // Хранит пользователей, сейвы, гильдии, пвп-лобби и бои.
+// День входа считает только центр, при каждом сохранении. Страницы сами дни не считают.
+// Внешний вид не меняем, меняем только то, кто считает.
 
 const express = require('express');
 const cors = require('cors');
@@ -16,6 +18,9 @@ const page6 = require('./server/page6.js');
 const page7 = require('./server/page7.js');
 const page9 = require('./server/page9.js');
 const page10 = require('./server/page10.js');
+const page11 = require('./server/page11.js');
+const censor = require('./server/censor.js');
+const progress = require('./server/progress.js');
 
 const app = express();
 app.use(cors());
@@ -27,7 +32,28 @@ page6(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkTo
 page7(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 page9(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 page10(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
+page11(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 
+function isHeroNameTaken(wanted, excludeUsername){
+  try{
+    const norm = censor.normalizeWord(wanted || '');
+    if(!norm) return false;
+    const usersFile = path.join(__dirname, 'data', 'users.json');
+    let users = {};
+    try{ if(fs.existsSync(usersFile)) users = JSON.parse(fs.readFileSync(usersFile, 'utf8') || '{}'); }catch(e){}
+    for(const u of Object.keys(users)){
+      if(u === excludeUsername) continue;
+      const ud = battleGetUserData(u);
+      if(!ud) continue;
+      const data = ud.data || ud;
+      const saves = data.saves || data.voland_saves || [];
+      for(const s of saves){
+        if(s && s.name && censor.normalizeWord(s.name) === norm) return true;
+      }
+    }
+  }catch(e){}
+  return false;
+}
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, {recursive: true});
@@ -68,8 +94,30 @@ function battleGetUserData(username){
     return JSON.parse(raw);
   }catch(e){ return null; }
 }
+// Отметка дня входа через центр для всех сохранений в файле пользователя.
+// Вызывается при каждом сохранении, поэтому любое действие на любой странице проверяет день.
+// Если сегодня уже есть в списке, центр ничего не добавляет, плюс 0.
+// Если сегодня нет в списке, центр добавляет его, плюс 1 день.
+function noteDayForUserData(userData){
+  try{
+    if(!userData || typeof userData !== 'object') return;
+    const holder = userData.data || userData;
+    if(!holder || typeof holder !== 'object') return;
+    if(Array.isArray(holder.saves)){
+      for(const s of holder.saves){
+        if(s && typeof s === 'object') progress.noteLoginDay(s);
+      }
+      return;
+    }
+    if(holder.hero || holder.name){
+      progress.noteLoginDay(holder);
+    }
+  }catch(e){}
+}
 function battleSaveUserData(username, data){
   try{
+    // Перед записью файла центр проверяет день входа для всех сохранений.
+    noteDayForUserData(data);
     fs.writeFileSync(userDataPath(username), JSON.stringify(data));
     return true;
   }catch(e){ return false; }
@@ -154,6 +202,17 @@ app.post('/api/load', (req, res)=>{
     if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
     const data = battleGetUserData(username);
     if(!data) return res.json({ok:true, data:null});
+    // При загрузке тоже отмечаем день через центр, чтобы вход засчитался даже без действия.
+    // Если день уже отмечен, центр ничего не добавит.
+    try{
+      const active = battleGetActiveSave(data);
+      if(active){
+        const dayRes = progress.noteLoginDay(active);
+        if(dayRes && dayRes.added){
+          battleSaveUserData(username, data);
+        }
+      }
+    }catch(e){}
     return res.json({ok:true, data: data.data || data});
   }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
 });
@@ -167,24 +226,59 @@ app.post('/api/save', (req, res)=>{
       if(!heroData) return res.json({ok:false, error:'Нет такого героя'});
       const now = Date.now();
       const today = new Date().toISOString().slice(0,10);
-      const newSave = { hero: hero, name: (heroName || req.body.name || username), equip: {}, inventory: [], created: now, kills: 0, quests: 0, quests_total: 40, pvp: 0, xp: 0, gold: 0, stat_points: 0, stat_alloc: {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}, resources: {}, stamina: 100, lastStaminaUpdate: now, hp_current: heroData.stats.HP, lastHPUpdate: now, mana_current: heroData.stats.MANA, lastMANAUpdate: now, boss_kills_data: {date: today, kills: {}}, mission_stats: {kill_loc: {1:0,2:0,3:0}, kill_boss: 0, kill_boss_diff: [], login_days: [today], ult_uses: 0, win_streak: 0, max_win_streak: 0, collect_green: 0, collect_blue: 0, collect_legend: 0, equip_dmg_max: 0}, missions_done: [] };
+      const wantedName = (heroName || req.body.name || username);
+      if(censor.containsForbidden(wantedName, true)) return res.json({ok:false, error:'Имя запрещено, возьми другое'});
+      if(isHeroNameTaken(wantedName, username)) return res.json({ok:false, error:'Имя занято, возьми другое'});
+      const newSave = { hero: hero, name: wantedName, equip: {}, inventory: [], created: now, kills: 0, quests: 0, quests_total: 40, pvp: 0, xp: 0, gold: 0, stat_points: 0, stat_alloc: {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}, resources: {}, stamina: 100, lastStaminaUpdate: now, hp_current: heroData.stats.HP, lastHPUpdate: now, mana_current: heroData.stats.MANA, lastMANAUpdate: now, boss_kills_data: {date: today, kills: {}}, mission_stats: {kill_loc: {1:0,2:0,3:0}, kill_boss: 0, kill_boss_diff: [], login_days: [today], ult_uses: 0, win_streak: 0, max_win_streak: 0, collect_green: 0, collect_blue: 0, collect_legend: 0, equip_dmg_max: 0}, missions_done: [] };
       const toSave = {username, data: {saves: [newSave], activeSaveIndex: 0}, updatedAt: now};
       battleSaveUserData(username, toSave);
       return res.json({ok:true});
     }
     if(!data) return res.json({ok:false, error:'Нет данных'});
     const toSave = {username, data, updatedAt: Date.now()};
+    // День входа отметит центр внутри сохранения, при любом действии на любой странице.
     battleSaveUserData(username, toSave);
     return res.json({ok:true});
   }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
 });
 
+// ---------- ЧАТ с цензурой *** ----------
+app.get('/api/chat/list', (req, res) => {
+  try{
+    const f = path.join(__dirname, 'data', 'chat.json');
+    let msgs = [];
+    try{ if(fs.existsSync(f)) msgs = JSON.parse(fs.readFileSync(f, 'utf8') || '[]'); }catch(e){}
+    return res.json({ok:true, messages: msgs.slice(-50)});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера'}); }
+});
+app.post('/api/chat/send', (req, res) => {
+  try{
+    const {username, token, text} = req.body || {};
+    if(!username) return res.json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    if(!text || !String(text).trim()) return res.json({ok:false, error:'Пустое сообщение'});
+    const clean = censor.censorText(String(text).slice(0, 300));
+    const ud = battleGetUserData(username);
+    const active = ud ? battleGetActiveSave(ud) : null;
+    const display = (active && active.name) || username;
+    const f = path.join(__dirname, 'data', 'chat.json');
+    let msgs = [];
+    try{ if(fs.existsSync(f)) msgs = JSON.parse(fs.readFileSync(f, 'utf8') || '[]'); }catch(e){}
+    msgs.push({from: username, name: display, text: clean, ts: Date.now()});
+    if(msgs.length > 100) msgs = msgs.slice(-100);
+    try{ fs.writeFileSync(f, JSON.stringify(msgs, null, 2)); }catch(e){}
+    return res.json({ok:true, message: {from: username, name: display, text: clean, ts: Date.now()}});
+  }catch(e){ return res.json({ok:false, error:'Ошибка сервера'}); }
+});
 // ---------- ГИЛЬДИИ ----------
 app.post('/api/guild/create', (req, res)=>{
   try{
     const {username, token, name} = req.body || {};
     if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
     if(!name) return res.json({ok:false, error:'Нет названия гильдии'});
+    if(censor.containsForbidden(name, true)) return res.json({ok:false, error:'Название гильдии запрещено'});
+    const guildsCheck = loadGuilds();
+    for(const gg of Object.values(guildsCheck)){ if(gg && gg.name && censor.normalizeWord(gg.name) === censor.normalizeWord(name)) return res.json({ok:false, error:'Название гильдии занято'}); }
     const guilds = loadGuilds();
     for(const g of Object.values(guilds)){
       if(Array.isArray(g.members) && g.members.includes(username)) return res.json({ok:false, error:'Ты уже в гильдии'});

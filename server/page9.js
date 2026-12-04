@@ -1,7 +1,11 @@
 // Страница 9 на сервере. Миссии, прогресс, клейм. Страница только показывает готовое.
+// Опыт, уровень и очки считает только центр. Страница 9 сама опыт не считает.
+// День входа тоже отмечает центр. Страница 9 только просит центр отметить день.
+// Внешний вид не меняем, меняем только то, кто считает.
 const fs = require('fs');
 const path = require('path');
 const { VOLAND_ITEMS } = require('./items.js');
+const progress = require('./progress.js');
 
 function loadMissions(){
   try{
@@ -117,6 +121,15 @@ module.exports = function registerPage9(app, helpers){
     const active = helpers.battleGetActiveSave(userData);
     if(!active) return res.json({ ok:false, error:'Нет активного сейва' });
     if(!active.hero && !active.heroId) return res.json({ ok:false, error:'Нет героя в сейве' });
+    // Центр отмечает день входа. Если сегодня уже есть в списке, центр ничего не добавит.
+    // Это страховка, пока сервер не отмечает день при каждом сохранении.
+    // После чистки сервера главный счет дня будет в сохранении, а тут останется только страховка.
+    try{
+      const dayRes = progress.noteLoginDay(active);
+      if(dayRes && dayRes.added){
+        helpers.battleSaveUserData(username, userData);
+      }
+    }catch(e){}
     const guild = helpers.battleGetGuildForUser ? helpers.battleGetGuildForUser(username) : loadGuildForUser(username);
     const missions = buildVisible(active, guild);
     return res.json({ ok:true, missions: missions });
@@ -138,6 +151,8 @@ module.exports = function registerPage9(app, helpers){
     const done = Array.from(_dset);
     if(done.includes(parseInt(m.id))) return res.json({ ok:false, error:'Уже забрано' });
     if(m.prev && !done.includes(parseInt(m.prev))) return res.json({ ok:false, error:'Закрыто, нужен prev' });
+    // Перед проверкой готовности центр отмечает день, чтобы миссия Новичок увидела сегодняшний день.
+    try{ progress.noteLoginDay(active); }catch(e){}
     const prog = getProgress(m, active);
     if(prog < (m.target||1)) return res.json({ ok:false, error:'Не готово' });
     const guild = helpers.battleGetGuildForUser ? helpers.battleGetGuildForUser(username) : loadGuildForUser(username);
@@ -149,15 +164,15 @@ module.exports = function registerPage9(app, helpers){
     active.missions_done = newDone;
     active.doneMissions = newDone;
     active.gold = (parseInt(active.gold||0)||0) + goldAdd;
-    const oldXp = parseInt(active.xp||0)||0;
-    active.xp = oldXp + xpAdd;
-    active.totalXp = oldXp + xpAdd;
+    // Опыт, уровень, очки и золото за вехи считает только центр. Страница 9 сама опыт не прибавляет.
+    const xpRes = progress.addExperience(active, xpAdd);
     if(m.reward && m.reward.title){
       active.title = m.reward.title;
       active.titleColor = m.reward.titleColor || 'green';
     }
     helpers.battleSaveUserData(username, userData);
     const missions = buildVisible(active, guild);
-    return res.json({ ok:true, missions: missions, gained:{gold:goldAdd, xp:xpAdd} });
+    const gainedGold = goldAdd + (xpRes && xpRes.extraGold ? xpRes.extraGold : 0);
+    return res.json({ ok:true, missions: missions, gained:{gold:gainedGold, xp:xpAdd} });
   });
 };

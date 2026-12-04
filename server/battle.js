@@ -1,4 +1,5 @@
-// ВОЛАНД - ДВИЖОК БОЯ НА СЕРВЕРЕ - версия 1
+// ВОЛАНД - ДВИЖОК БОЯ НА СЕРВЕРЕ - версия 2
+// Раунд это заголовок один раз, а не приписка к каждой строке. Дубль имени врага убран. Иконка атаки из файла.
 // Один мозг боя на сервере. Без window, без document, без localStorage.
 // Страницы только показывают и шлют действие. Сервер считает.
 // Данные героев и врагов - из assets/js/db/heroes.js и enemies.js, как есть.
@@ -299,6 +300,9 @@ function pvpEndRoundEffects(battle){
   endRoundEffects(tmp2, {skipMana:true, skipTurn:true});
   [p1,p2].forEach(function(ff){ for(var ci=0;ci<ff.cd.length;ci++){ if(ff.cd[ci]>0) ff.cd[ci] -= 1; } });
   battle.turn += 1;
+  if(p1 && p2 && p1.hp > 0 && p2.hp > 0 && !battle.isOver){
+    battle.log.push({turn:battle.turn, msg:'Раунд ' + battle.turn, type:'round'});
+  }
 }
 function getHeroBattleSkills(heroId){
   var infos = getSkillInfo(heroId);
@@ -1043,6 +1047,9 @@ function endRoundEffects(battle, opts){
   }
   if(!opts || !opts.skipTurn){
   battle.turn += 1;
+  if(p && e && p.hp > 0 && e.hp > 0 && !battle.isOver){
+    battle.log.push({turn:battle.turn, msg:'Раунд ' + battle.turn, type:'round'});
+  }
   }
 }
 function rollDrops(enemyData, guildBonus){
@@ -1086,6 +1093,8 @@ function applyLevelUp(save, oldXp, newXp){
     var diff = newInfo.lvl - oldInfo.lvl;
     var curPoints = parseInt(save.stat_points||0)||0;
     curPoints += diff;
+    var _expLvl = Math.max(0, newInfo.lvl-1) + Math.floor(newInfo.lvl/10);
+    if(curPoints < _expLvl) curPoints = _expLvl;
     var claimed = [];
     try{ if(Array.isArray(save.stat_milestones_claimed)) claimed = save.stat_milestones_claimed.slice(); }catch(e){}
     var extraPoints=0, extraGold=0, newMilestones=[];
@@ -1175,6 +1184,7 @@ function startBattle(opts){
   battle.log.push({turn:1, msg:'Формула: урон = урон героя - защита моба + ранд, мин 10 - Мана +8 за ход', type:''});
   var passive = skillInfos[0];
   if(passive) battle.log.push({turn:1, msg:'Пассивка: '+passive.name+' - '+passive.desc, type:'skill'});
+  battle.log.push({turn:1, msg:'Раунд 1', type:'round'});
   return {ok:true, battle:battle, save:save};
 }
 function handleWin(battle){
@@ -1252,7 +1262,7 @@ function enemyTurn(battle){
     return;
   }
   var raw = effDmg(e, p);
-  dealDamage(battle, e, p, raw, {isBasic:true, label:e.name+' атака'});
+  dealDamage(battle, e, p, raw, {isBasic:true, label:'Атака'});
 }
 function doAction(battle, idx){
   idx = parseInt(idx);
@@ -1289,7 +1299,7 @@ function getPublicState(battle){
   var e = battle.enemy;
   var skills = [];
   var infos = battle.skillInfos||[];
-  skills.push({idx:0, name:'АТАКА', emoji:'⚔', icon:'', icons:[], mana:0, cd:p.cd[0]||0, canUse: (p.cd[0]||0)===0 && !battle.isOver, key:'Q'});
+  skills.push({idx:0, name:'АТАКА', emoji:'', icon:'assets/heroes/icon_attack.webp', icons:['assets/heroes/icon_attack.webp'], mana:0, cd:p.cd[0]||0, canUse: (p.cd[0]||0)===0 && !battle.isOver, key:'Q'});
   var keys = ['W','E','R','T'];
   for(var i=1;i<=4;i++){
     var si = infos[i];
