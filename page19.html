@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ВОЛАНД - VOLAND WORLD</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/nav.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;top:48px;left:0;right:0;bottom:0;z-index:0;background:#0a0e14}
+.bg img{width:100%;height:100%;object-fit:cover;object-position:center;background:#0a0e14}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.12);pointer-events:none}
+.wrap{position:fixed;inset:0;z-index:1;display:flex;flex-direction:row}
+.left-nav{flex:0 0 auto;align-self:stretch;height:100%}
+.center-col{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;flex:0 0 48px}
+.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0;white-space:nowrap}
+.top-right{display:flex;align-items:center;gap:12px;margin-right:80px}
+.top-gold{font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa}
+.top-gold span{color:#d0b040}
+.body{flex:1;display:flex;overflow:hidden;min-height:0}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:16px;gap:12px;min-width:0;justify-content:flex-start}
+.top-bar .boss-bar{flex:1 1 auto;max-width:none;min-width:0;margin:0 12px}
+.floor-label{background:rgba(0,0,0,.45);border:1px solid rgba(230,213,160,.4);border-radius:6px;padding:4px 10px;font:800 11px 'JetBrains Mono',monospace;color:#e6d5a0;white-space:nowrap}
+.main-row{flex:1;display:flex;min-height:0;overflow:hidden}
+.lobby-view{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;overflow:hidden;background:transparent}
+.lobby-grid{flex:1;display:flex;gap:12px;min-height:0}
+.lobby-center{flex:1;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+.lobby-spacer{flex:1}
+.lobby-boss-btns{display:flex;gap:8px;padding:12px;flex-wrap:wrap;justify-content:center;position:relative;z-index:2}
+.lobby-enter{background:#e6d5a0;border:none;border-radius:8px;padding:12px 20px;font:800 12px 'JetBrains Mono',monospace;cursor:pointer;color:#0a0e14;pointer-events:auto}
+.lobby-enter:disabled{opacity:.5;cursor:default}
+.lobby-claim{background:#7ec850;border:none;border-radius:8px;padding:12px 20px;font:800 12px 'JetBrains Mono',monospace;cursor:pointer;color:#0a0e14}
+.lobby-count{text-align:center;font:800 11px 'JetBrains Mono',monospace;color:#e6d5a0;background:rgba(0,0,0,.6);padding:8px;border-radius:8px;white-space:pre-line;line-height:1.6}
+.lobby-chat-col{width:320px;min-width:300px;display:flex;flex-direction:column;min-height:0}
+.lobby-rating-col{width:320px;min-width:300px;display:flex;flex-direction:column;min-height:0}
+.lobby-panel{background:rgba(14,20,26,.92);border:1px solid rgba(30,42,50,.7);border-radius:12px;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;position:relative}
+.lobby-panel .tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid #1e2a32;position:relative;z-index:2}
+.lobby-panel .tab{flex:1;background:#1a242f;border:1px solid #2a3a4a;color:#8a9aaa;border-radius:6px;padding:6px 4px;font:700 8px 'JetBrains Mono',monospace;cursor:pointer;pointer-events:auto;position:relative;z-index:2}
+.lobby-panel .tab.on{background:#e6d5a0;color:#0a0e14;border-color:#e6d5a0}
+.lobby-list{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.lobby-list .panel-line{flex:0 0 auto}
+.lobby-row{display:flex;justify-content:space-between;gap:8px;font:700 10px 'JetBrains Mono',monospace;color:#d8d2b8;background:#1a242f;border-radius:6px;padding:6px 8px}
+.lobby-row.me{border:1px solid #e6d5a0}
+.lobby-chat-input{display:flex;gap:6px;padding:8px;border-top:1px solid #1e2a32}
+.lobby-chat-input input{flex:1;background:#0a0e14;border:1px solid #2a3a4a;border-radius:6px;color:#e6d5a0;padding:6px;font:700 10px 'JetBrains Mono',monospace}
+.lobby-chat-input button{background:#e6d5a0;border:none;border-radius:6px;padding:6px 10px;font:800 11px 'JetBrains Mono',monospace;cursor:pointer}
+.boss-bar .bar{position:relative;display:flex;align-items:center;justify-content:center;height:24px;flex:1 1 auto;width:100%}
+.boss-bar .bar i{position:absolute;left:0;top:0;bottom:0}
+.boss-bar .bar span{position:relative;z-index:1;font:700 12px 'JetBrains Mono',monospace;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,1);white-space:nowrap}
+.bar{height:12px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:20px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e05050,#ff8a5a);transition:.2s}
+.float-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.float-num{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:900 22px 'JetBrains Mono',monospace;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,1);animation:floatUp 2s ease-out forwards}
+.float-num.dmg{color:#ff5050}
+.float-num.crit{color:#ffe040;font-size:28px}
+.float-num.poison{color:#ff8a2a}
+.float-num.heal{color:#3ad080}
+.float-num.mana{color:#7ab0ff}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-140%)}}
+.group-bottom{background:transparent;border:none;border-radius:0;padding:0;display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.group-players{display:flex;gap:10px;overflow:auto;padding:4px}
+.player-card{min-width:110px;width:110px;background:rgba(0,0,0,.45);border:1px solid rgba(230,213,160,.25);border-radius:10px;padding:8px;text-align:center;flex:0 0 auto;display:flex;flex-direction:column;gap:5px}
+.player-card.me{border-color:#3ad080;background:rgba(20,40,25,.65)}
+.player-card .p-name{font:800 10px 'JetBrains Mono',monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.player-card img{width:100%;height:115px;object-fit:contain;object-position:center;background:rgba(0,0,0,.35);border-radius:8px}
+.player-card .p-bar{height:14px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:20px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.player-card .p-bar i{position:absolute;left:0;top:0;bottom:0;transition:.2s}
+.player-card .p-bar.hp i{background:linear-gradient(90deg,#e05050,#ff8a5a)}
+.player-card .p-bar.mana i{background:linear-gradient(90deg,#3a7bd5,#5aa0ff)}
+.player-card .p-bar span{position:relative;z-index:1;font:700 9px 'JetBrains Mono',monospace;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,1);white-space:nowrap}
+.skills-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.skills{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+.skill{width:52px;height:52px;border:1px solid rgba(230,213,160,.5);border-radius:10px;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;overflow:hidden;position:relative}
+.skill img{width:100%;height:100%;object-fit:cover}
+.skill.cool{opacity:.45}
+.skill .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:800 12px 'JetBrains Mono',monospace;color:#fff}
+.potions-btn{background:#2a3a4a;color:#e6d5a0;border:1px solid rgba(230,213,160,.5);border-radius:8px;padding:12px 16px;font:800 11px 'JetBrains Mono',monospace;cursor:pointer;letter-spacing:.12em}
+.right-panel{width:340px;min-width:340px;background:rgba(0,0,0,.55);border-left:1px solid rgba(230,213,160,.25);display:flex;flex-direction:column;overflow:hidden;margin:16px 16px 16px 0;border:1px solid rgba(230,213,160,.25);border-radius:12px}
+.tabs{display:flex;gap:8px;padding:12px 12px 0;position:relative;z-index:2}
+.tab{flex:1;background:#1a242f;border:1px solid #2a3a4a;color:#8a9aaa;border-radius:8px;padding:10px 6px;font:800 9px 'JetBrains Mono',monospace;cursor:pointer;letter-spacing:.06em;pointer-events:auto;position:relative;z-index:2}
+.tab.on{background:#e6d5a0;color:#0a0e14;border-color:#e6d5a0}
+.panel-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:12px;min-height:0}
+.panel-line{font:400 11px 'JetBrains Mono',monospace;line-height:1.5;color:#d8d2b8;background:#1a242f;border-radius:8px;padding:7px 9px;flex:0 0 auto;min-height:0}
+.panel-line.log-line{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;overflow-wrap:break-word}
+.panel-line.log-line.crit{color:#ffe040}
+.panel-line.log-line.crit b{color:#ffe040}
+.panel-line.log-line.poison{color:#ff8a2a}
+.panel-line.log-line.poison b{color:#ff8a2a}
+.panel-line.log-line.death{color:#ff5050;font-weight:800}
+.panel-line.log-line.death b{color:#ff5050}
+.panel-line b{color:#e6d5a0}
+.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}
+.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}
+.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}
+.empty{font:700 10px 'JetBrains Mono',monospace;color:#e6d5a0;text-align:center;padding:12px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.potions-modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+.potions-modal.show{display:flex}
+.potions-box{background:#141c24;border:1px solid rgba(230,213,160,.4);border-radius:12px;padding:16px;width:360px;max-width:92vw;max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.potions-box-top{display:flex;justify-content:space-between;align-items:center}
+.potions-box-top h3{font:800 12px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#e6d5a0}
+.potions-close{background:#e6d5a0;border:none;border-radius:6px;padding:6px 10px;font:800 11px 'JetBrains Mono',monospace;cursor:pointer}
+.potion-item{display:flex;align-items:center;gap:10px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;padding:8px 10px;font:700 10px 'JetBrains Mono',monospace;color:#d8d2b8;cursor:pointer}
+.potion-item img{width:32px;height:32px;object-fit:cover;border-radius:6px}
+.potion-item b{color:#e6d5a0}
+#bootVeil{position:fixed;inset:0;z-index:200;background:#0a0e14;display:flex;align-items:center;justify-content:center;font:800 11px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#e6d5a0}
+#bootVeil.hide{display:none}
+@media(max-width:900px){.body{flex-direction:column;overflow:auto}.right-panel{width:auto;margin:0 16px 16px;min-height:280px}}
+
+.map-state{cursor:pointer;stroke:#0a0e14;stroke-width:1;fill:#4a4a4a;stroke-linejoin:round}
+.map-label{pointer-events:none;fill:#fff;font-size:10px;line-height:1.25;text-anchor:middle;font-weight:bold;text-shadow:0 1px 2px #000,0 0 4px #000;font-family:'JetBrains Mono',monospace}
+.map-guild-label{pointer-events:none;fill:#4da3ff;stroke:#000;stroke-width:3px;paint-order:stroke;font-size:9px;text-anchor:middle;font-weight:800;font-family:'JetBrains Mono',monospace}
+.map-guard-label{pointer-events:none;fill:#fff;stroke:#000;stroke-width:3px;paint-order:stroke;font-size:8px;text-anchor:middle;font-weight:800;font-family:'JetBrains Mono',monospace}
+.map-state.me-guard{stroke:#3ad080;stroke-width:3}
+.map-state.me-transit{stroke:#ffe040;stroke-width:3;stroke-dasharray:7 5}
+.map-state.me-battle{stroke:#ff8a2a;stroke-width:3}
+.battle-marker{cursor:pointer}
+.battle-marker circle{fill:rgba(0,0,0,.68);stroke:#e6d5a0;stroke-width:1.5}
+.battle-marker:hover circle{stroke:#3ad080}
+.battle-marker text{pointer-events:none;font-size:15px;text-anchor:middle;dominant-baseline:central}
+
+.state-popup{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:20}
+.state-popup.show{display:flex}
+.popup-box{background:#0e141a;border:1px solid rgba(230,213,160,.5);border-radius:14px;padding:20px;max-width:420px;width:92%;display:flex;flex-direction:column;gap:12px}
+.popup-title{font:900 16px 'Cinzel Decorative',serif;color:#e6d5a0;text-align:center}
+.popup-text{font:400 12px 'JetBrains Mono',monospace;line-height:1.6;color:#d8d2b8;text-align:center;white-space:pre-line}
+.popup-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.battle-panel .popup-btns{justify-content:flex-start}
+.popup-btn{background:#e6d5a0;border:none;border-radius:8px;padding:12px 20px;font:800 12px 'JetBrains Mono',monospace;cursor:pointer;color:#0a0e14}
+.popup-btn.no{background:#1a242f;color:#d8d2b8;border:1px solid #2a3a4a}
+.battle-panel{background:rgba(14,20,26,.95);border:1px solid rgba(230,213,160,.4);border-radius:12px;padding:12px;display:none;flex-direction:column;gap:10px;max-height:38%;overflow:auto}
+.battle-panel.show{display:flex}
+.battle-title{font:800 12px 'JetBrains Mono',monospace;color:#e6d5a0;text-align:center}
+.battle-count{font:900 18px 'JetBrains Mono',monospace;color:#ffe040;text-align:center}
+.battle-hint{font:400 10px 'JetBrains Mono',monospace;color:#8a9aaa;text-align:center;line-height:1.5;white-space:normal}
+.battle-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fighter{min-width:110px;background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;padding:8px;text-align:center;cursor:pointer}
+.fighter.me{border-color:#3ad080}
+.fighter.dead{opacity:.45}
+.fighter.pending{opacity:.65;border-style:dashed}
+.fighter.tank{border-color:#e6d5a0}
+.fighter .fname{font:800 10px 'JetBrains Mono',monospace;color:#fff;white-space:normal;word-break:break-word}
+.fighter .fhp{font:700 9px 'JetBrains Mono',monospace;color:#ff8a5a;margin-top:4px}
+.fighter .ftag{font:700 8px 'JetBrains Mono',monospace;color:#e6d5a0;margin-top:2px}
+.boss-bar2{height:18px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:20px;overflow:hidden;position:relative}
+.boss-bar2 i{display:block;height:100%;background:linear-gradient(90deg,#e05050,#ff8a5a)}
+.boss-bar2 span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 10px 'JetBrains Mono',monospace;color:#fff}
+
+.pvp-view{position:fixed;inset:0;z-index:30;background:rgba(6,10,15,.97);display:flex;flex-direction:column;padding:14px;gap:12px;overflow:hidden}
+.pvp-top{display:flex;align-items:center;justify-content:flex-start;gap:12px}
+.pvp-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}
+.pvp-turn{font:800 12px 'JetBrains Mono',monospace;color:#ffe040;text-align:center;min-height:16px}
+.pvp-teams{flex:1;display:flex;gap:12px;min-height:0}
+.pvp-team{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pvp-team-title{font:800 11px 'JetBrains Mono',monospace;color:#e6d5a0;text-align:center;letter-spacing:.15em}
+.pvp-team-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.pvp-middle{flex:1.2;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pvp-log{flex:1;overflow:auto;background:rgba(14,20,26,.9);border:1px solid rgba(30,42,50,.7);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pvp-log-line{font:400 11px 'JetBrains Mono',monospace;line-height:1.5;color:#d8d2b8;background:#1a242f;border-radius:8px;padding:7px 9px;word-break:break-word}
+.pvp-log-line.crit{color:#ffe040}
+.pvp-log-line.poison{color:#ff8a2a}
+.pvp-log-line.death{color:#ff5050;font-weight:800}
+.pvp-hint{font:700 11px 'JetBrains Mono',monospace;color:#8a9aaa;text-align:center;min-height:16px}
+.pvp-bottom{display:flex;align-items:center;gap:12px;justify-content:center}
+.pvp-skills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pvp-skill{width:64px;height:64px;border:2px solid rgba(230,213,160,.5);border-radius:12px;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;overflow:hidden;position:relative;font-size:22px}
+.pvp-skill img{width:100%;height:100%;object-fit:cover}
+.pvp-skill .pvp-skill-mana{font:700 9px 'JetBrains Mono',monospace;color:#7ab0ff}
+.pvp-skill.selected{border-color:#3ad080;box-shadow:0 0 0 2px rgba(58,208,128,.4)}
+.pvp-skill.cool{opacity:.45;cursor:default}
+.pvp-skill .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:800 12px 'JetBrains Mono',monospace;color:#fff}
+.pvp-skill .pvp-skill-name{font:700 8px 'JetBrains Mono',monospace;color:#e6d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pvp-skip{background:#e05050;border:none;border-radius:8px;padding:12px 16px;font:800 11px 'JetBrains Mono',monospace;cursor:pointer;color:#fff}
+.pvp-fighter{background:#1a242f;border:1px solid #2a3a4a;border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:5px}
+.pvp-fighter.me{border-color:#3ad080}
+.pvp-fighter.dead{opacity:.45}
+.pvp-fighter.pending{opacity:.65;border-style:dashed}
+.pvp-fighter.tank{border-color:#e6d5a0}
+.pvp-fighter.targetable{cursor:pointer;border-style:dashed}
+.pvp-fighter.targetable:hover{border-color:#3ad080}
+.pvp-fighter.selected-target{border-color:#ffcf3f;box-shadow:0 0 0 2px rgba(255,207,63,.55)}
+.pvp-fighter img{width:100%;height:90px;object-fit:contain;background:rgba(0,0,0,.35);border-radius:8px}
+.pvp-fighter .fname{font:800 10px 'JetBrains Mono',monospace;color:#fff;word-break:break-word}
+.pvp-bar{height:14px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:20px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.pvp-bar i{position:absolute;left:0;top:0;bottom:0;transition:.2s}
+.pvp-bar.hp i{background:linear-gradient(90deg,#e05050,#ff8a5a)}
+.pvp-bar.mana i{background:linear-gradient(90deg,#3a7bd5,#5aa0ff)}
+.pvp-bar span{position:relative;z-index:1;font:700 9px 'JetBrains Mono',monospace;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,1);white-space:nowrap}
+.pvp-fighter .ftag{font:700 8px 'JetBrains Mono',monospace;color:#e6d5a0}
+body.in-battle .bg:after{background:rgba(0,0,0,.45)}
+.pvp-top-right{display:flex;align-items:center;gap:10px}
+.pvp-exit{background:#1a242f;color:#e6d5a0;border:1px solid rgba(230,213,160,.5);border-radius:8px;padding:10px 14px;font:800 11px 'JetBrains Mono',monospace;cursor:pointer}
+.pvp-overlay{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:6;background:rgba(10,14,20,.92);border:1px solid rgba(230,213,160,.65);border-radius:14px;padding:18px 22px;text-align:center;display:none;flex-direction:column;gap:10px;max-width:520px;width:92%}
+.pvp-overlay.show{display:flex}
+.pvp-overlay-title{font:900 20px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.12em}
+.pvp-overlay-text{font:400 12px 'JetBrains Mono',monospace;line-height:1.6;color:#d8d2b8}
+.pvp-overlay button{background:#e6d5a0;border:none;border-radius:8px;padding:12px 20px;font:800 12px 'JetBrains Mono',monospace;cursor:pointer;color:#0a0e14}
+.pvp-overlay-btns{display:flex;justify-content:flex-start;width:100%}
+.player-card .p-tag{font:800 8px 'JetBrains Mono',monospace;color:#ffe040}
+</style>
+</head>
+<body>
+<div class="bg"><img id="bossBg" src="./assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
+<div id="bootVeil">ЗАГРУЗКА...</div>
+<div class="float-layer" id="floatLayer"></div>
+<div class="wrap">
+<div class="left-nav" id="voland-nav"></div>
+<div class="center-col">
+<div class="top-bar">
+<div class="top-title" id="pageTitle">VOLAND WORLD</div>
+
+<div class="boss-bar" id="bossBarWrap" style="display:none"><div class="bar"><i id="bossBar" style="width:100%"></i><span id="bossHpText">0 / 0</span></div></div>
+<div class="top-right"><div class="top-gold"><span id="goldLabel">ЗОЛОТО:</span> <span id="goldDisplay">0</span></div></div>
+</div>
+<div class="main-row" id="mainRow">
+<div class="lobby-view" id="lobbyView" style="display:none">
+<div id="lobbyError" style="display:none;background:#3a1a1a;border:1px solid #e05050;border-radius:8px;padding:10px;font:800 11px 'JetBrains Mono',monospace;color:#ffd0d0;text-align:center"></div>
+<div class="lobby-grid">
+<div class="lobby-center"><div id="mapWrap" style="flex:1;min-height:0;overflow:hidden;background:transparent;border:none;border-radius:0;padding:0"><svg id="mapSvg" viewBox="0 0 1000 620" style="width:100%;height:100%;display:block"></svg></div><div class="lobby-count" id="countdownBox" style="display:none"></div><div class="battle-panel" id="battlePanel"></div></div>
+<div class="lobby-chat-col"><div class="lobby-panel"><div class="tabs"><button type="button" class="tab on" id="lobbyChatLog" onclick="switchLobbyChat('battleLog')">ЖУРНАЛ</button><button type="button" class="tab" id="lobbyChatGlobal" onclick="switchLobbyChat('globalChat')">ОБЩИЙ</button><button type="button" class="tab" id="lobbyChatGuild" onclick="switchLobbyChat('guildChat')">ГИЛЬДИЯ</button></div><div class="lobby-list" id="lobbyChatList"></div><div class="lobby-chat-input" id="lobbyChatInputWrap"><input id="lobbyChatInput" placeholder="Написать..."><button type="button" onclick="sendLobbyChat()">›</button></div></div></div>
+
+</div>
+</div>
+<div class="body" id="battleView" style="display:none">
+<div class="center">
+<div class="group-bottom">
+<div class="group-players" id="playersRow"></div>
+<div class="skills-row"><div class="skills" id="skillsRow"></div><button type="button" class="potions-btn" onclick="openPotions()">ЗЕЛЬЯ</button></div>
+</div>
+</div>
+<div class="right-panel">
+<div class="tabs">
+<button type="button" class="tab on" id="tabLog" onclick="switchTab('battleLog')">ЖУРНАЛ</button>
+<button type="button" class="tab" id="tabGlobal" onclick="switchTab('globalChat')">ОБЩИЙ</button>
+<button type="button" class="tab" id="tabGuild" onclick="switchTab('guildChat')">ГИЛЬДИЯ</button>
+</div>
+<div class="panel-list" id="panelList"></div>
+<div class="chat-input" id="chatInputWrap" style="display:none"><input id="chatInput" placeholder="Написать..."><button type="button" onclick="sendChat()">></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="pvp-view" id="pvpBattleView" style="display:none">
+<div class="pvp-top"><div class="pvp-title" id="pvpTitle">БОЙ ЗА ШТАТ</div><div class="pvp-top-right"><button type="button" class="pvp-exit" id="pvpExitBtn" style="display:none" onclick="exitPvpToMap()">НА КАРТУ</button></div></div>
+<div class="pvp-teams">
+<div class="pvp-team"><div class="pvp-team-title" id="pvpDefTitle">ЗАЩИТНИКИ</div><div class="pvp-team-list" id="pvpDefenders"></div></div>
+<div class="pvp-middle"><div class="pvp-turn" id="pvpTurn"></div><div class="pvp-log" id="pvpLog"></div><div class="pvp-hint" id="pvpHint"></div></div>
+<div class="pvp-team"><div class="pvp-team-title" id="pvpAttTitle">АТАКУЮЩИЕ</div><div class="pvp-team-list" id="pvpAttackers"></div></div>
+</div>
+<div class="pvp-overlay" id="pvpOverlay"><div class="pvp-overlay-title" id="pvpOverlayTitle"></div><div class="pvp-overlay-text" id="pvpOverlayText"></div><div class="pvp-overlay-btns"><button type="button" onclick="exitPvpToMap()">НА КАРТУ</button></div></div>
+<div class="pvp-bottom"><div class="pvp-skills" id="pvpSkills"></div><button type="button" class="pvp-skip" id="pvpSkipBtn" style="display:none" onclick="skipPvpTurn()">ПРОПУСТИТЬ ХОД (СТАН)</button></div>
+</div>
+<div class="potions-modal" id="potionsModal"><div class="potions-box"><div class="potions-box-top"><h3>ЗЕЛЬЯ</h3><button type="button" class="potions-close" onclick="closePotions()">✕</button></div><div id="potionsList"></div></div></div>
+<script src="./assets/js/lang.js"></script>
+<script src="./assets/js/config.js"></script>
+<script>
+// Страница 19 под сервер версии 20: физическое присутствие, защитники штата, переход 5 минут, идущие в командах и к боссу, переход в свой штат и уход из штата из окна штата, кнопка НА КАРТУ сдвинута влево. Основа вида версии 18. Версия 17: надпись хода по центру над журналом PvP, смерть и финал показываются 30 секунд, после возврата на карту старая панель законченного боя не показывается. Версия 16: на карте имя гильдии синим с чёрной обводкой, мечи на границе атакующей гильдии и цели, иконка босса над названием. Клик по мечам в наборе входит в команду своей гильдии, чужой гильдии открывает просмотр, в бою открывает просмотр для всех. Смерть и финал PvP плашкой на 10 секунд или до клика, мёртвые остаются в командах, журнал по порядку и не дёргает прокрутку. Восстановлен экран PvP, потерянный в версии 15. Версия 13. PvP 5 на 5 — полноэкранное окно как на 11-й: две команды, скиллы героя из движка, выбор скилла и цели, АоЕ и бафф — без цели, стан — кнопка пропуска. В бою PvP нет кнопки выхода — выход только смерть. Бой с боссом НЕ тронут. Версия 12. Красный по умолчанию убран: правила заливки занятого штата в CSS больше нет. Штат либо серый (босс), либо цвет гильдии из инлайн-стиля — третьего не дано. Версия 11. Главная правка: цвет штата ставится инлайн-стилем poly.style.fill, а не атрибутом — старое CSS-правило перебивало атрибут и все занятые штаты оставались красными. Версия 10. Карта красится узором герба гильдии: однотонный — заливка color1, полоска — SVG-узор color1/color2, шахматы — SVG-узор клетками color1/color2. Версия 9. Бой с боссом — полное окно как на 17-й: фон Моргуля, карточки героев, скилы, отдельная панель ЖУРНАЛ/ОБЩИЙ/ГИЛЬДИЯ. В бою с боссом нет нав-бара и нет кнопки выхода — выход только победа или смерть. Журнал карты — только события карты. Бой с боссом — как на 17-й: скилы героя из движка, а не одна кнопка АТАКА. PvP не тронут. Окно, босс 500, отсчёт 5 минут, команды по 5. Копия вестибюля 18. Карта в вестибюле. Копия вестибюля 18. В центре карта, босс Моргуль. Правка мерцания: никакой вид не показывается, пока сервер не ответил. Раньше в коде сразу был открыт вестибюль, а через секунду сервер говорил бой, и вид менялся. Теперь сначала шторка ЗАГРУЗКА, потом один раз правильный вид. Чат и рейтинг не трогали. Правила: четверг, 24 часа, призы с 25 часа. Рейтинг: 1 место 5000, минус 500 до 10 места 500, 11-20 по 250, вне рейтинга за 1 удар 100, за убийство 100 даже с нулём ударов. Вход 10 выносливости, без лимита.
+function getUsername(){
+  try{
+    var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
+    if(u) return u;
+  }catch(e){}
+  return '';
+}
+function getToken(){
+  try{ var t = new URLSearchParams(window.location.search).get('token') || ''; if(t) return t; }catch(e){}
+  return '';
+}
+var USERNAME = getUsername();
+var TOKEN = getToken();
+if(!USERNAME){ window.location.href = './index.html'; }
+function txtRu(ru,en){ try{ if(typeof volandT==='function') return volandT(ru,en); }catch(e){} return ru; }
+function getLang(){ try{ if(typeof volandGetLang==='function') return volandGetLang(); }catch(e){} return 'ru'; }
+var state = null;
+var currentTab = 'battleLog';
+var lobbyChatTab = 'battleLog';
+var ratingTab = 'guilds';
+var lastFloatKey = '';
+var seenFloatIds = {};
+var entering = false;
+var pvpSelectedSkill = 'Q';
+var pvpSelectedTarget = null;
+var pvpSelectedBattleStateId = null;
+var spectateMode = false;
+var spectateStateId = null;
+var deathSeenKey = '';
+var deathSeenAt = 0;
+var dismissedDeathKey = '';
+var finalSeenKey = '';
+var finalSeenAt = 0;
+var dismissedFinalKey = '';
+var booted = false;
+function hideVeil(){
+  if(booted) return;
+  booted = true;
+  var v = document.getElementById('bootVeil');
+  if(v) v.classList.add('hide');
+}
+function esc(s){ s = String(s==null?'':s); return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function setListHtmlPreserve(el, html){
+  if(!el) return;
+  var nearBottom = !el.innerHTML || (el.scrollHeight - el.scrollTop - el.clientHeight < 40);
+  var top = el.scrollTop;
+  el.innerHTML = html;
+  el.scrollTop = nearBottom ? el.scrollHeight : top;
+}
+function travelLeft19(arrivesAt){
+  return fmtCountdown(Math.ceil(Math.max(0, (arrivesAt || 0) - Date.now()) / 1000) * 1000);
+}
+function presenceText19(){
+  var pr = state && state.myPresence;
+  if(!pr) return '';
+  if(pr.status === 'guard') return 'Ты защитник штата: ' + (pr.stateName || '');
+  if(pr.status === 'battle') return (state.myBattle && state.myBattle.phase === 'countdown' ? 'Ты в наборе за штат: ' : 'Ты в бою за штат: ') + (pr.toStateName || pr.stateName || '');
+  if(pr.status === 'transit'){
+    var left = travelLeft19(pr.arrivesAt);
+    if(pr.purpose === 'move') return 'В пути в штат ' + (pr.toStateName || '') + ': ' + left;
+    if(pr.purpose === 'battle') return 'В пути в бой за ' + (pr.toStateName || '') + ': ' + left;
+    if(pr.purpose === 'death') return 'После смерти переход: ' + left;
+    return 'В переходе: ' + left;
+  }
+  return 'Ты без штата';
+}
+function pendingCount19(list){
+  var n = 0;
+  (list || []).forEach(function(p){ if(p && p.pending) n++; });
+  return n;
+}
+function panelFighter19(p){
+  var tag = p.pending ? ('В ПУТИ ' + travelLeft19(p.arrivesAt)) : (!p.alive ? 'МЕРТВ' : (p.isTank ? 'ТАНК' : (p.className || '')));
+  return '<div class="fighter' + (p.username===USERNAME?' me':'') + (p.pending?' pending':'') + (!p.pending && !p.alive?' dead':'') + '"><div class="fname">' + esc(p.heroName||p.username) + '</div><div class="fhp">' + (p.hp||0) + ' / ' + (p.maxHp||0) + ' HP</div><div class="ftag">' + esc(tag) + '</div></div>';
+}
+function viewingBattle(){
+  if(!state) return null;
+  if(spectateMode && state.spectateBattle) return state.spectateBattle;
+  return state.myBattle || null;
+}
+function battleKey19(b){
+  return b ? (b.stateId + ':' + (b.finishedAt || b.deadAt || b.endsAt || '')) : '';
+}
+function shouldShowPvp19(){
+  var b = viewingBattle();
+  if(!b || b.type !== 'pvp') return false;
+  if(b.phase === 'fight'){
+    if(spectateMode) return true;
+    if(b.myPending) return false;
+    if(b.myAlive) return true;
+    var k = battleKey19(b);
+    if(dismissedDeathKey === k) return false;
+    if(deathSeenKey !== k){ deathSeenKey = k; deathSeenAt = Date.now(); }
+    return Date.now() - deathSeenAt < 30000;
+  }
+  if(b.phase === 'finished'){
+    var fk = battleKey19(b);
+    if(dismissedFinalKey === fk) return false;
+    if(finalSeenKey !== fk){ finalSeenKey = fk; finalSeenAt = Date.now(); }
+    return Date.now() - finalSeenAt < 30000;
+  }
+  return false;
+}
+function exitPvpToMap(){
+  var b = viewingBattle();
+  if(b && b.phase === 'finished') dismissedFinalKey = battleKey19(b);
+  if(b && b.phase === 'fight' && !b.myAlive) dismissedDeathKey = battleKey19(b);
+  if(spectateMode){
+    spectateMode = false;
+    spectateStateId = null;
+    loadState();
+    return;
+  }
+  render();
+}
+function spectateBattle19(id){
+  spectateMode = true;
+  spectateStateId = id;
+  dismissedFinalKey = '';
+  finalSeenKey = '';
+  loadState();
+}
+setInterval(function(){
+  if(!state) return;
+  var b = viewingBattle();
+  if(!b) return;
+  if(b.phase === 'fight' && !spectateMode && !b.myAlive && deathSeenKey === battleKey19(b) && Date.now() - deathSeenAt >= 30000){
+    dismissedDeathKey = deathSeenKey;
+    render();
+  }
+  if(b.phase === 'finished' && finalSeenKey === battleKey19(b) && Date.now() - finalSeenAt >= 30000){
+    dismissedFinalKey = finalSeenKey;
+    if(spectateMode){ spectateMode = false; spectateStateId = null; loadState(); }
+    else render();
+  }
+}, 500);
+function openPotions(){ document.getElementById('potionsModal').classList.add('show'); renderPotions(); }
+function closePotions(){ document.getElementById('potionsModal').classList.remove('show'); }
+function showLobbyError(msg){
+  var e = document.getElementById('lobbyError');
+  if(!e) return;
+  if(!msg){ e.style.display='none'; e.textContent=''; return; }
+  e.style.display='block'; e.textContent = msg;
+}
+function switchTab(tab){
+  currentTab = tab;
+  var a = document.getElementById('tabLog'); if(a) a.className = 'tab' + (tab==='battleLog'?' on':'');
+  var b = document.getElementById('tabGlobal'); if(b) b.className = 'tab' + (tab==='globalChat'?' on':'');
+  var c = document.getElementById('tabGuild'); if(c) c.className = 'tab' + (tab==='guildChat'?' on':'');
+  var w = document.getElementById('chatInputWrap'); if(w) w.style.display = (tab==='battleLog' ? 'none' : 'flex');
+  renderPanel();
+}
+function renderPanel(){
+  var listEl = document.getElementById('panelList');
+  if(!listEl) return;
+  if(!state){ listEl.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
+  var list = [];
+  if(currentTab==='globalChat') list = (state.chats && state.chats.globalChat) || [];
+  else if(currentTab==='guildChat') list = (state.chats && state.chats.guildChat) || [];
+  else list = state.battleLog || [];
+  if(!list.length){ listEl.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
+  var h = '';
+  for(var i=0;i<list.length;i++){ var m = list[i]; if(currentTab==='battleLog'){ if(m.hero_name==='СИСТЕМА'){ h += '<div class="panel-line log-line">СИСТЕМА ' + esc(m.message||'') + '</div>'; } else { var kc = (m.kind==='crit' ? ' crit' : (m.kind==='poison' ? ' poison' : (m.kind==='death' ? ' death' : ''))); h += '<div class="panel-line log-line' + kc + '">' + esc(m.message||'') + '</div>'; } } else { h += '<div class="panel-line"><b>' + esc(m.hero_name||'') + '</b> ' + esc(m.message||'') + '</div>'; } }
+  setListHtmlPreserve(listEl, h);
+}
+function renderPotions(){
+  var el = document.getElementById('potionsList');
+  if(!el) return;
+  if(!state) { el.innerHTML = '<div class="empty">Загрузка...</div>'; return; }
+  var pots = state.potions || [];
+  if(!pots.length){ el.innerHTML = '<div class="empty">Нет зелий в инвентаре</div>'; return; }
+  var h = '';
+  for(var i=0;i<pots.length;i++){
+    var pt = pots[i];
+    var img = pt.icon ? '<img src="' + esc(pt.icon) + '" onerror="this.style.display=\'none\'">' : '';
+    h += '<div class="potion-item" onclick="usePotion(\'' + esc(pt.id) + '\')">' + img + '<div><b>' + esc(pt.name) + '</b> • ' + esc(pt.type) + ' • +' + pt.heal + ' • x' + pt.count + '</div></div>';
+  }
+  el.innerHTML = h;
+}
+function showFloats(floats){
+  if(!floats || !floats.length) return;
+  floats = floats.filter(function(f){ return f && f.target === 'boss'; });
+  if(!floats.length) return;
+  var fresh = [];
+  for(var fi=0;fi<floats.length;fi++){ var ff = floats[fi]; if(ff && ff.id && seenFloatIds[ff.id]) continue; if(ff && ff.id) seenFloatIds[ff.id] = true; fresh.push(ff); }
+  if(Object.keys(seenFloatIds).length > 300) seenFloatIds = {};
+  floats = fresh;
+  if(!floats.length) return;
+  var layer = document.getElementById('floatLayer');
+  if(!layer) return;
+  for(var i=0;i<floats.length;i++){
+    var f = floats[i];
+    var el = document.createElement('div');
+    var cls = 'float-num';
+    if(f.target==='hero'){
+      if(f.kind==='heal') cls += ' heal';
+      else if(f.kind==='mana') cls += ' mana';
+      else cls += ' dmg';
+    } else {
+      if(f.kind==='crit') cls += ' crit';
+      else if(f.kind==='poison' || f.kind==='burn') cls += ' poison';
+      else cls += ' dmg';
+    }
+    el.className = cls;
+    var prefix = f.kind==='heal' ? '+' : (f.kind==='mana' ? '+' : '-');
+    el.textContent = prefix + f.value + (f.attacker ? ' ' + f.attacker : '');
+    var dx = (Math.random()*40-20);
+    var dy = (Math.random()*20-10);
+    el.style.left = (50+dx) + '%';
+    el.style.top = (40+dy) + '%';
+    layer.appendChild(el);
+    (function(n){ setTimeout(function(){ if(n.parentNode) n.parentNode.removeChild(n); }, 2050); })(el);
+  }
+}
+function render(){
+  if(!state){
+    var _lv=document.getElementById('lobbyView'); if(_lv) _lv.style.display='none';
+    var _bv=document.getElementById('battleView'); if(_bv) _bv.style.display='none';
+    var _bw0=document.getElementById('bossBarWrap'); if(_bw0) _bw0.style.display='none';
+    return;
+  }
+  if(spectateMode && !state.spectateBattle){ spectateMode = false; spectateStateId = null; }
+  var viewB = viewingBattle();
+  var isPvpFight = shouldShowPvp19();
+  var isBossFight = !!(!spectateMode && state.myBattle && state.myBattle.type==='boss' && state.myBattle.phase==='fight' && state.myBattle.myAlive);
+  var isLobby = !isPvpFight && !isBossFight;
+  var lv=document.getElementById('lobbyView'); var bv=document.getElementById('battleView');
+  if(lv) lv.style.display = isLobby ? 'flex' : 'none';
+  if(bv) bv.style.display = isLobby ? 'none' : 'flex';
+  var pv=document.getElementById('pvpBattleView'); if(pv) pv.style.display = isPvpFight ? 'flex' : 'none';
+  if(!isPvpFight && !spectateMode){ pvpSelectedTarget = null; pvpSelectedBattleStateId = null; pvpSelectedSkill = 'Q'; }
+  var nv=document.getElementById('voland-nav'); if(nv) nv.style.display = isLobby ? '' : 'none';
+  if(isLobby){ renderLobby(); }
+  // заголовок и подпись этажа убраны, ничего не ставим
+  var bw=document.getElementById('bossBarWrap');
+  if(bw) bw.style.display = isBossFight ? 'flex' : 'none';
+  if(!state) return;
+  if(isPvpFight && viewB){ document.getElementById('pageTitle').textContent = 'БОЙ ЗА ' + (viewB.stateName||'') + (viewB.phase==='finished' ? ' • БОЙ ОКОНЧЕН' : ' • ХОД: ' + ((viewB.turn && viewB.turn.username) || '-')); }
+  else if(isBossFight && state.myBattle){ document.getElementById('pageTitle').textContent = 'ШТАТ: ' + (state.myBattle.stateName||'') + ' • В БОЮ: ' + (state.playersInBattleCount||0); }
+  else { document.getElementById('pageTitle').textContent = 'VOLAND WORLD'; }
+  document.getElementById('goldLabel').textContent = txtRu('ЗОЛОТО:','GOLD:');
+  try{ document.getElementById('goldDisplay').textContent = state.gold || 0; }catch(e){}
+  try{ document.body.classList.toggle('in-battle', !isLobby); }catch(e){}
+  var bgEl = document.getElementById('bossBg');
+  if(bgEl){ var wantBg = isBossFight ? './assets/enemies/bg-morgul.webp' : './assets/heroes/bg-battlefield.webp'; if(bgEl.getAttribute('src') !== wantBg) bgEl.src = wantBg; }
+  var boss = state.boss || {};
+  if(!boss.maxHp){ boss.maxHp = 500; boss.hp = boss.hp || 500; boss.hpPct = 100; }
+  if(state.loadError){ showLobbyError('Ошибка загрузки: ' + state.loadError); } else { showLobbyError(''); }
+  document.getElementById('bossHpText').textContent = (boss.hp||0) + ' / ' + (boss.maxHp||0);
+  document.getElementById('bossBar').style.width = (boss.hpPct!=null?boss.hpPct:100) + '%';
+  // фон - bg-battlefield, не меняем
+  var players = state.players || [];
+  if(!players.length && state.inBattle && state.hero){ players = [{ name: state.hero.name, username: USERNAME, img: state.hero.img, isMe: true, hp: state.hero.hp, maxHp: state.hero.maxHp, hpPct: state.hero.hpPct, mana: state.hero.mana, maxMana: state.hero.maxMana, manaPct: state.hero.manaPct }]; }
+  var ph = '';
+  for(var i=0;i<players.length;i++){
+    var p = players[i];
+    var hpPct = (p.hpPct!=null?p.hpPct:(p.maxHp?Math.round((p.hp||0)/p.maxHp*100):100));
+    var manaVal = (p.mana!=null?p.mana:(p.mp!=null?p.mp:0));
+    var manaMax = (p.maxMana!=null?p.maxMana:(p.maxMp!=null?p.maxMp:0));
+    var manaPct = (p.manaPct!=null?p.manaPct:(manaMax?Math.round(manaVal/manaMax*100):100));
+    ph += '<div class="player-card' + (p.isMe?' me':'') + '"><div class="p-name">' + esc(p.name||'') + '</div>' + (p.pending ? '<div class="p-tag">В ПУТИ ' + travelLeft19(p.arrivesAt) + '</div>' : '') + '<img src="' + esc(p.img||'') + '" onerror="this.style.display=\'none\'"><div class="p-bar hp"><i style="width:' + hpPct + '%"></i><span>' + (p.hp||0) + ' / ' + (p.maxHp||0) + '</span></div><div class="p-bar mana"><i style="width:' + manaPct + '%"></i><span>' + manaVal + ' / ' + manaMax + '</span></div></div>';
+  }
+  if(!players.length && !isLobby) ph = '<div class="empty">Пока только ты</div>';
+  var pr = document.getElementById('playersRow'); if(pr) pr.innerHTML = ph;
+  var hero = state.hero || {};
+  var skills = hero.skills || [];
+  var sh = '';
+  for(var j=0;j<skills.length;j++){
+    var s = skills[j];
+    var inner = s.icon ? '<img src="' + esc(s.icon) + '" onerror="this.style.display=\'none\'">' : esc(s.emoji||'✨');
+    var cd = s.cd ? '<div class="cd">' + s.cd + '</div>' : '';
+    var cls = 'skill' + (s.cd ? ' cool' : '');
+    var key = s.key || '';
+    sh += '<div class="' + cls + '" title="' + esc((key ? key + ' • ' : '') + (s.name||'')) + '" onclick="doAttack(\'' + esc(key) + '\')">' + inner + cd + '</div>';
+  }
+  var sr = document.getElementById('skillsRow'); if(sr) sr.innerHTML = sh;
+  renderPotions();
+  renderPanel();
+  if(isPvpFight){ renderPvpBattle(); }
+}
+async function enterBattle(){
+  if(entering) return;
+  entering = true;
+  var btn = document.getElementById('enterBtn');
+  showLobbyError('');
+  if(btn){ btn.disabled = true; btn.textContent = 'ВХОД...'; }
+  try{
+    var res = await fetch('/api/page19/enter', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; if(json.floats){ try{ lastFloatKey = JSON.stringify(json.floats); }catch(e){} showFloats(json.floats); }
+      entering = false;
+      render();
+      return;
+    }
+    var msg = (json && json.error) || ('Сервер вернул ' + (res && res.status));
+    showLobbyError('Не удалось войти: ' + msg);
+    if(state) render();
+  }catch(e){
+    var m2 = 'Ошибка сети: ' + (e && e.message || e);
+    showLobbyError(m2);
+    if(state) render();
+  } finally {
+    entering = false;
+    if(btn){
+      if(state && !state.inBattle){
+        var eb = document.getElementById('enterBtn');
+        if(eb){ eb.disabled = false; }
+        render();
+      } else if(!state){
+        btn.disabled = false;
+        btn.textContent = 'ВОЙТИ • 10 ВЫНОСЛИВОСТИ';
+      }
+    }
+  }
+}
+async function leaveBattle(){
+  try{
+    var res = await fetch('/api/page19/leave', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; render(); }
+  }catch(e){}
+}
+async function claimPrize(){
+  try{
+    var res = await fetch('/api/page19/claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; render(); showLobbyError('Награда забрана'); }
+    else { showLobbyError((json && json.error) || 'Не удалось забрать'); }
+  }catch(e){ showLobbyError('Ошибка сети'); }
+}
+function renderLobbyLists(){
+  if(!state) return;
+  var chatList = document.getElementById('lobbyChatList');
+  if(chatList){
+    var list = [];
+    if(lobbyChatTab==='globalChat') list = (state.chats && state.chats.globalChat) || [];
+    else if(lobbyChatTab==='guildChat') list = (state.chats && state.chats.guildChat) || [];
+    else list = state.log || [];
+    if(!list.length) chatList.innerHTML = '<div class="empty">Пока пусто</div>';
+    else { var h=''; for(var i=0;i<list.length;i++){ var m=list[i]; if(lobbyChatTab==='battleLog'){ if(m.hero_name==='СИСТЕМА'){ h += '<div class="panel-line log-line">СИСТЕМА ' + esc(m.message||'') + '</div>'; } else { var kc2 = (m.kind==='crit' ? ' crit' : (m.kind==='poison' ? ' poison' : (m.kind==='death' ? ' death' : ''))); h += '<div class="panel-line log-line' + kc2 + '">' + esc(m.message||'') + '</div>'; } } else { h += '<div class="panel-line"><b>' + esc(m.hero_name||'') + '</b> ' + esc(m.message||'') + '</div>'; } } setListHtmlPreserve(chatList, h); }
+  }
+  var ratingList = document.getElementById('lobbyRatingList');
+  if(ratingList){
+    if(ratingTab==='guilds'){
+      var gr = state.guildRating || [];
+      if(!gr.length) ratingList.innerHTML = '<div class="empty">Пока нет урона</div>';
+      else { var gh=''; for(var i=0;i<gr.length;i++){ var r=gr[i]; gh += '<div class="lobby-row' + (r.isMe?' me':'') + '"><span>' + r.place + '. ' + esc(r.guildName||r.heroName||'') + '</span><span>' + r.damage + ' урона • ' + r.prize + ' золота</span></div>'; } ratingList.innerHTML = gh; }
+    } else if(ratingTab==='clan'){
+      var cr = state.clanRating || [];
+      if(!cr.length) ratingList.innerHTML = '<div class="empty">Пока нет игроков</div>';
+      else { var ch=''; for(var i=0;i<cr.length;i++){ var rr=cr[i]; ch += '<div class="lobby-row"><span>' + rr.place + '. ' + esc(rr.heroName||rr.username||'') + '</span><span>' + rr.damage + ' урона • ' + rr.prize + ' золота</span></div>'; } ratingList.innerHTML = ch; }
+    } else {
+      var cp = state.checkpoint || {};
+      var pz = state.prize || {};
+      var done = cp.done ? 'ВЫПОЛНЕНО' : 'НЕ ВЫПОЛНЕНО';
+      ratingList.innerHTML = '<div class="lobby-row"><span>Удары</span><span>' + (cp.hits||0) + '</span></div><div class="lobby-row"><span>Урон</span><span>' + (cp.damage||0) + '</span></div><div class="lobby-row"><span>Место</span><span>' + (state.myPlace || '—') + '</span></div><div class="lobby-row"><span>Приз</span><span>' + (pz.total||0) + ' золота</span></div><div class="lobby-row"><span>Статус</span><span>' + done + '</span></div><div class="lobby-row"><span>Забрано</span><span>' + (cp.claimed ? 'ДА' : 'НЕТ') + '</span></div>';
+    }
+  }
+}
+function switchLobbyChat(tab){
+  lobbyChatTab = tab;
+  var a=document.getElementById('lobbyChatLog'); if(a) a.className = 'tab' + (tab==='battleLog'?' on':'');
+  var b=document.getElementById('lobbyChatGlobal'); if(b) b.className = 'tab' + (tab==='globalChat'?' on':'');
+  var c=document.getElementById('lobbyChatGuild'); if(c) c.className = 'tab' + (tab==='guildChat'?' on':'');
+  var w=document.getElementById('lobbyChatInputWrap'); if(w) w.style.display = (tab==='battleLog' ? 'none' : 'flex');
+  if(!state){
+    var cl=document.getElementById('lobbyChatList'); if(cl) cl.innerHTML = '<div class="empty">Пока пусто</div>';
+    return;
+  }
+  renderLobbyLists();
+}
+function switchRating(tab){
+  ratingTab = tab;
+  var a=document.getElementById('ratingGuilds'); if(a) a.className = 'tab' + (tab==='guilds'?' on':'');
+  var b=document.getElementById('ratingClan'); if(b) b.className = 'tab' + (tab==='clan'?' on':'');
+  var c=document.getElementById('ratingCheck'); if(c) c.className = 'tab' + (tab==='check'?' on':'');
+  if(!state){
+    var rl=document.getElementById('lobbyRatingList'); if(rl) rl.innerHTML = '<div class="empty">Пока пусто</div>';
+    return;
+  }
+  renderLobbyLists();
+}
+async function sendLobbyChat(){
+  var inp = document.getElementById('lobbyChatInput');
+  var msg = (inp.value||'').trim();
+  if(!msg) return;
+  var tab = lobbyChatTab==='globalChat' ? 'globalChat' : 'guildChat';
+  try{
+    var res = await fetch('/api/page19/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, tab:tab, message:msg, spectateStateId:(spectateMode ? spectateStateId : null) }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; inp.value=''; render(); }
+  }catch(e){}
+}
+
+function normPat19(p){
+  if(typeof p === 'number'){ if(p === 1) return 'stripes'; if(p === 2) return 'checker'; return 'solid'; }
+  var s = String(p == null ? '' : p).toLowerCase().trim();
+  if(!s) return 'solid';
+  if(s === '1') return 'stripes';
+  if(s === '2') return 'checker';
+  if(s.indexOf('strip') !== -1 || s.indexOf('полос') !== -1 || s.indexOf('line') !== -1) return 'stripes';
+  if(s.indexOf('check') !== -1 || s.indexOf('chess') !== -1 || s.indexOf('шах') !== -1 || s.indexOf('шаш') !== -1 || s.indexOf('клет') !== -1 || s.indexOf('доск') !== -1 || s.indexOf('square') !== -1 || s.indexOf('board') !== -1) return 'checker';
+  return 'solid';
+}
+
+function sharedBorderMidpoint19(a, b){
+  var bset = {};
+  b.poly.forEach(function(p){ bset[p[0] + ',' + p[1]] = true; });
+  var segs = [];
+  for(var i=0;i<a.poly.length;i++){
+    var p = a.poly[i];
+    var q = a.poly[(i+1) % a.poly.length];
+    if(bset[p[0] + ',' + p[1]] && bset[q[0] + ',' + q[1]]) segs.push([p, q]);
+  }
+  if(!segs.length) return null;
+  var ordered = [segs[0]];
+  var used = {0:true};
+  while(ordered.length < segs.length){
+    var last = ordered[ordered.length-1][1];
+    var found = -1;
+    for(var j=0;j<segs.length;j++){
+      if(!used[j] && segs[j][0][0] === last[0] && segs[j][0][1] === last[1]){ found = j; break; }
+    }
+    if(found === -1) break;
+    used[found] = true;
+    ordered.push(segs[found]);
+  }
+  if(ordered.length < segs.length){
+    for(var k=0;k<segs.length;k++) if(!used[k]) ordered.push(segs[k]);
+  }
+  var total = 0;
+  ordered.forEach(function(s){ total += Math.hypot(s[1][0]-s[0][0], s[1][1]-s[0][1]); });
+  var half = total / 2;
+  for(var m=0;m<ordered.length;m++){
+    var s2 = ordered[m];
+    var len = Math.hypot(s2[1][0]-s2[0][0], s2[1][1]-s2[0][1]);
+    if(half <= len){
+      var t = len ? half / len : 0;
+      return { x:s2[0][0] + (s2[1][0]-s2[0][0]) * t, y:s2[0][1] + (s2[1][1]-s2[0][1]) * t };
+    }
+    half -= len;
+  }
+  var lastSeg = ordered[ordered.length-1];
+  return { x:lastSeg[1][0], y:lastSeg[1][1] };
+}
+function battleMarkerPositions19(b){
+  var target = null;
+  (state.states || []).forEach(function(st){ if(st.id === b.stateId) target = st; });
+  if(!target) return [];
+  if(b.type === 'boss') return [{ x:target.cx, y:target.cy - 32, icon:'👹' }];
+  var pts = [];
+  (state.states || []).forEach(function(st){
+    if(st.ownerKey && st.ownerKey === b.attackerGuildKey && target.neighbors.indexOf(st.id) !== -1){
+      var mid = sharedBorderMidpoint19(target, st);
+      if(mid) pts.push({ x:mid.x, y:mid.y, icon:'⚔️' });
+    }
+  });
+  if(!pts.length) pts.push({ x:target.cx, y:target.cy - 32, icon:'⚔️' });
+  return pts;
+}
+async function joinBattle19(id){
+  spectateMode = false;
+  spectateStateId = null;
+  try{
+    var res = await fetch('/api/page19/attack', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, stateId:id }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; render(); }
+    else {
+      if(json && json.error) showLobbyError(json.error);
+      var targetBattle = null;
+      ((state && state.battles) || []).forEach(function(bb){ if(bb.stateId === id) targetBattle = bb; });
+      if(targetBattle && targetBattle.type === 'pvp') spectateBattle19(id);
+      else loadState();
+    }
+  }catch(e){ showLobbyError('Ошибка сети'); }
+}
+function clickBattleMarker19(id){
+  var b = null;
+  ((state && state.battles) || []).forEach(function(bb){ if(bb.stateId === id) b = bb; });
+  if(!b) return;
+  if(b.type === 'pvp' && (b.phase === 'fight' || b.phase === 'finished')){ spectateBattle19(id); return; }
+  clickState19(id);
+}
+function renderMap19(){
+  var svg = document.getElementById('mapSvg');
+  if(!svg || !state || !state.states) return;
+  var ns = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = '';
+  // узоры гербов: один <pattern> на уникальную тройку (узор, цвет1, цвет2)
+  var patIds = {};
+  var defs = document.createElementNS(ns,'defs');
+  state.states.forEach(function(st){
+    var pat = normPat19(st.pattern);
+    if((pat !== 'stripes' && pat !== 'checker') || !st.color1 || !st.color2) return;
+    var key = pat + '|' + st.color1 + '|' + st.color2;
+    if(patIds[key]) return;
+    var id = 'emb' + Object.keys(patIds).length;
+    patIds[key] = id;
+    var pattern = document.createElementNS(ns,'pattern');
+    pattern.setAttribute('id', id);
+    pattern.setAttribute('width', '20');
+    pattern.setAttribute('height', '20');
+    pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+    var bg = document.createElementNS(ns,'rect');
+    bg.setAttribute('width', '20'); bg.setAttribute('height', '20'); bg.setAttribute('fill', st.color1); bg.style.fill = st.color1;
+    pattern.appendChild(bg);
+    if(pat === 'stripes'){
+      var stripe = document.createElementNS(ns,'rect');
+      stripe.setAttribute('width', '10'); stripe.setAttribute('height', '20'); stripe.setAttribute('fill', st.color2); stripe.style.fill = st.color2;
+      pattern.appendChild(stripe);
+    } else {
+      var c1 = document.createElementNS(ns,'rect');
+      c1.setAttribute('width', '10'); c1.setAttribute('height', '10'); c1.setAttribute('fill', st.color2); c1.style.fill = st.color2;
+      var c2 = document.createElementNS(ns,'rect');
+      c2.setAttribute('x', '10'); c2.setAttribute('y', '10'); c2.setAttribute('width', '10'); c2.setAttribute('height', '10'); c2.setAttribute('fill', st.color2); c2.style.fill = st.color2;
+      pattern.appendChild(c1); pattern.appendChild(c2);
+    }
+    defs.appendChild(pattern);
+  });
+  svg.appendChild(defs);
+  state.states.forEach(function(st){
+    var pts = st.poly.map(function(p){ return p[0]+','+p[1]; }).join(' ');
+    var poly = document.createElementNS(ns,'polygon');
+    poly.setAttribute('points', pts);
+    var pr19 = state.myPresence || {};
+    var ownCls = '';
+    if(pr19.status === 'guard' && pr19.stateId === st.id) ownCls = ' me-guard';
+    else if(pr19.status === 'transit' && pr19.toStateId === st.id) ownCls = ' me-transit';
+    else if(pr19.status === 'battle' && (pr19.battleStateId === st.id || pr19.stateId === st.id || pr19.toStateId === st.id)) ownCls = ' me-battle';
+    poly.setAttribute('class','map-state ' + (st.status==='wild'?'':'taken') + ownCls);
+    var polyTitle = document.createElementNS(ns,'title');
+    polyTitle.textContent = st.name + (st.owner ? ' — ' + st.owner + '. Защитники: ' + (st.guardCount || 0) + '/5' + (st.incomingCount ? ', в пути сюда: ' + st.incomingCount : '') : ' — дикий штат, босс');
+    poly.appendChild(polyTitle);
+    var pat2 = normPat19(st.pattern);
+    var fill = null;
+    if((pat2 === 'stripes' || pat2 === 'checker') && st.color1 && st.color2) fill = 'url(#' + patIds[pat2 + '|' + st.color1 + '|' + st.color2] + ')';
+    else if(st.color1) fill = st.color1;
+    else if(st.color) fill = st.color;
+    if(fill){ poly.setAttribute('fill', fill); poly.style.fill = fill; }
+    poly.addEventListener('click', function(){ clickState19(st.id); });
+    svg.appendChild(poly);
+    var tx = document.createElementNS(ns,'text');
+    tx.setAttribute('x', st.cx); tx.setAttribute('y', st.cy); tx.setAttribute('class','map-label');
+    var nm = st.name || '';
+    var parts;
+    if(nm.indexOf(' ') !== -1){
+      var words = nm.split(' ');
+      var half = Math.ceil(nm.length/2);
+      var acc = 0; var cut = 1;
+      for(var wi=0; wi<words.length-1; wi++){ acc += words[wi].length + 1; if(Math.abs(acc-half) < Math.abs(acc + words[wi+1].length + 1 - half)) { cut = wi+1; break; } cut = wi+1; }
+      parts = [words.slice(0,cut).join(' '), words.slice(cut).join(' ')];
+    } else {
+      var mid = Math.ceil(nm.length/2);
+      parts = [nm.slice(0,mid), nm.slice(mid)];
+    }
+    var t1 = document.createElementNS(ns,'tspan');
+    t1.setAttribute('x', st.cx); t1.setAttribute('dy', '-6'); t1.textContent = parts[0];
+    var t2 = document.createElementNS(ns,'tspan');
+    t2.setAttribute('x', st.cx); t2.setAttribute('dy', '13'); t2.textContent = parts[1] || '';
+    tx.appendChild(t1); tx.appendChild(t2);
+    if(st.owner){
+      var tg = document.createElementNS(ns,'tspan');
+      tg.setAttribute('x', st.cx); tg.setAttribute('dy', '13'); tg.setAttribute('class','map-guild-label'); tg.textContent = st.owner;
+      tx.appendChild(tg);
+      var tgd = document.createElementNS(ns,'tspan');
+      tgd.setAttribute('x', st.cx); tgd.setAttribute('dy', '11'); tgd.setAttribute('class','map-guard-label');
+      tgd.textContent = '🛡 ' + (st.guardCount || 0) + '/5' + (st.incomingCount ? ' →' + st.incomingCount : '');
+      tx.appendChild(tgd);
+    }
+    svg.appendChild(tx);
+  });
+  ((state && state.battles) || []).forEach(function(b){
+    if(b.phase === 'finished') return;
+    battleMarkerPositions19(b).forEach(function(pos){
+      var g = document.createElementNS(ns,'g');
+      g.setAttribute('class','battle-marker');
+      var title = document.createElementNS(ns,'title');
+      title.textContent = b.type === 'boss' ? 'Бой с боссом. Нажми для информации.' : (b.phase === 'countdown' ? 'Набор команд. Нажми для информации.' : 'Бой идёт. Нажми, чтобы смотреть.');
+      g.appendChild(title);
+      var circle = document.createElementNS(ns,'circle');
+      circle.setAttribute('cx', pos.x); circle.setAttribute('cy', pos.y); circle.setAttribute('r', '13');
+      g.appendChild(circle);
+      var text = document.createElementNS(ns,'text');
+      text.setAttribute('x', pos.x); text.setAttribute('y', pos.y + 1); text.textContent = pos.icon;
+      g.appendChild(text);
+      g.addEventListener('click', function(ev){ ev.stopPropagation(); clickBattleMarker19(b.stateId); });
+      svg.appendChild(g);
+    });
+  });
+}
+var pendingStateId = null;
+var pendingPopup = null;
+async function clickState19(id){
+  try{
+    var res = await fetch('/api/page19/click', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, stateId:id, spectateStateId:(spectateMode ? spectateStateId : null) }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; render(); }
+    else if(json && json.error){ showLobbyError(json.error); }
+    if(json && json.popup){
+      pendingStateId = id;
+      pendingPopup = json.popup;
+      showStatePopup(json.popup);
+    }
+  }catch(e){}
+}
+function popupTeamText19(label, list){
+  if(!list || !list.length) return '';
+  return '\n' + label + ': ' + list.map(function(p){
+    return (p.heroName || p.username || '') + (p.pending ? ' (в пути ' + travelLeft19(p.arrivesAt) + ')' : '');
+  }).join(', ');
+}
+function showStatePopup(p){
+  var pop = document.getElementById('statePopup');
+  var t = document.getElementById('popupTitle');
+  var tx = document.getElementById('popupText');
+  var yes = document.getElementById('popupYes');
+  var spec = document.getElementById('popupSpectate');
+  var no = document.getElementById('popupNo');
+  if(t) t.textContent = p.name || 'Штат';
+  if(tx) tx.textContent = (p.warning || '') + popupTeamText19('Атакующие', p.attackers) + popupTeamText19('Защитники', p.defenders);
+  if(yes){
+    yes.style.display = p.action ? 'inline-block' : 'none';
+    yes.textContent = p.actionLabel || 'ДА';
+  }
+  if(spec) spec.style.display = (p.canSpectate && p.action !== 'spectate') ? 'inline-block' : 'none';
+  if(no) no.textContent = p.action ? 'НЕТ' : 'ЗАКРЫТЬ';
+  if(pop) pop.classList.add('show');
+}
+function closePopup(){
+  var pop = document.getElementById('statePopup');
+  if(pop) pop.classList.remove('show');
+  pendingStateId = null; pendingPopup = null;
+}
+function spectateFromPopup(){
+  var id = pendingPopup ? (pendingPopup.spectateStateId || pendingStateId) : pendingStateId;
+  closePopup();
+  if(id) spectateBattle19(id);
+}
+async function movePresence19(id, action){
+  try{
+    var res = await fetch('/api/page19/move', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, stateId:id, action:action, spectateStateId:(spectateMode ? spectateStateId : null) }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; render(); }
+    else if(json && json.error){ showLobbyError(json.error); loadState(); }
+  }catch(e){ showLobbyError('Ошибка сети'); }
+}
+async function confirmAttack(){
+  if(!pendingStateId) return;
+  var id = pendingStateId;
+  var p = pendingPopup;
+  closePopup();
+  if(!p || !p.action) return;
+  if(p.action === 'spectate'){ spectateBattle19(p.spectateStateId || id); return; }
+  if(p.action === 'leaveTeam'){ leaveBattle19(id); return; }
+  if(p.action === 'move' || p.action === 'leaveTerritory'){ movePresence19(id, p.action); return; }
+  joinBattle19(id);
+}
+async function leaveBattle19(id){
+  var battleId = id || (state && state.myBattle && state.myBattle.stateId);
+  if(!battleId) return;
+  try{
+    var res = await fetch('/api/page19/leave', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, stateId:battleId, spectateStateId:(spectateMode ? spectateStateId : null) }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; render(); }
+    else if(json && json.error){ showLobbyError(json.error); loadState(); }
+  }catch(e){ showLobbyError('Ошибка сети'); }
+}
+function skillsHtml19(){
+  var hero = state.hero || {};
+  var skills = hero.skills || [];
+  var sh = '';
+  for(var j=0;j<skills.length;j++){
+    var s = skills[j];
+    var inner = s.icon ? '<img src="' + esc(s.icon) + '" onerror="this.style.display=\'none\'">' : esc(s.emoji||'✨');
+    var cd = s.cd ? '<div class="cd">' + s.cd + '</div>' : '';
+    var cls = 'skill' + (s.cd ? ' cool' : '');
+    var key = s.key || '';
+    sh += '<div class="' + cls + '" title="' + esc((key ? key + ' • ' : '') + (s.name||'')) + '" onclick="attackBoss19(\'' + esc(key) + '\')">' + inner + cd + '</div>';
+  }
+  return sh;
+}
+async function attackBoss19(key){
+  if(!state || !state.myBattle) return;
+  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  try{
+    var res = await fetch('/api/page19/fight', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, stateId: state.myBattle.stateId, skill: key }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; if(json.floats){ try{ lastFloatKey = JSON.stringify(json.floats); }catch(e){} showFloats(json.floats); } render(); }
+    else if(json && json.error){ showLobbyError(json.error); }
+  }catch(e){ showLobbyError('Ошибка сети'); }
+}
+async function fightBoss19(){ return attackBoss19('Q'); }
+function pvpError(msg){
+  var hint = document.getElementById('pvpHint');
+  if(hint) hint.textContent = msg || '';
+}
+function pvpFighterCard(p, isEnemy, canTarget){
+  var hpPct = p.maxHp ? Math.round((p.hp||0)/p.maxHp*100) : 0;
+  var manaPct = p.maxMana ? Math.round((p.mana||0)/p.maxMana*100) : 0;
+  var cls = 'pvp-fighter' + (p.username===USERNAME ? ' me' : '') + (p.pending ? ' pending' : '') + (!p.pending && !p.alive ? ' dead' : '') + (p.isTank ? ' tank' : '') + (isEnemy && canTarget && p.alive ? ' targetable' : '') + (p.username===pvpSelectedTarget ? ' selected-target' : '');
+  var tag = p.pending ? ('В ПУТИ ' + travelLeft19(p.arrivesAt)) : (!p.alive ? 'МЕРТВ' : (p.isTank ? 'ТАНК — БЕЙ ПЕРВЫМ' : (p.className||'')));
+  var onclick = (isEnemy && canTarget && p.alive) ? ' onclick="pvpAttackTarget(\'' + esc(p.username) + '\')"' : '';
+  var img = p.img ? '<img src="' + esc(p.img) + '" onerror="this.style.display=\'none\'">' : '';
+  return '<div class="' + cls + '"' + onclick + '>' + img + '<div class="fname">' + esc(p.heroName||p.username) + '</div><div class="pvp-bar hp"><i style="width:' + hpPct + '%"></i><span>' + (p.hp||0) + ' / ' + (p.maxHp||0) + '</span></div><div class="pvp-bar mana"><i style="width:' + manaPct + '%"></i><span>' + (p.mana||0) + ' / ' + (p.maxMana||0) + '</span></div><div class="ftag">' + esc(tag) + (p.shield ? ' • ЩИТ ' + p.shield : '') + '</div></div>';
+}
+function renderPvpBattle(){
+  var b = viewingBattle();
+  if(!b) return;
+  var title = document.getElementById('pvpTitle'); if(title) title.textContent = 'БОЙ ЗА ' + (b.stateName||'');
+  var mySide = b.mySide || null;
+  var myTurn = !!(!spectateMode && b.phase === 'fight' && b.myAlive && b.turn && b.turn.username===USERNAME);
+  var turnEl = document.getElementById('pvpTurn');
+  if(turnEl){
+    if(b.phase === 'finished') turnEl.textContent = 'БОЙ ОКОНЧЕН';
+    else if(b.phase === 'countdown') turnEl.textContent = 'НАБОР КОМАНД ' + fmtCountdown(b.countdownLeft);
+    else turnEl.textContent = b.turn ? ('ХОД: ' + b.turn.username + (myTurn ? ' — ТВОЙ ХОД' : '')) : 'ОЖИДАНИЕ';
+    if(spectateMode) turnEl.textContent += ' • ТЫ ЗРИТЕЛЬ';
+  }
+  var defTitle = document.getElementById('pvpDefTitle'); if(defTitle) defTitle.textContent = 'ЗАЩИТНИКИ (' + (b.defenders||[]).length + ') — ' + (b.defenderGuildName||'');
+  var attTitle = document.getElementById('pvpAttTitle'); if(attTitle) attTitle.textContent = 'АТАКУЮЩИЕ (' + (b.attackers||[]).length + ') — ' + (b.attackerGuildName||'');
+  var canTarget = !!(!spectateMode && b.phase === 'fight' && b.myAlive);
+  var defEl = document.getElementById('pvpDefenders');
+  if(defEl){ var dh = ''; for(var i=0;i<(b.defenders||[]).length;i++){ dh += pvpFighterCard(b.defenders[i], mySide==='attacker', canTarget); } defEl.innerHTML = dh || '<div class="empty">Нет защитников</div>'; }
+  var attEl = document.getElementById('pvpAttackers');
+  if(attEl){ var ah = ''; for(var j=0;j<(b.attackers||[]).length;j++){ ah += pvpFighterCard(b.attackers[j], mySide==='defender', canTarget); } attEl.innerHTML = ah || '<div class="empty">Нет атакующих</div>'; }
+  var skipBtn = document.getElementById('pvpSkipBtn');
+  if(skipBtn) skipBtn.style.display = (myTurn && state.hero && state.hero.stunned) ? 'inline-block' : 'none';
+  var exitBtn = document.getElementById('pvpExitBtn');
+  if(exitBtn) exitBtn.style.display = (spectateMode || b.phase === 'finished' || !b.myAlive) ? 'inline-block' : 'none';
+  var overlay = document.getElementById('pvpOverlay');
+  var overlayTitle = document.getElementById('pvpOverlayTitle');
+  var overlayText = document.getElementById('pvpOverlayText');
+  if(overlay){
+    if(b.phase === 'finished'){
+      overlay.classList.add('show');
+      if(overlayTitle) overlayTitle.textContent = 'БОЙ ОКОНЧЕН';
+      if(overlayText) overlayText.textContent = b.resultText || ('Победила гильдия ' + (b.winnerGuildName || ''));
+    } else if(!spectateMode && b.phase === 'fight' && !b.myAlive){
+      overlay.classList.add('show');
+      if(overlayTitle) overlayTitle.textContent = 'ТЫ ПОГИБ';
+      if(overlayText) overlayText.textContent = 'Переход 5 минут. Вернуться в этот бой нельзя. Журнал можно дочитать, через 30 секунд вернёшься на карту. С карты бой можно смотреть по мечам.';
+    } else {
+      overlay.classList.remove('show');
+    }
+  }
+  var logEl = document.getElementById('pvpLog');
+  if(logEl){
+    var list = state.battleLog || [];
+    var lh = '';
+    for(var k=0;k<list.length;k++){
+      var m = list[k];
+      if(m.hero_name==='СИСТЕМА'){
+        var skc = (m.kind==='death' ? ' death' : '');
+        lh += '<div class="pvp-log-line' + skc + '">СИСТЕМА ' + esc(m.message||'') + '</div>';
+      } else {
+        var kc = (m.kind==='crit' ? ' crit' : (m.kind==='poison' ? ' poison' : (m.kind==='death' ? ' death' : '')));
+        lh += '<div class="pvp-log-line' + kc + '">' + esc(m.message||'') + '</div>';
+      }
+    }
+    setListHtmlPreserve(logEl, lh || '<div class="empty">Пока пусто</div>');
+  }
+  var hint = document.getElementById('pvpHint');
+  if(hint){
+    if(spectateMode) hint.textContent = (b.myPending ? 'Ты в пути: ' + travelLeft19(b.myArrivesAt) + '. ' : '') + (b.phase === 'finished' ? 'Бой окончен. Ты зритель.' : 'Ты зритель. Выйти на карту можно кнопкой сверху.');
+    else if(b.phase === 'finished') hint.textContent = b.resultText || 'Бой окончен.';
+    else if(!b.myAlive) hint.textContent = 'Ты погиб. Вернуться в этот бой нельзя.';
+    else if(state.hero && state.hero.stunned && myTurn) hint.textContent = 'Ты в стане — нажми ПРОПУСТИТЬ ХОД.';
+    else {
+      var enemyRows = (mySide==='defender' ? (b.attackers||[]) : (b.defenders||[]));
+      var selTarget = null;
+      for(var ti=0;ti<enemyRows.length;ti++) if(enemyRows[ti].username===pvpSelectedTarget) selTarget = enemyRows[ti];
+      var targetName = selTarget ? (selTarget.heroName || selTarget.username) : '';
+      if(!myTurn) hint.textContent = selTarget ? ('Цель: ' + targetName + '. Она не слетит, на своём ходу просто нажимай скилл. Чтобы сменить цель, нажми на другого врага.') : 'Жди свой ход. Цель можно выбрать уже сейчас: нажми на врага один раз.';
+      else if(!selTarget) hint.textContent = 'Выбери цель один раз: нажми на врага. Дальше цель не слетает, нажимай только скиллы Q W E R T. АоЕ и бафф цель не требуют. Пока жив танк, одиночный удар только по нему.';
+      else if(!selTarget.alive) hint.textContent = 'Цель ' + targetName + ' мертва. Нажми на другого врага, чтобы сменить цель.';
+      else hint.textContent = 'Цель: ' + targetName + '. Нажимай скилл Q W E R T, по врагу больше нажимать не надо. Сменить цель: нажми на другого врага.';
+    }
+  }
+  var skEl = document.getElementById('pvpSkills');
+  if(skEl){
+    var showSkills = !!(!spectateMode && b.phase === 'fight' && b.myAlive);
+    skEl.style.display = showSkills ? 'flex' : 'none';
+    if(showSkills){
+      var skills = (state.hero && state.hero.skills) || [];
+      var sh = '';
+      for(var s=0;s<skills.length;s++){
+        var sk = skills[s];
+        var inner = sk.icon ? '<img src="' + esc(sk.icon) + '" onerror="this.style.display=\'none\'">' : esc(sk.emoji||'✨');
+        var cd = sk.cd ? '<div class="cd">' + sk.cd + '</div>' : '';
+        var cls = 'pvp-skill' + (sk.key===pvpSelectedSkill ? ' selected' : '') + (sk.cd ? ' cool' : '');
+        var onclick = '';
+        if(myTurn && sk.canUse){
+          onclick = ' onclick="pvpUseSkill(\'' + esc(sk.key || '') + '\')"';
+        }
+        sh += '<div class="' + cls + '"' + onclick + ' title="' + esc((sk.key ? sk.key + ' • ' : '') + (sk.name||'')) + ' — мана ' + (sk.mana||0) + '">' + inner + cd + '<div class="pvp-skill-name">' + esc(sk.name||'') + '</div><div class="pvp-skill-mana">' + (sk.mana||0) + ' маны</div></div>';
+      }
+      skEl.innerHTML = sh;
+    }
+  }
+}
+function selectPvpSkill(key){
+  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  pvpSelectedSkill = key;
+  renderPvpBattle();
+}
+function selectPvpTarget(target){
+  if(!target || spectateMode) return;
+  pvpSelectedTarget = target;
+  renderPvpBattle();
+}
+async function pvpUseSkill(key){
+  if(spectateMode || !state || !state.myBattle || state.myBattle.phase !== 'fight' || !state.myBattle.myAlive) return;
+  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  pvpSelectedSkill = key;
+  var skills = (state.hero && state.hero.skills) || [];
+  var sk = null;
+  for(var i=0;i<skills.length;i++) if(skills[i].key===key) sk = skills[i];
+  var body = { username:USERNAME, token:TOKEN, stateId: state.myBattle.stateId, skill: key };
+  if(sk && !sk.aoe && !sk.buff){
+    if(!pvpSelectedTarget){ renderPvpBattle(); pvpError('Сначала выбери цель: нажми на врага один раз'); return; }
+    body.target = pvpSelectedTarget;
+  }
+  try{
+    var res = await fetch('/api/page19/fight', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; render(); }
+    else if(json && json.error){ pvpError(json.error); }
+  }catch(e){ pvpError('Ошибка сети'); }
+}
+async function pvpAttackTarget(target){
+  selectPvpTarget(target);
+}
+async function skipPvpTurn(){
+  if(spectateMode || !state || !state.myBattle) return;
+  try{
+    var res = await fetch('/api/page19/fight', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, stateId: state.myBattle.stateId, skip:true }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; render(); }
+    else if(json && json.error){ pvpError(json.error); }
+  }catch(e){ pvpError('Ошибка сети'); }
+}
+
+async function fightAoe19(){
+  return pvpUseSkill(pvpSelectedSkill);
+}
+async function fightPvp19(target){
+  return pvpAttackTarget(target);
+}
+function fmtCountdown(ms){
+  ms = Math.max(0, ms||0);
+  var s = Math.floor(ms/1000);
+  var m = Math.floor(s/60);
+  var sec = s % 60;
+  return m + ':' + (sec<10?'0':'') + sec;
+}
+function fighterCard(p, isEnemy, myName){
+  var cls = 'fighter' + (p.username===myName ? ' me' : '') + (p.pending ? ' pending' : '') + (!p.pending && !p.alive ? ' dead' : '') + (p.isTank ? ' tank' : '');
+  var tag = '';
+  if(p.pending) tag = 'В ПУТИ ' + travelLeft19(p.arrivesAt);
+  else if(!p.alive) tag = 'МЕРТВ';
+  else if(p.isTank) tag = 'ТАНК - БЕЙ ПЕРВЫМ';
+  else tag = p.className || '';
+  var onclick = '';
+  if(isEnemy && p.alive){ onclick = ' onclick="pvpAttackTarget(\'' + esc(p.username) + '\')"'; }
+  return '<div class="' + cls + '"' + onclick + '><div class="fname">' + esc(p.heroName||p.username) + '</div><div class="fhp">' + (p.hp||0) + ' / ' + (p.maxHp||0) + ' HP</div><div class="ftag">' + esc(tag) + '</div></div>';
+}
+function renderBattlePanel(){
+  var panel = document.getElementById('battlePanel');
+  if(!panel) return;
+  var spectatorPanel = !!(spectateMode && state && state.spectateBattle && state.spectateBattle.phase === 'countdown');
+  if(!state || (!state.myBattle && !spectatorPanel)){
+    panel.classList.remove('show');
+    panel.innerHTML = '';
+    return;
+  }
+  var b = spectatorPanel ? state.spectateBattle : state.myBattle;
+  if(b.type==='pvp' && (b.phase==='finished' || (b.phase==='fight' && !b.myPending))){ panel.classList.remove('show'); panel.innerHTML = ''; return; }
+  if(b.type==='boss' && b.myAlive){ panel.classList.remove('show'); panel.innerHTML = ''; return; }
+  var h = '';
+  if(b.type==='boss'){
+    h += '<div class="battle-title">БОЙ С БОССОМ - ' + esc(b.stateName) + '</div>';
+    var pct = b.boss ? Math.max(0, Math.round(b.boss.hp / b.boss.maxHp * 100)) : 0;
+    h += '<div class="boss-bar2"><i style="width:' + pct + '%"></i><span>' + (b.boss ? b.boss.hp : 0) + ' / ' + (b.boss ? b.boss.maxHp : 0) + ' HP - ' + esc(b.boss ? b.boss.name : '') + '</span></div>';
+    h += '<div class="battle-hint">' + (b.myPending ? 'Ты в пути к боссу: ' + travelLeft19(b.myArrivesAt) + '. До прибытия драться нельзя.' : 'Ты уже не в бою с боссом.') + '</div>';
+    var bossPending = pendingCount19(b.attackers);
+    h += '<div class="battle-title">Атакующие (' + b.attackers.length + (bossPending ? ', в пути ' + bossPending : '') + ', без лимита)</div><div class="battle-row">';
+    for(var i=0;i<b.attackers.length;i++){ h += panelFighter19(b.attackers[i]); }
+    h += '</div>';
+  } else if(b.phase==='countdown'){
+    h += '<div class="battle-title">НАБОР КОМАНД - ' + esc(b.stateName) + '</div>';
+    h += '<div class="battle-count" id="countdownText">' + fmtCountdown(b.countdownLeft) + '</div>';
+    h += '<div class="battle-hint">' + (spectatorPanel ? 'Ты зритель. Защитники штата уже в команде защиты. Максимум 5 + 5 с учётом идущих.' : 'Защитники штата уже в команде защиты. Максимум 5 + 5 с учётом идущих. Идущие прибудут уже после начала боя.') + (b.myPending ? ' Ты в пути: ' + travelLeft19(b.myArrivesAt) + '.' : '') + '</div>';
+    var attPending = pendingCount19(b.attackers);
+    var defPending = pendingCount19(b.defenders);
+    h += '<div class="battle-title">Атакующие (' + b.attackers.length + ' / 5' + (attPending ? ', в пути ' + attPending : '') + ') - ' + esc(b.attackerGuildName) + '</div><div class="battle-row">';
+    for(var a=0;a<b.attackers.length;a++){ h += panelFighter19(b.attackers[a]); }
+    h += '</div>';
+    h += '<div class="battle-title">Защитники (' + b.defenders.length + ' / 5' + (defPending ? ', в пути ' + defPending : '') + ') - ' + esc(b.defenderGuildName) + '</div><div class="battle-row">';
+    for(var d=0;d<b.defenders.length;d++){ h += panelFighter19(b.defenders[d]); }
+    h += '</div>';
+    if(spectatorPanel){
+      if(b.mySide){
+        h += '<div class="popup-btns"><button type="button" class="popup-btn no" onclick="leaveBattle19(' + b.stateId + ')">ВЫЙТИ ИЗ КОМАНДЫ</button><button type="button" class="popup-btn no" onclick="exitPvpToMap()">НА КАРТУ</button></div>';
+      } else if(b.canJoin){
+        h += '<div class="popup-btns"><button type="button" class="popup-btn" onclick="joinBattle19(' + b.stateId + ')">' + (b.joinPending ? 'ИДТИ 5 МИНУТ' : 'ВОЙТИ В КОМАНДУ') + '</button><button type="button" class="popup-btn no" onclick="exitPvpToMap()">НА КАРТУ</button></div>';
+      } else {
+        if(b.joinError) h += '<div class="battle-hint">' + esc(b.joinError) + '</div>';
+        h += '<div class="popup-btns"><button type="button" class="popup-btn no" onclick="exitPvpToMap()">НА КАРТУ</button></div>';
+      }
+    } else {
+      h += '<div class="battle-hint">' + (b.myPending ? 'Выход из команды не отменяет переход: ты продолжишь путь к штату.' : (b.mySide === 'defender' ? 'Выход из команды — покинуть штат. Переход 5 минут.' : 'Выход из команды — переход 5 минут, в прежний штат ты не вернёшься.')) + '</div>';
+      h += '<div class="popup-btns"><button type="button" class="popup-btn no" onclick="leaveBattle19(' + b.stateId + ')">ВЫЙТИ ИЗ КОМАНДЫ</button></div>';
+    }
+  } else if(b.type==='pvp' && b.phase==='fight' && b.myPending){
+    h += '<div class="battle-title">БОЙ ЗА ' + esc(b.stateName) + ' - ТЫ В ПУТИ</div>';
+    h += '<div class="battle-count">' + travelLeft19(b.myArrivesAt) + '</div>';
+    h += '<div class="battle-hint">Бой уже начался. По прибытии ты добавишься в конец очереди текущего раунда. Сейчас бой можно смотреть.</div>';
+    h += '<div class="battle-title">Защитники (' + b.defenders.length + ' / 5) - ' + esc(b.defenderGuildName) + '</div><div class="battle-row">';
+    for(var di=0;di<b.defenders.length;di++){ h += panelFighter19(b.defenders[di]); }
+    h += '</div>';
+    h += '<div class="battle-title">Атакующие (' + b.attackers.length + ' / 5) - ' + esc(b.attackerGuildName) + '</div><div class="battle-row">';
+    for(var ai=0;ai<b.attackers.length;ai++){ h += panelFighter19(b.attackers[ai]); }
+    h += '</div>';
+    h += '<div class="popup-btns"><button type="button" class="popup-btn" onclick="spectateBattle19(' + b.stateId + ')">СМОТРЕТЬ БОЙ</button></div>';
+  }
+  panel.innerHTML = h;
+  panel.classList.add('show');
+}
+
+function renderLobby(){
+  if(!state) return;
+  if(false){
+    var eb0 = document.getElementById('enterBtn'); if(eb0) eb0.style.display = 'none';
+    var cb0 = document.getElementById('claimBtn'); if(cb0) cb0.style.display = 'none';
+    var cd0 = document.getElementById('countdownBox'); if(cd0) cd0.style.display = 'none';
+    var cl = document.getElementById('lobbyChatList'); if(cl) cl.innerHTML = '<div class="empty">Только для гильдии</div>';
+    var rl = document.getElementById('lobbyRatingList'); if(rl) rl.innerHTML = '<div class="empty">Только для гильдии</div>';
+    return;
+  }
+  var fl = document.getElementById('floorLabel'); if(false) fl.textContent = 'МОРГУЛЬ • 50 ШТАТОВ • В БОЮ ' + (state.playersInBattleCount || 0);
+  var enterBtn = document.getElementById('enterBtn');
+  var claimBtn = document.getElementById('claimBtn');
+  var cdBox = document.getElementById('countdownBox');
+  if(cdBox){
+    cdBox.style.display = 'block';
+    cdBox.textContent = ((state.event && state.event.text) || '') + (presenceText19() ? '\n' + presenceText19() : '');
+  }
+  if(enterBtn) enterBtn.style.display = 'none';
+  if(claimBtn) claimBtn.style.display = 'none';
+  renderLobbyLists();
+  renderMap19();
+  renderBattlePanel();
+}
+setInterval(function(){ if(state && state.myBattle){ loadState(); } }, 5000);
+async function loadState(){
+  var url = '/api/page19?user=' + encodeURIComponent(USERNAME) + '&token=' + encodeURIComponent(TOKEN) + (spectateMode && spectateStateId ? '&spectate=' + encodeURIComponent(spectateStateId) : '');
+  try{
+    var res = await fetch(url, { method:'GET', headers:{'Content-Type':'application/json'} });
+    var json = await res.json().catch(function(){ return {}; });
+    if(!json || !json.ok){
+      var msg = (json && json.error) || ('Сервер вернул ' + (res && res.status));
+      if(!state){
+        state = { ok:true, loadError: msg, boss:{ name:'Моргуль, Пожиратель Света', hp:500, maxHp:500, hpPct:100 }, hero:{ name:'', hp:1, maxHp:100, hpPct:1, mana:0, maxMana:50, manaPct:0, skills:[{key:'Q',id:'attack',name:'АТАКА',emoji:'⚔'}] }, players:[], log:[], chats:{ globalChat:[], guildChat:[] }, floor:1, maxFloor:1, entriesLeft:999, entriesMax:0, entryCost:10, canEnter:false, inBattle:false, view:'lobby', guildRating:[], clanRating:[], checkpoint:{ hits:0, hitsNeed:1, entries:0, entriesNeed:0, done:false }, gold:0, countdown:{ text:'' } };
+      } else {
+        state.loadError = msg;
+      }
+      render();
+      hideVeil();
+      return;
+    }
+    state = json;
+    state.loadError = '';
+    if(json.floats && json.floats.length){
+      var key = JSON.stringify(json.floats);
+      if(key!==lastFloatKey){ lastFloatKey = key; showFloats(json.floats); }
+    }
+    render();
+    hideVeil();
+  }catch(e){
+    if(!state){
+      state = { ok:true, loadError: String(e && e.message || e), boss:{ name:'Моргуль, Пожиратель Света', hp:500, maxHp:500, hpPct:100 }, hero:{ name:'', hp:1, maxHp:100, hpPct:1, mana:0, maxMana:50, manaPct:0, skills:[{key:'Q',id:'attack',name:'АТАКА',emoji:'⚔'}] }, players:[], log:[], chats:{ globalChat:[], guildChat:[] }, floor:1, maxFloor:1, entriesLeft:999, entriesMax:0, entryCost:10, canEnter:false, inBattle:false, view:'lobby', guildRating:[], clanRating:[], checkpoint:{ hits:0, hitsNeed:1, entries:0, entriesNeed:0, done:false }, gold:0, countdown:{ text:'' } };
+    } else {
+      state.loadError = String(e && e.message || e);
+    }
+    render();
+    hideVeil();
+  }
+}
+async function doAttack(key){
+  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  if(state && state.myBattle && state.myBattle.type==='boss'){ return attackBoss19(key); }
+}
+async function usePotion(potionId){
+  try{
+    var res = await fetch('/api/page19/use-potion', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, potionId:potionId, spectateStateId:(spectateMode ? spectateStateId : null) }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; if(json.floats) showFloats(json.floats); closePotions(); render(); }
+  }catch(e){}
+}
+async function sendChat(){
+  var inp = document.getElementById('chatInput');
+  var msg = (inp.value||'').trim();
+  if(!msg) return;
+  var tab = currentTab==='globalChat' ? 'globalChat' : 'guildChat';
+  try{
+    var res = await fetch('/api/page19/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, tab:tab, message:msg, spectateStateId:(spectateMode ? spectateStateId : null) }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){ state = json; inp.value=''; render(); }
+  }catch(e){}
+}
+function onBattleKey19(e){
+  if(spectateMode || !state || !state.myBattle || state.myBattle.phase !== 'fight' || !state.myBattle.myAlive) return;
+  var pm = document.getElementById('potionsModal');
+  if(pm && pm.classList.contains('show')) return;
+  var pop = document.getElementById('statePopup');
+  if(pop && pop.classList.contains('show')) return;
+  var tag = (document.activeElement && document.activeElement.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if(e.repeat) return;
+  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T' };
+  var key = map[(e.key || '').toLowerCase()];
+  if(!key) return;
+  var skills = (state.hero && state.hero.skills) || [];
+  var found = null;
+  for(var i=0;i<skills.length;i++){ if(skills[i] && skills[i].key === key) found = skills[i]; }
+  if(!found || found.canUse === false || found.cd > 0) return;
+  if(state.myBattle.type === 'boss'){
+    e.preventDefault();
+    attackBoss19(key);
+    return;
+  }
+  if(state.myBattle.type === 'pvp'){
+    if(!state.myBattle.turn || state.myBattle.turn.username !== USERNAME) return;
+    if(state.hero && state.hero.stunned) return;
+    e.preventDefault();
+    pvpUseSkill(key);
+  }
+}
+document.addEventListener('keydown', onBattleKey19);
+document.getElementById('chatInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendChat(); });
+var _li=document.getElementById('lobbyChatInput'); if(_li) _li.addEventListener('keydown', function(e){ if(e.key==='Enter') sendLobbyChat(); });
+document.getElementById('potionsModal').addEventListener('click', function(e){ if(e.target===this) closePotions(); });
+(async function(){
+  try{
+    await loadState();
+    setInterval(async function(){ try{ if(!entering) await loadState(); }catch(e){} }, 3000);
+  }catch(e){}
+})();
+</script>
+<script src="./assets/js/nav.js"></script>
+
+<div class="state-popup" id="statePopup">
+  <div class="popup-box">
+    <div class="popup-title" id="popupTitle">Штат</div>
+    <div class="popup-text" id="popupText"></div>
+    <div class="popup-btns">
+      <button type="button" class="popup-btn" id="popupYes" onclick="confirmAttack()">ДА</button>
+      <button type="button" class="popup-btn no" id="popupSpectate" style="display:none" onclick="spectateFromPopup()">СМОТРЕТЬ</button>
+      <button type="button" class="popup-btn no" id="popupNo" onclick="closePopup()">НЕТ</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

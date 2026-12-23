@@ -240,6 +240,7 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <script src="./assets/js/config.js"></script>
 <script>
 // Только сервер как источник правды. Браузер хранит только токен, имя и язык.
+// Действия только буквами Q, W, E, R, T, как везде. Цифр-действий нет.
 const _params11 = new URLSearchParams(location.search);
 const username11 = _params11.get('user') || _params11.get('username') || localStorage.getItem('voland_username') || localStorage.getItem('username') || localStorage.getItem('voland_name') || '';
 const token = localStorage.getItem('voland_token') || localStorage.getItem('token') || '';
@@ -352,8 +353,6 @@ function renderBotBattle(b){
   if(bRole) bRole.textContent = txtRu('БОТ', 'BOT');
   renderUnifiedLog(document.getElementById('battleLog'), b.log);
   renderPvpSkills();
-  const pasEl = document.getElementById('botPassive');
-  if(pasEl && pp.skills && pp.skills[0]){ pasEl.innerHTML = '<b>Пассивка:</b> ' + (pp.skills[0].name||'') + ' — ' + (pp.skills[0].desc||''); }
   if(b.status==='finished'){
     const modal = document.getElementById('resultModal');
     const iconEl = document.getElementById('resultIcon');
@@ -460,16 +459,17 @@ function renderPvpSkills() {
   if(pasEl && passiveObj){ var pasIcon = passiveObj.icon || (passiveObj.icons && passiveObj.icons[0]) || ''; pasEl.innerHTML = (pasIcon ? '<img src="'+pasIcon+'" style="width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px">' : '') + '<b>Пассивка:</b> ' + (passiveObj.name||'') + ' — ' + (passiveObj.desc||''); }
   let html = '';
   for (let i = 0; i < 5; i++) {
+    const key = ['Q','W','E','R','T'][i];
     const s = (i===0 ? attackObj : (skills[i-1] || null));
     const isAtk = (i===0);
-    const sName = isAtk ? txtRu('АТАКА','ATTACK') : (s ? s.name : ('СКИЛ '+i));
+    const sName = isAtk ? txtRu('АТАКА','ATTACK') : (s ? s.name : ('СКИЛ '+key));
     const cost = isAtk ? 0 : (s ? s.mana||0 : 0);
-    const cdLeft = (pp.cooldowns && pp.cooldowns[i]) || 0;
+    const cdLeft = (pp.cooldowns && pp.cooldowns[key]) || 0;
     const disabled = botBattle.status==='finished' || pp.mana < cost || cdLeft > 0;
     const icon = isAtk ? 'assets/heroes/icon_attack.webp' : ((s && s.icon) ? s.icon : (s && s.icons && s.icons[0]) || '');
     const imgHtml = icon ? ('<img src="'+icon+'" style="width:44px;height:44px;border-radius:8px;object-fit:cover;'+(isAtk?'transform:scale(1.25);':'')+'" onerror="this.style.display=\'none\'">') : ('<div style="font-size:28px">'+(s&&s.emoji?s.emoji:'⚔')+'</div>');
     var wrapHtml = '<div style="position:relative;width:44px;height:44px">' + imgHtml + (cdLeft > 0 ? '<div class="cd-overlay">' + cdLeft + '</div>' : '') + '</div>';
-    html += '<div class="skill-btn ' + (disabled ? 'disabled' : '') + '" onclick="usePvpSkill(' + i + ')" style="display:flex;flex-direction:column;align-items:center;gap:4px">' + wrapHtml + '<div class="name">' + sName + '</div><div class="meta">' + cost + ' MANA' + (cdLeft > 0 ? ' • CD ' + cdLeft : '') + '</div></div>';
+    html += '<div class="skill-btn ' + (disabled ? 'disabled' : '') + '" onclick="usePvpSkill(\'' + key + '\')" style="display:flex;flex-direction:column;align-items:center;gap:4px">' + wrapHtml + '<div class="name">' + sName + '</div><div class="meta">' + cost + ' MANA' + (cdLeft > 0 ? ' • CD ' + cdLeft : '') + '</div></div>';
   }
   bar.innerHTML = html;
 }
@@ -492,10 +492,10 @@ async function startFight() {
     renderBotBattle(j.battle);
   }catch(e){}
 }
-async function usePvpSkill(idx) {
+async function usePvpSkill(action) {
   if(!botBattleId || !botBattle || botBattle.status==='finished') return;
   try{
-    const res = await fetch('/api/pvp/bot/skill', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({battleId: botBattleId, username: username11, skillIndex: idx})});
+    const res = await fetch('/api/pvp/bot/skill', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({battleId: botBattleId, username: username11, action: action})});
     const j = await res.json().catch(function(){ return {}; });
     if(j && j.ok && j.battle){ renderBotBattle(j.battle); }
     else if(j && j.error){ logLine(j.error, 'lose'); }
@@ -739,36 +739,36 @@ function pvpRender(b) {
   var pasEl = document.getElementById('rpPassive');
   var _pas = null;
   var mySkills = [];
-  function normSkillsObj(obj){ if(!obj) return; if(obj.passive){ _pas = obj.passive; mySkills = []; if(obj.attack) mySkills.push(obj.attack); else mySkills.push({name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}); (obj.skills||[]).forEach(function(s){ mySkills.push(s); }); } else if(Array.isArray(obj) && obj.length && Array.isArray(obj[0])){ var _arr = obj.map(function(skArr, ii){ var _meta = (skArr[4]||'')+' '+(skArr[5]||''); var _mm = _meta.match(/Мана:\s*(\d+)/); var _cm = _meta.match(/КД:\s*(\d+)/); return {idx:ii, name: skArr[0]||'', icon: (skArr[2]&&skArr[2][0])||'', emoji: skArr[3]||'', desc: skArr[4]||'', short: skArr[5]||'', mana: ii===0?0:(_mm?parseInt(_mm[1],10):0), cd: ii===0?0:(_cm?parseInt(_cm[1],10):0)}; }); _pas = _arr[0]||null; mySkills = [{name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}].concat(_arr.slice(1)); } else if(Array.isArray(obj)){ _pas = obj[0]||null; mySkills = [{name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}].concat(obj.slice(1)); } }
+  function normSkillsObj(obj){ if(!obj) return; if(obj.passive){ _pas = obj.passive; mySkills = []; if(obj.attack) mySkills.push(obj.attack); else mySkills.push({name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}); (obj.skills||[]).forEach(function(s){ mySkills.push(s); }); } else if(Array.isArray(obj) && obj.length && Array.isArray(obj[0])){ var _arr = obj.map(function(skArr, ii){ var _meta = (skArr[4]||'')+' '+(skArr[5]||''); var _mm = _meta.match(/Мана:\s*(\d+)/); var _cm = _meta.match(/КД:\s*(\d+)/); return {name: skArr[0]||'', icon: (skArr[2]&&skArr[2][0])||'', emoji: skArr[3]||'', desc: skArr[4]||'', short: skArr[5]||'', mana: ii===0?0:(_mm?parseInt(_mm[1],10):0), cd: ii===0?0:(_cm?parseInt(_cm[1],10):0)}; }); _pas = _arr[0]||null; mySkills = [{name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}].concat(_arr.slice(1)); } else if(Array.isArray(obj)){ _pas = obj[0]||null; mySkills = [{name:'АТАКА', icon:'assets/heroes/icon_attack.webp', mana:0}].concat(obj.slice(1)); } }
   if(meF.skills) normSkillsObj(meF.skills);
   if(!mySkills.length){ try{ var _h = getAllHeroes().find(function(x){ return x.id===meF.hero; }); if(_h && _h.sk) normSkillsObj(_h.sk); }catch(e){} }
   if(pasEl){
-    var _pas = _pas || null;
     var _pasIcon = _pas ? (_pas.icon || (_pas.icons && _pas.icons[0]) || '') : ''; pasEl.innerHTML = _pas ? ((_pasIcon ? '<img src="'+_pasIcon+'" style="width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px">' : '') + '<b>Пассивка:</b> ' + _pas.name + ' — ' + (_pas.desc||'')) : '';
   }
   if (b.status === 'finished') { if(pasEl) pasEl.innerHTML=''; }
   if (isTurn) {
     var html = '';
     for (var i = 0; i < 5; i++) {
+      var key = ['Q','W','E','R','T'][i];
       var sk = mySkills[i] || null;
       var isAtk = (i===0);
-      var sName = isAtk ? txtRu('АТАКА','ATTACK') : (sk ? sk.name : (txtRu('СКИЛ ','SKILL ')+(i)));
+      var sName = isAtk ? txtRu('АТАКА','ATTACK') : (sk ? sk.name : (txtRu('СКИЛ ','SKILL ')+key));
       var sIcon = (!isAtk && sk && sk.icon) ? sk.icon : '';
       var sMana = isAtk ? 0 : (sk ? (sk.mana||0) : 0);
-      var sCd = (meF.cooldowns && meF.cooldowns[i]) || 0;
+      var sCd = (meF.cooldowns && meF.cooldowns[key]) || 0;
       var dis = (meF.mana < sMana) || (sCd>0);
       var imgHtml = isAtk ? ('<img src="assets/heroes/icon_attack.webp?v=2" style="width:44px;height:44px;border-radius:8px;object-fit:cover;transform:scale(1.25)" onerror="this.style.display=\'none\'">') : (sIcon ? ('<img src="'+sIcon+'" style="width:44px;height:44px;border-radius:8px;object-fit:cover" onerror="this.style.display=\'none\'">') : ('<div style="font-size:28px">'+(sk&&sk.emoji?sk.emoji:'⚔')+'</div>'));
       var realWrap = '<div style="position:relative;width:44px;height:44px">' + imgHtml + (sCd>0 ? '<div class="cd-overlay-real">' + sCd + '</div>' : '') + '</div>';
-      html += '<button onclick="pvpSkill(\'' + b.id + '\',' + i + ')" ' + (dis?'disabled':'') + ' style="flex:1;min-width:140px;padding:10px;background:'+(dis?'#2a3545':'#e6d5a0')+';color:'+(dis?'#8a9aaa':'#121214')+';border:none;border-radius:10px;font-weight:800;cursor:'+(dis?'not-allowed':'pointer')+';display:flex;flex-direction:column;align-items:center;gap:4px;opacity:'+(dis?'.6':'1')+';position:relative">' + realWrap + '<div style="font-size:12px;text-align:center">'+sName+'</div><div style="font-size:10px;opacity:.7">'+sMana+' MANA'+(sCd>0?' • CD '+sCd:'')+'</div></button>';
+      html += '<button onclick="pvpSkill(\'' + b.id + '\',\'' + key + '\')" ' + (dis?'disabled':'') + ' style="flex:1;min-width:140px;padding:10px;background:'+(dis?'#2a3545':'#e6d5a0')+';color:'+(dis?'#8a9aaa':'#121214')+';border:none;border-radius:10px;font-weight:800;cursor:'+(dis?'not-allowed':'pointer')+';display:flex;flex-direction:column;align-items:center;gap:4px;opacity:'+(dis?'.6':'1')+';position:relative">' + realWrap + '<div style="font-size:12px;text-align:center">'+sName+'</div><div style="font-size:10px;opacity:.7">'+sMana+' MANA'+(sCd>0?' • CD '+sCd:'')+'</div></button>';
     }
     bar.innerHTML = html;
   } else {
     bar.innerHTML = '<div style="text-align:center;opacity:.7;padding:10px">' + txtRu('Ждём ход противника...', 'Waiting for opponent...') + '</div>';
   }
 }
-async function pvpSkill(battleId, idx) {
+async function pvpSkill(battleId, action) {
   try {
-    const r = await fetch('/api/pvp/skill', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ battleId: battleId, skillIndex: idx, from: getMyName() }) });
+    const r = await fetch('/api/pvp/skill', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ battleId: battleId, action: action, from: getMyName() }) });
     const d = await r.json().catch(function(){ return {}; });
     if (!r.ok) { showPvpInfo(txtRu('ОШИБКА', 'ERROR'), d.error || txtRu('Ошибка', 'Error')); return; }
     pvpRender(d.battle || d);
@@ -814,11 +814,16 @@ function applyPvpStaticLang() {
   } catch (e) {}
 }
 document.addEventListener('keydown', function(e){
+  if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+  var map = {KeyQ:'Q', KeyW:'W', KeyE:'E', KeyR:'R', KeyT:'T'};
+  var action = map[e.code];
+  if(!action) return;
+  var real = document.getElementById('pvpRealArea');
+  if(real && real.style.display==='flex' && window._realBattleId){ pvpSkill(window._realBattleId, action); return; }
   const battle = document.getElementById('battleArea');
   if (!battle || !battle.classList.contains('active')) return;
   if (battleOver) return;
-  const n = parseInt(e.key);
-  if (n >= 1 && n <= 5) usePvpSkill(n - 1);
+  usePvpSkill(action);
 });
 async function initPage() {
   try {

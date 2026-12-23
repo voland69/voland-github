@@ -1,11 +1,13 @@
 // Страница 11 на сервере. Реальный ПВП: вызовы, бой по ходам, рейтинг, стамина. Бот на сервере, через тот же движок.
+// Действия только буквами Q, W, E, R, T, как везде. Цифр-действий нет.
+// Стан здесь не снимается при пропуске хода: только consumeStunSkip из движка, снятие в конце раунда. Иначе оглушённый парировал/уклонялся в том же раунде после пропуска.
 const fs = require('fs');
 const path = require('path');
 const { getHero, HEROES } = require('./heroes.js');
 const { VOLAND_ITEMS } = require('./items.js');
 const battle = require('./battle.js');
 function parseSkillMult(desc, fallback){ try{ var m = String(desc||'').match(/(\d+)\s*%/); if(m) return parseInt(m[1],10)/100; }catch(e){} return fallback; }
-function getRealSkills(heroId){ try{ if(battle.getHeroBattleSkills){ var bs=battle.getHeroBattleSkills(heroId); if(bs) return bs; } var infos=battle.getSkillInfo(heroId); if(!infos) return {passive:{}, attack:{}, skills:[]}; var pas=infos[0]||{}; var act=infos.slice(1); return {passive:{name:pas.name||'', icon:(pas.icons&&pas.icons[0])||'', emoji:pas.emoji||'', desc:pas.desc||'', short:pas.short||'', num:pas.num||''}, attack:{name:'АТАКА', icon:'assets/heroes/icon_attack.webp', emoji:'', desc:'Обычная атака', short:'', mana:0, cd:0}, skills: act.map(function(s){ return {name:s.name||'', icon:(s.icons&&s.icons[0])||'', emoji:s.emoji||'', desc:s.desc||'', short:s.short||'', mana:s.mana||0, cd:s.cd||0, num:s.num||''}; })}; }catch(e){ return {passive:{}, attack:{}, skills:[]}; } }
+function getRealSkills(heroId){ return battle.getHeroBattleSkills(heroId); }
 // ==== ОДНА БАЗА ДЛЯ ОБОИХ РЕЖИМОВ ====
 // Один движок, один журнал, одна конвертация боец <-> движок.
 // Бот и реальный бой используют одни и те же функции, а не две копии.
@@ -16,11 +18,11 @@ function pushRoundHeader(b){ if(!b) return; var h='--- РАУНД '+(b.round||1)
 function pushTimeoutLog(b, fromUsername, toUsername){ pushBattleLog(b, 'Время вышло, ход переходит от '+heroNameOf(b, fromUsername)+' к '+heroNameOf(b, toUsername), 'hit'); }
 function toEngineUnified(f){
   try{
-    var eng=(battle.makeFighter ? battle.makeFighter({hero:f.hero, name:f.heroName||f.username, baseDmg:(f.stats&&f.stats.DMG)||20, baseDef:(f.stats&&f.stats.DEF)||10, baseCrit:(f.stats&&f.stats.CRIT)||5, baseDodge:(f.stats&&f.stats.DODGE)||5, baseParry:(f.stats&&f.stats.PARRY)||0, maxHp:f.maxHp||1000, hp:f.hp, maxMana:f.maxMana||100, mana:f.mana}) : null);
+    var eng=(battle.makeFighter ? battle.makeFighter({hero:f.hero, name:f.heroName||f.username, baseDmg:(f.stats&&f.stats.DMG)||20, baseDef:(f.stats&&f.stats.DEF)||10, baseCrit:(f.stats&&f.stats.CRIT)||5, baseDodge:(f.stats&&f.stats.DODGE)||0, baseParry:(f.stats&&f.stats.PARRY)||0, maxHp:f.maxHp||1000, hp:f.hp, maxMana:f.maxMana||100, mana:f.mana}) : null);
     if(!eng) return null;
     eng.hp=f.hp; eng.maxHp=f.maxHp; eng.mana=f.mana; eng.maxMana=f.maxMana;
-    eng.cd=[0,0,0,0,0];
-    if(f.cooldowns){ for(var k in f.cooldowns){ eng.cd[parseInt(k)]=f.cooldowns[k]||0; } }
+    eng.cd={Q:0,W:0,E:0,R:0,T:0};
+    if(f.cooldowns){ for(var k in f.cooldowns){ if(eng.cd[k]!==undefined) eng.cd[k]=f.cooldowns[k]||0; } }
     if(f.engine){ for(var kk in f.engine){ if(kk!=='hp'&&kk!=='mana'&&kk!=='cd') eng[kk]=f.engine[kk]; } }
     if(Array.isArray(eng.burnList)) eng.burnList = eng.burnList.map(function(d){ return {source:d.source, pct:d.pct, turns:d.turns}; });
     if(Array.isArray(eng.lavaList)) eng.lavaList = eng.lavaList.map(function(d){ return {source:d.source, pct:d.pct, turns:d.turns}; });
@@ -31,15 +33,16 @@ function toEngineUnified(f){
 function fromEngineUnified(f, eng){
   try{
     f.hp=Math.max(0, eng.hp); f.mana=Math.max(0, eng.mana);
-    f.cooldowns={}; for(var i=0;i<eng.cd.length;i++){ if(eng.cd[i]>0) f.cooldowns[i]=eng.cd[i]; }
+    f.maxHp=eng.maxHp;
+    f.cooldowns={}; for(var key in eng.cd){ if(eng.cd[key]>0) f.cooldowns[key]=eng.cd[key]; }
     var keep={};
-    ['shield','shieldExplodeMult','blockTurns','bastionTurns','invulnTurns','invisTurns','fearTurns','dmgDown','defDown','stunTurns','poisonTurns','poisonPct','bleedTurns','bleedPct','burnTurns','burnPct','burnList','lavaTurns','lavaPct','lavaList','markTurns','hawkEyeTurns','wolfTurns','avatarTurns','linkTurns','spirits','skeletons','skeletonsArmy','skeletonsArmyTurns','skeletonsBomber','sphereTurns','spherePerHit','stormTurns','meteorTurns','meteorMult','doomsdayTurns','doomsdayCount','prisonTurns','prisonMult','summonBonusTurns','summonBonusPct','passiveShieldUsed','timeWarpStacks','spellCount','attackCount','nextCrit','dmgBonus','defBonus','critBonus','dodgeBonus','parryBonus'].forEach(function(k){ keep[k]=eng[k]; });
+    ['baseMaxHp','avatarBonusHp','wolfBonusHp','shield','shieldExplodeMult','shieldExplodeDone','blockTurns','bastionTurns','invulnTurns','invisTurns','fearTurns','dmgDown','defDown','stunTurns','stunSkipped','poisonTurns','poisonPct','poisonSource','bleedTurns','bleedPct','bleedSource','burnTurns','burnPct','burnList','lavaTurns','lavaPct','lavaList','markTurns','hawkEyeTurns','wolfTurns','avatarTurns','linkTurns','spirits','skeletons','skeletonsArmy','skeletonsArmyTurns','skeletonsBomber','sphereTurns','spherePerHit','stormTurns','stormPerHit','meteorTurns','meteorMult','doomsdayTurns','doomsdayCount','prisonTurns','prisonMult','summonBonusTurns','summonBonusPct','passiveShieldUsed','timeWarpStacks','spellCount','attackCount','nextCrit','dmgBonus','defBonus','critBonus','dodgeBonus','parryBonus','turnBegun'].forEach(function(k){ keep[k]=eng[k]; });
     f.engine=keep;
   }catch(e){}
 }
 function pvpToEngine(f){ return toEngineUnified(f); }
 function pvpFromEngine(f, eng){ return fromEngineUnified(f, eng); }
-function doPvpEndRound(b){ try{ var e1=pvpToEngine(b.p1); var e2=pvpToEngine(b.p2); if(!e1||!e2) return; var tmpLog=[]; var tmpBattle={player:e1, enemy:e2, turn:b.turnNum||1, log:tmpLog}; if(battle.pvpEndRoundEffects) battle.pvpEndRoundEffects(tmpBattle); tmpLog.forEach(function(le){ pushBattleLog(b, le.msg||'', le.type||'hit'); }); pvpFromEngine(b.p1, e1); pvpFromEngine(b.p2, e2); }catch(e){ console.log('конец раунда ошибка', e.message); } }
+function doPvpEndRound(b){ try{ var e1=pvpToEngine(b.p1); var e2=pvpToEngine(b.p2); if(!e1||!e2) return; var tmpLog=[]; var tmpBattle={player:e1, enemy:e2, turn:b.turnNum||1, log:tmpLog}; if(battle.pvpEndRoundEffects) battle.pvpEndRoundEffects(tmpBattle); tmpLog.forEach(function(le){ if(le.type==='round') return; pushBattleLog(b, le.msg||'', le.type||'hit'); }); pvpFromEngine(b.p1, e1); pvpFromEngine(b.p2, e2); }catch(e){ console.log('конец раунда ошибка', e.message); } }
 function checkTurnTimeout(pvp, b){ try{ if(!b||b.status!=='active') return false; if(!b.lastTurnAt){ b.lastTurnAt=Date.now(); return false; } var now=Date.now(); if(now-b.lastTurnAt<10000) return false; var cur=b.turn; var nxt=(b.p1.username===cur)?b.p2.username:b.p1.username; pushTimeoutLog(b, cur, nxt); b.turn=nxt; b.lastTurnAt=now; b.turnNum=(b.turnNum||1)+1; b.actionsInRound=(b.actionsInRound||0)+1; if(b.actionsInRound>=2){ b.actionsInRound=0; b.round=(b.round||1)+1; doPvpEndRound(b); pushRoundHeader(b); } if(typeof savePvp==='function'&&pvp) savePvp(pvp); return true; }catch(e){ return false; } }
 
 const PVP_FILE = path.join(__dirname, '..', 'data', 'pvp.json');
@@ -257,7 +260,7 @@ module.exports = function registerPage11(app, helpers){
         list.push({
           username: username,
           name: active.name || username,
-          heroName: active.name || (hero && hero.name) || hid,
+          heroName: active.name || username,
           hero: active.hero || active.heroId || '',
           xp: xp, totalXp: xp,
           level: lvl,
@@ -270,7 +273,7 @@ module.exports = function registerPage11(app, helpers){
     }catch(e){ return res.json({ok:false, error:'Ошибка сервера'}); }
   });
   app.post('/api/pvp/heartbeat', (req, res) => {
-  if(req.body && (req.body.timeout || req.body.idx===-2 || req.body.skillIndex===-2)){
+  if(req.body && req.body.timeout){
     var pvpT = loadPvp();
     var bT = pvpT.battles.find(function(x){ return String(x.id)===String(req.body.battleId); });
     if(bT && bT.status!=='finished'){
@@ -286,14 +289,14 @@ module.exports = function registerPage11(app, helpers){
     }
     if(bT) return res.json({ok:true, battle: publicBattle(bT)});
   }
-  if(req.body && (req.body.skipStun || req.body.idx===-1 || req.body.skillIndex===-1)){
+  if(req.body && req.body.skipStun){
     var pvpS = loadPvp();
     var bS = pvpS.battles.find(function(x){ return String(x.id)===String(req.body.battleId); });
     if(bS && bS.status!=='finished'){
       var fromS = resolveUsernameByName(req.body.from || req.body.username || '', helpers);
       var attS = (bS.p1.username===fromS) ? bS.p1 : bS.p2;
       var defS = (bS.p1.username===fromS) ? bS.p2 : bS.p1;
-      if(attS.engine && attS.engine.stunTurns>0) attS.engine.stunTurns = Math.max(0, attS.engine.stunTurns-1);
+      if(attS.engine) battle.consumeStunSkip(attS.engine);
       pushBattleLog(bS, attS.heroName+' в стане, ход пропущен', 'hit');
       bS.actionsInRound = (bS.actionsInRound||0)+1;
       if(bS.actionsInRound>=2){ bS.actionsInRound=0; doPvpEndRound(bS); bS.round=(bS.round||1)+1; pushRoundHeader(bS); }
@@ -383,7 +386,7 @@ module.exports = function registerPage11(app, helpers){
       status: 'active',
       winner: '',
       log: [{t: 'Бой начался: ' + p1.heroName + ' vs ' + p2.heroName + ' • -5 стамины с каждого', text: 'Бой начался: ' + p1.heroName + ' vs ' + p2.heroName + ' • -5 стамины с каждого', msg: 'Бой начался: ' + p1.heroName + ' vs ' + p2.heroName + ' • -5 стамины с каждого', type: 'hit'}],
-      turnNum: 1, lastTurnAt: Date.now(),
+      turnNum: 1, round: 1, actionsInRound: 0, lastTurnAt: Date.now(),
       challengeId: ch.id,
       createdAt: Date.now()
     };
@@ -407,6 +410,7 @@ module.exports = function registerPage11(app, helpers){
     if(m < 0.5) m = 0.5;
     if(m > 1.5) m = 1.5;
     var pStats = playerF.stats || {};
+    var botTank = !!(hero.role && hero.role.indexOf('TANK')!==-1);
     var maxHp = Math.round((playerF.maxHp || 1000) * m);
     var maxMana = Math.round((playerF.maxMana || 100) * m);
     return {
@@ -422,8 +426,8 @@ module.exports = function registerPage11(app, helpers){
         DMG: Math.round((pStats.DMG || 20) * m),
         MANA: Math.round((pStats.MANA || 100) * m),
         CRIT: pStats.CRIT || 5,
-        DODGE: pStats.DODGE || 5,
-        PARRY: pStats.PARRY || 0
+        DODGE: botTank ? 0 : (pStats.DODGE || 0),
+        PARRY: botTank ? (pStats.PARRY || 0) : 0
       },
       cooldowns: {},
       skills: getRealSkills(botHeroId)
@@ -456,13 +460,13 @@ module.exports = function registerPage11(app, helpers){
       f.engine = e2;
     });
   }
-  function botApplySkill(b, att, def, idx){
+  function botApplySkill(b, att, def, action){
     var attEng = botToEngine(att);
     var defEng = botToEngine(def);
     if(!attEng || !defEng) return {ok:false, error:'Нет движка'};
     if(attEng.stunTurns>0){
       pushBattleLog(b, att.heroName+' оглушён, пропускает ход', 'hit');
-      attEng.stunTurns = Math.max(0, attEng.stunTurns-1);
+      battle.consumeStunSkip(attEng);
       botFromEngine(att, attEng); botFromEngine(def, defEng);
       return {ok:true, stunned:true};
     }
@@ -470,7 +474,7 @@ module.exports = function registerPage11(app, helpers){
     var tmpLog = [];
     var tmp = {player: attEng, enemy: defEng, turn: b.turnNum||1, log: tmpLog, skillInfos: skillInfos, save: {}, guild: {}, heroId: att.hero, playerName: att.heroName};
     var resSkill = null;
-    try{ resSkill = battle.executeSkill(tmp, attEng, defEng, idx, skillInfos); }catch(e){ resSkill = {ok:false, error: String(e&&e.message||e)}; }
+    try{ resSkill = battle.executeSkill(tmp, attEng, defEng, action, skillInfos); }catch(e){ resSkill = {ok:false, error: String(e&&e.message||e)}; }
     if(!resSkill || !resSkill.ok) return {ok:false, error: (resSkill&&resSkill.error)||'Ошибка скила'};
     tmpLog.forEach(function(le){ pushBattleLog(b, le.msg||'', le.type||'hit'); });
     botFromEngine(att, attEng); botFromEngine(def, defEng);
@@ -525,29 +529,30 @@ module.exports = function registerPage11(app, helpers){
       var bid = body.battleId || body.id || '';
       var fromRaw = body.from || body.username || '';
       var from = resolveUsernameByName(fromRaw, helpers);
-      var idx = Math.max(0, Math.min(4, parseInt(body.skillIndex || 0) || 0));
+      var action = body.action;
+      if(['Q','W','E','R','T'].indexOf(action)===-1) return res.json({ok:false, error:'Нет такого действия: нужна буква Q, W, E, R или T'});
       var b = botBattles[bid];
       if(!b) return res.json({ok:false, error:'Бой не найден'});
       if(b.status==='finished') return res.json({ok:true, battle: publicBattle(b)});
       if(b.turn !== from) return res.json({ok:false, error:'Не твой ход'});
       if(b.actionsInRound===0){ pushRoundHeader(b); }
-      var r1 = botApplySkill(b, b.p1, b.p2, idx);
+      var r1 = botApplySkill(b, b.p1, b.p2, action);
       if(!r1.ok) return res.json({ok:false, error: r1.error});
       b.actionsInRound++;
       b.turnNum = (b.turnNum||1)+1;
       if(b.p2.hp<=0){ b.status='finished'; b.winner=b.p1.username; pushBattleLog(b, 'Победа! Бот повержен', 'hit'); return res.json({ok:true, battle: publicBattle(b)}); }
       if(b.turnNum>=120){ b.status='finished'; b.winner='draw'; pushBattleLog(b, 'Ничья! Тест, без наград', 'hit'); return res.json({ok:true, battle: publicBattle(b)}); }
-      var botIdx = 0;
+      var botAction = 'Q';
       try{
-        var cand = [1,2,3,4].filter(function(i){
-          var cd = (b.p2.cooldowns && b.p2.cooldowns[i]) || 0;
-          var infos = battle.getSkillInfo(b.p2.hero) || [];
-          var need = (infos[i] && infos[i].mana) || 0;
+        var infos = battle.getSkillInfo(b.p2.hero) || {};
+        var cand = ['W','E','R','T'].filter(function(key){
+          var cd = (b.p2.cooldowns && b.p2.cooldowns[key]) || 0;
+          var need = (infos[key] && infos[key].mana) || 0;
           return cd<=0 && (b.p2.mana||0) >= need;
         });
-        if(cand.length>0) botIdx = cand[Math.floor(Math.random()*cand.length)];
-      }catch(e){ botIdx = 0; }
-      var r2 = botApplySkill(b, b.p2, b.p1, botIdx);
+        if(cand.length>0) botAction = cand[Math.floor(Math.random()*cand.length)];
+      }catch(e){ botAction = 'Q'; }
+      var r2 = botApplySkill(b, b.p2, b.p1, botAction);
       if(!r2.ok) return res.json({ok:false, error: r2.error});
       b.actionsInRound++;
       b.turnNum = (b.turnNum||1)+1;
@@ -615,7 +620,7 @@ app.post('/api/pvp/leave', function(req,res){
 app.post('/api/pvp/skill', (req, res) => {
     const body = req.body || {};
     const battleId = body.battleId || body.id || '';
-    const skillIndex = parseInt(body.skillIndex || 0) || 0;
+    const action = body.action;
     const fromRaw = body.from || body.username || '';
     const from = resolveUsernameByName(fromRaw, helpers);
     const pvp = loadPvp();
@@ -626,7 +631,7 @@ app.post('/api/pvp/skill', (req, res) => {
     const isP1 = b.p1.username === from;
     const att = isP1 ? b.p1 : b.p2;
     const def = isP1 ? b.p2 : b.p1;
-    if(body.timeout || body.idx===-2 || body.skillIndex===-2){
+    if(body.timeout){
       pushTimeoutLog(b, from, def.username);
       if(!b.actionsInRound) b.actionsInRound = 0;
       b.actionsInRound++;
@@ -634,7 +639,7 @@ app.post('/api/pvp/skill', (req, res) => {
       b.turn = def.username; b.lastTurnAt = Date.now(); b.turnNum = (b.turnNum||1)+1; savePvp(pvp);
       return res.json({ok:true, battle: publicBattle(b)});
     }
-    const idx = Math.max(0, Math.min(4, skillIndex));
+    if(['Q','W','E','R','T'].indexOf(action)===-1) return res.json({ok:false, error:'Нет такого действия: нужна буква Q, W, E, R или T'});
     function toEngine(f){ return toEngineUnified(f); }
     function fromEngine(f, eng){ return fromEngineUnified(f, eng); }
     var attEng = toEngine(att); var defEng = toEngine(def);
@@ -644,7 +649,7 @@ app.post('/api/pvp/skill', (req, res) => {
     if(attEng.stunTurns>0){
       pushRoundHeader(b);
       pushBattleLog(b, att.heroName+' оглушён, пропускает ход', 'hit');
-      attEng.stunTurns = Math.max(0, attEng.stunTurns-1);
+      battle.consumeStunSkip(attEng);
       fromEngine(att, attEng); fromEngine(def, defEng);
       b.actionsInRound++;
       if(b.actionsInRound>=2){ b.actionsInRound=0; doPvpEndRound(b); b.round++; pushRoundHeader(b); }
@@ -659,7 +664,7 @@ app.post('/api/pvp/skill', (req, res) => {
     var tmpLog = [];
     tmp.log = tmpLog;
     var resSkill = null;
-    try{ resSkill = battle.executeSkill(tmp, attEng, defEng, idx, skillInfos); }catch(e){ resSkill = {ok:false, error: String(e&&e.message||e)}; }
+    try{ resSkill = battle.executeSkill(tmp, attEng, defEng, action, skillInfos); }catch(e){ resSkill = {ok:false, error: String(e&&e.message||e)}; }
     if(!resSkill || !resSkill.ok){
       return res.json({ok:false, error: (resSkill&&resSkill.error)||'Ошибка скила'});
     }

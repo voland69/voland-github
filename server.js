@@ -2,7 +2,14 @@
 // Один мозг на сервере. Страницы только показывают и шлют действия.
 // Хранит пользователей, сейвы, гильдии, пвп-лобби и бои.
 // День входа считает только центр, при каждом сохранении. Страницы сами дни не считают.
+// Статы героя, боец, скиллы, реген HP и маны считает только центр, в хелперах battleCalcForActive,
+// battleGetHeroCalc, battleMakePlayerFighter, battleGetHeroSkills, battleApplyRegen, battleHeroView.
+// Страницы сами статы не считают и предметы сами не подключают: они берут готовое из центра.
+// Каталог предметов подключает только центр, один раз. В бой 8-й страницы предметы передаёт центр.
 // Страница 12 мастерская тоже на сервере, страница только показывает и шлет номер предмета.
+// Страница 15 события тоже на сервере, страница только показывает расписание и шлет номер события.
+// Страница 16 башня тоже на сервере, страница только показывает вестибюль и бой и шлет действие.
+// Страница 19 карта мира тоже на сервере. Список всех гильдий для выплат золота за штаты даёт только центр, хелпер battleGetGuilds.
 // Внешний вид не меняем, меняем только то, кто считает.
 
 const express = require('express');
@@ -11,6 +18,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const battleEngine = require('./server/battle.js');
+const itemsModule = require('./server/items.js');
+const VOLAND_ITEMS = itemsModule.VOLAND_ITEMS || [];
 const page4 = require('./server/page4.js');
 const heroesModule = require('./server/heroes.js');
 const page3 = require('./server/page3.js');
@@ -23,23 +32,17 @@ const page11 = require('./server/page11.js');
 const page12 = require('./server/page12.js');
 const page13 = require('./server/page13.js');
 const page14 = require('./server/page14.js');
+const page15 = require('./server/page15.js');
+const page16 = require('./server/page16.js');
+const page17 = require('./server/page17.js');
+const page18 = require('./server/page18.js');
+const page19 = require('./server/page19.js');
 const censor = require('./server/censor.js');
 const progress = require('./server/progress.js');
 
 const app = express();
 app.use(cors());
 app.use(express.json({limit: '10mb'}));
-page4(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken });
-page3(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page5(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page6(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page7(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page9(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page10(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page11(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page12(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page13(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
-page14(app, { battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser });
 
 function isHeroNameTaken(wanted, excludeUsername){
   try{
@@ -160,6 +163,10 @@ function battleGetGuildForUser(username){
   }catch(e){}
   return null;
 }
+// Все гильдии одним объектом, как лежат в guilds.json. Нужен странице 19 для выплат золота членам гильдий за штаты.
+function battleGetGuilds(){
+  return loadGuilds();
+}
 function checkToken(username, token){
   if(!username) return false;
   return true;
@@ -167,6 +174,218 @@ function checkToken(username, token){
 function makeToken(){
   return crypto.randomBytes(16).toString('hex');
 }
+
+// ---------- ЦЕНТР: СТАТЫ, БОЕЦ, СКИЛЛЫ, РЕГЕН ----------
+// Всё, что раньше каждая страница считала сама, теперь считается только здесь.
+// Страница передаёт имя и активный сейв, центр сам берёт героя, гильдию и предметы.
+// Запасных выдуманных статов нет: нет героя в базе, центр возвращает null.
+const HP_REGEN_MS = 6000;
+const MANA_REGEN_MS = 20000;
+const STAMINA_REGEN_MS = 90 * 1000;
+
+function battleGetItems(){
+  return VOLAND_ITEMS;
+}
+function battleGetItem(id){
+  for(const it of VOLAND_ITEMS){
+    if(it && String(it.id) === String(id)) return it;
+  }
+  return null;
+}
+function battleCalcForActive(username, active){
+  if(!active || typeof active !== 'object') return null;
+  const heroId = active.hero || active.heroId || '';
+  if(!heroId) return null;
+  const heroData = battleEngine.HEROES ? battleEngine.HEROES[heroId] : null;
+  if(!heroData) return null;
+  const guild = battleGetGuildForUser(username);
+  const calc = battleEngine.calcStats(active, heroId, heroData, VOLAND_ITEMS, guild);
+  if(!calc || !calc.cur) return null;
+  return { username: username, active: active, guild: guild, heroId: heroId, heroData: heroData, calc: calc };
+}
+function battleGetHeroCalc(username){
+  const userData = battleGetUserData(username);
+  if(!userData) return null;
+  const active = battleGetActiveSave(userData);
+  if(!active) return null;
+  const pack = battleCalcForActive(username, active);
+  if(!pack) return null;
+  pack.userData = userData;
+  return pack;
+}
+function battleGetSkillInfos(heroId){
+  if(!heroId) return null;
+  return battleEngine.getSkillInfo(heroId);
+}
+function battleEnsureCd(fighter){
+  if(!fighter) return null;
+  if(!fighter.cd || Array.isArray(fighter.cd)) fighter.cd = { Q:0, W:0, E:0, R:0, T:0 };
+  const keys = ['Q', 'W', 'E', 'R', 'T'];
+  for(const key of keys){
+    if(typeof fighter.cd[key] !== 'number') fighter.cd[key] = 0;
+  }
+  return fighter.cd;
+}
+// Готовый список Q, W, E, R, T для вида. Без бойца это список вестибюля, КД 0, всё доступно.
+// С бойцом центр сам считает КД и canUse по мане, HP и стану. opts.disabled - всё выключено, КД 0.
+function battleGetHeroSkills(heroId, fighter, opts){
+  opts = opts || {};
+  const infos = battleGetSkillInfos(heroId) || {};
+  if(fighter) battleEnsureCd(fighter);
+  const out = [];
+  const qCd = (fighter && !opts.disabled) ? (fighter.cd.Q || 0) : 0;
+  out.push({ key:'Q', id:'attack', name:'АТАКА', icon:'./assets/heroes/icon_attack.webp', emoji:'⚔', mana:0, cd:qCd, canUse: !opts.disabled && qCd === 0 && (!fighter || (fighter.hp > 0 && !opts.stunned)), desc:'Обычная атака', short:'', isUlt:false });
+  const keys = ['W', 'E', 'R', 'T'];
+  for(const key of keys){
+    const si = infos[key];
+    if(!si) continue;
+    const cd = (fighter && !opts.disabled) ? (fighter.cd[key] || 0) : 0;
+    const canUse = !opts.disabled && cd === 0 && (!fighter || (si.mana !== null && fighter.mana >= si.mana && fighter.hp > 0 && !opts.stunned));
+    out.push({ key:key, id:key, name:si.name, icon:(si.icons && si.icons[0]) || '', emoji:si.emoji || '✨', mana:si.mana, cd:cd, canUse:canUse, desc:si.desc || '', short:si.short || '', isUlt:(key === 'T') });
+  }
+  return out;
+}
+function battleRegenValue(active, maxVal, curField, lastField, regenMs){
+  const now = Date.now();
+  const cur = active[curField];
+  const last = active[lastField];
+  if(typeof cur !== 'number' || typeof last !== 'number'){
+    return { value: maxVal, last: now, changed: false };
+  }
+  let elapsed = now - last;
+  if(elapsed < 0) elapsed = 0;
+  const regen = Math.floor(elapsed / regenMs);
+  if(regen > 0 && cur < maxVal){
+    const nv = Math.min(maxVal, cur + regen);
+    let nl = last + regen * regenMs;
+    if(nv >= maxVal) nl = now;
+    return { value: nv, last: nl, changed: true };
+  }
+  return { value: Math.min(maxVal, cur), last: last, changed: false };
+}
+function battleApplyRegen(active, calc){
+  if(!active || !calc || !calc.cur) return null;
+  const maxHp = calc.cur.HP;
+  const maxMana = calc.cur.MANA;
+  const hpR = battleRegenValue(active, maxHp, 'hp_current', 'lastHPUpdate', HP_REGEN_MS);
+  const manaR = battleRegenValue(active, maxMana, 'mana_current', 'lastMANAUpdate', MANA_REGEN_MS);
+  if(hpR.changed){ active.hp_current = hpR.value; active.lastHPUpdate = hpR.last; }
+  if(manaR.changed){ active.mana_current = manaR.value; active.lastMANAUpdate = manaR.last; }
+  if(typeof active.hp_current !== 'number') active.hp_current = maxHp;
+  if(typeof active.mana_current !== 'number') active.mana_current = maxMana;
+  return { hp: hpR.value, mana: manaR.value, maxHp: maxHp, maxMana: maxMana };
+}
+
+function battleStaminaWithRegen(active, calc){
+  const guildBonus = (calc && calc.guildBonus) || {};
+  const maxStam = 100 + (guildBonus.STAM || 0);
+  const now = Date.now();
+  const cur = active.stamina;
+  const last = active.lastStaminaUpdate;
+  if(typeof cur !== 'number' || typeof last !== 'number'){
+    return { value: maxStam, max: maxStam, last: now };
+  }
+  let regenMs = STAMINA_REGEN_MS;
+  const mult = 1 + ((guildBonus.REGEN) || 0) / 100;
+  if(mult > 0) regenMs = Math.max(1000, Math.round(STAMINA_REGEN_MS / mult));
+  let elapsed = now - last;
+  if(elapsed < 0) elapsed = 0;
+  const regen = Math.floor(elapsed / regenMs);
+  if(regen > 0){
+    const nv = Math.min(maxStam, cur + regen);
+    let nl = last + regen * regenMs;
+    if(nv >= maxStam) nl = now;
+    return { value: nv, max: maxStam, last: nl };
+  }
+  return { value: cur, max: maxStam, last: last };
+}
+// Готовый боец игрока. opts.hp и opts.mana - текущие значения режима страницы,
+// если страница их не дала, центр берёт их из сейва с регеном. Статы всегда из центра.
+function battleMakePlayerFighter(username, active, opts){
+  opts = opts || {};
+  const pack = opts.pack || battleCalcForActive(username, active);
+  if(!pack) return null;
+  const calc = pack.calc;
+  const regen = (opts.applyRegen === false) ? null : battleApplyRegen(active, calc);
+  const maxHp = calc.cur.HP;
+  const maxMana = calc.cur.MANA;
+  let curHp = (opts.hp !== undefined) ? parseInt(opts.hp) : (regen ? regen.hp : parseInt(active.hp_current));
+  if(isNaN(curHp)) curHp = maxHp;
+  if(curHp < 1) curHp = 1;
+  if(curHp > maxHp) curHp = maxHp;
+  let curMana = (opts.mana !== undefined) ? parseInt(opts.mana) : (regen ? regen.mana : parseInt(active.mana_current));
+  if(isNaN(curMana)) curMana = maxMana;
+  if(curMana < 0) curMana = 0;
+  if(curMana > maxMana) curMana = maxMana;
+  const fighter = battleEngine.makeFighter({
+    hero: pack.heroId, name: active.name || pack.heroData.n || username,
+    baseDmg: calc.cur.DMG, baseDef: calc.cur.DEF, baseCrit: calc.cur.CRIT,
+    baseDodge: calc.cur.DODGE, baseParry: calc.cur.PARRY,
+    maxHp: maxHp, hp: curHp, maxMana: maxMana, mana: curMana
+  });
+  battleEnsureCd(fighter);
+  return fighter;
+}
+// Готовый боец моба или босса. Цифры босса даёт режим страницы, собирает бойца центр.
+function battleMakeMobFighter(opts){
+  opts = opts || {};
+  const fighter = battleEngine.makeFighter({
+    hero: opts.hero || 'mob', isMob: true, name: opts.name || '',
+    baseDmg: opts.dmg || 0, baseDef: opts.def || 0,
+    baseCrit: opts.crit || 0, baseDodge: opts.dodge || 0, baseParry: opts.parry || 0,
+    maxHp: opts.hp, hp: opts.hp, maxMana: 0, mana: 0
+  });
+  battleEnsureCd(fighter);
+  return fighter;
+}
+// Готовый герой для вида: имя, картинка, HP, мана, уровень и скиллы. Страница только показывает.
+function battleHeroView(username, active, fighter, opts){
+  const pack = battleCalcForActive(username, active);
+  if(!pack) return { name: (active && active.name) || username, heroId: (active && (active.hero || active.heroId)) || '', img: '', hp: 0, maxHp: 0, hpPct: 0, mana: 0, maxMana: 0, manaPct: 0, level: 1, skills: [], skillInfos: {} };
+  const regen = battleApplyRegen(active, pack.calc);
+  const maxHp = regen.maxHp;
+  const maxMana = regen.maxMana;
+  let curHp = fighter ? fighter.hp : regen.hp;
+  let curMana = fighter ? fighter.mana : regen.mana;
+  if(curHp < 1) curHp = 1;
+  if(curHp > maxHp && !fighter) curHp = maxHp;
+  if(curMana < 0) curMana = 0;
+  if(curMana > maxMana && !fighter) curMana = maxMana;
+  return {
+    name: active.name || username, heroId: pack.heroId, img: pack.heroData.img || '',
+    hp: curHp, maxHp: fighter ? fighter.maxHp : maxHp,
+    hpPct: (fighter ? fighter.maxHp : maxHp) ? Math.round(curHp / (fighter ? fighter.maxHp : maxHp) * 100) : 0,
+    mana: curMana, maxMana: fighter ? fighter.maxMana : maxMana,
+    manaPct: (fighter ? fighter.maxMana : maxMana) ? Math.round(curMana / (fighter ? fighter.maxMana : maxMana) * 100) : 0,
+    level: pack.calc.lvl || 1,
+    skills: battleGetHeroSkills(pack.heroId, fighter || null, opts),
+    skillInfos: battleGetSkillInfos(pack.heroId) || {}
+  };
+}
+
+// Один набор хелперов центра для всех страниц. Страницы ничего сами не считают.
+const pageHelpers = {
+  battleGetUserData, battleGetActiveSave, battleSaveUserData, checkToken, battleGetGuildForUser, battleGetGuilds,
+  battleGetItems, battleGetItem, battleCalcForActive, battleGetHeroCalc,
+  battleGetSkillInfos, battleGetHeroSkills, battleEnsureCd,
+  battleRegenValue, battleApplyRegen, battleStaminaWithRegen, battleMakePlayerFighter, battleMakeMobFighter, battleHeroView
+};
+page4(app, pageHelpers);
+page3(app, pageHelpers);
+page5(app, pageHelpers);
+page6(app, pageHelpers);
+page7(app, pageHelpers);
+page9(app, pageHelpers);
+page10(app, pageHelpers);
+page11(app, pageHelpers);
+page12(app, pageHelpers);
+page13(app, pageHelpers);
+page14(app, pageHelpers);
+page15(app, pageHelpers);
+page16(app, pageHelpers);
+page17(app, pageHelpers);
+page18(app, pageHelpers);
+page19(app, pageHelpers);
 
 const battles = new Map();
 const pvpPending = [];
@@ -416,7 +635,8 @@ app.post('/api/battle/start', (req, res)=>{
     if(!activeSave) return res.json({ok:false, error:'Нет активного сейва'});
     if(!activeSave.hero) return res.json({ok:false, error:'Нет героя в сейве'});
     const guild = battleGetGuildForUser(username);
-    const r = battleEngine.startBattle({username, save: activeSave, guild: guild, items: null, loc: loc||1, stage: stage||1});
+    // Предметы в бой передаёт только центр. Раньше предметы сюда не передавались, и шмот в бою 8-й страницы не считался.
+    const r = battleEngine.startBattle({username, save: activeSave, guild: guild, items: VOLAND_ITEMS, loc: loc||1, stage: stage||1});
     if(!r.ok) return res.json({ok:false, error: r.error});
     battles.set(username, r.battle);
     battleSaveUserData(username, userData);

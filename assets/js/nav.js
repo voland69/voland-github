@@ -1,4 +1,4 @@
-// VOLAND NAV - единый навбар для page3-page14. Канон, копий разметки в страницах нет.
+// VOLAND NAV - единый навбар для page3-page15. Канон, копий разметки в страницах нет.
 // page7 и page8 подсвечивают BATTLE (page6), как было в оригинальной разметке.
 (function(){
   var ITEMS = [
@@ -11,7 +11,8 @@
     {page:'page11', href:'./page11.html', img:'./assets/ui/nav/pvp.webp', label:'PVP'},
     {page:'page12', href:'./page12.html', img:'./assets/ui/nav/workshop.webp', label:'WORKSHOP'},
     {page:'page13', href:'./page13.html', img:'./assets/ui/nav/pass.webp', label:'PASS'},
-    {page:'page14', href:'./page14.html', img:'./assets/ui/nav/guilds.webp', label:'GUILD'}
+    {page:'page14', href:'./page14.html', img:'./assets/ui/nav/guilds.webp', label:'GUILD'},
+    {page:'page15', href:'./page15.html', img:'./assets/ui/nav/events.webp', label:'EVENTS'}
   ];
   function getUser(){
     try{

@@ -21,6 +21,8 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .guild-header{display:flex;gap:14px;align-items:center;padding:12px 16px;background:rgba(38,48,60,.85);border-bottom:1px solid #2a3a4a}
 .guild-emblem{width:64px;height:64px;min-width:64px;border-radius:12px;background:transparent;border:1px solid #e6d5a0;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .guild-emblem img{width:100%;height:100%;object-fit:cover}
+/* ДОБАВКА — ГЕРБ, только это. Иконку не трогаем. */
+.guild-gerb{width:64px;height:64px;min-width:64px;border-radius:8px 8px 18px 18px;background:#d3d8de;border:2px solid #e6d5a0;flex:none}
 .guild-meta{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 .guild-name{font:900 20px 'Cinzel Decorative',serif;color:#e6d5a0;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .guild-line2{display:flex;gap:10px;flex-wrap:wrap;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#8a9aaa}
@@ -129,6 +131,9 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .log{font:700 9px 'JetBrains Mono',monospace;min-height:16px;text-align:center}
 .log.ok{color:#3ad080}
 .log.err{color:#e05050}
+/* ДОБАВКА — окошко герба в создании, только это */
+.gerb-block{border:1px solid #2a3a4a;border-radius:10px;padding:12px;background:rgba(0,0,0,.18);display:flex;flex-direction:column;gap:10px}
+.gerb-preview{width:52px;height:60px;flex:none;border:2px solid #e6d5a0;border-radius:8px 8px 18px 18px;background:#c0392b}
 @media(max-width:1100px){.chat.global{display:none}.m-row{grid-template-columns:32px 1fr 72px 72px 72px 28px}.hall-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:1100px){.top-boxes-header{flex-wrap:wrap}.top-box.mini{min-width:100px}}
 @media(max-width:800px){.main-row{flex-direction:column;overflow:auto}.big-window{flex:none}.chat{flex:none;min-height:280px}.guild-header{flex-wrap:wrap}.top-boxes-header{width:100%}.top-box.mini{flex:1 1 45%}}
@@ -149,9 +154,6 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <script src="./assets/js/lang.js"></script>
 <script src="./assets/js/config.js"></script>
 <script>
-// Страница 14 тонкий клиент. Вся логика на сервере в page14.js.
-// Страница только показывает готовое и шлет действие.
-// Внешний вид не меняем, меняем только то, кто считает.
 function getUsername(){
   try{
     var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
@@ -192,6 +194,27 @@ function getLang(){
 var serverState = null;
 var selectedEmblemIdx = 0;
 var activeView = 'members';
+// ДОБАВКА — герб, только функции герба, остальное не трогаем
+function gerbGet(){
+  var p = document.querySelector('input[name="gerbPattern"]:checked');
+  return { pattern: p ? p.value : 'solid', color1: (document.getElementById('gerbColor1')||{}).value || '#c0392b', color2: (document.getElementById('gerbColor2')||{}).value || '#f2d060' };
+}
+function gerbCSS(st){
+  if(!st) return '#d3d8de';
+  if(st.pattern === 'stripes') return 'repeating-linear-gradient(45deg,'+st.color1+' 0 8px,'+st.color2+' 8px 16px)';
+  if(st.pattern === 'chess') return 'conic-gradient('+st.color1+' 0 25%, '+st.color2+' 0 50%, '+st.color1+' 0 75%, '+st.color2+' 0)';
+  return st.color1;
+}
+function gerbUpdate(){
+  var st = gerbGet();
+  var el = document.getElementById('gerbPreview'); if(el) el.style.background = gerbCSS(st);
+  var w2 = document.getElementById('gerbColor2Wrap'); if(w2) w2.style.opacity = (st.pattern === 'solid' ? '0.45' : '1');
+}
+function gerbFromGuild(g){
+  if(!g) return { pattern:'solid', color1:'#d3d8de', color2:'#d3d8de' };
+  if(g.style && g.style.pattern) return { pattern:g.style.pattern, color1:g.style.color1||'#d3d8de', color2:g.style.color2||g.style.color1||'#d3d8de' };
+  return { pattern:g.pattern||'solid', color1:g.color1||g.color||'#d3d8de', color2:g.color2||g.color1||g.color||'#d3d8de' };
+}
 async function loadFromServer(){
   var url = '/api/page14?user=' + encodeURIComponent(USERNAME) + '&token=' + encodeURIComponent(TOKEN);
   var res = await fetch(url, { method: 'GET', headers: { 'Content-Type': 'application/json' } });
@@ -239,7 +262,8 @@ async function createGuild(){
     var desc = (document.getElementById('guildDesc').value || '').trim();
     if(name.length < 3){ showLog('createLog', txtRu('Название от 3 символов','Name min 3 chars'), 'err'); return; }
     if(tag.length < 2 || tag.length > 4){ showLog('createLog', txtRu('Тег 2-4 буквы','Tag 2-4 letters'), 'err'); return; }
-    var d = await callPage14('/api/page14/create', { name: name, tag: tag, desc: desc, emblemIdx: selectedEmblemIdx });
+    var gs = gerbGet();
+    var d = await callPage14('/api/page14/create', { name: name, tag: tag, desc: desc, emblemIdx: selectedEmblemIdx, pattern: gs.pattern, color1: gs.color1, color2: gs.color2 });
     if(!d || !d.ok){ showLog('createLog', (d && d.error) || 'error', 'err'); return; }
     refreshTop();
     render();
@@ -413,7 +437,10 @@ function render(){
     } else {
       listHtml = '<div style="margin-top:16px;font:400 8px JetBrains Mono,monospace;color:#8a9aaa;text-align:center">' + txtRu('Пока нет гильдий, создай первую','No guilds yet, create the first') + '</div>';
     }
-    el.innerHTML = '<div style="flex:1;display:flex;overflow:auto;padding:20px"><div class="card"><div class="card-title">' + txtRu('СОЗДАТЬ ГИЛЬДИЮ','CREATE GUILD') + '</div><div style="font:400 9px JetBrains Mono,monospace;color:#8a9aaa;text-align:center;line-height:1.6">' + txtRu('Пока ты один. Создай гильдию, друзья увидят ее в списке и вступят.','You are alone for now. Create a guild, friends will see it in the list and join.') + '</div><input class="input" id="guildName" placeholder="' + txtRu('Название гильдии','Guild name') + '" maxlength="24"><input class="input" id="guildTag" placeholder="' + txtRu('Тег 2-4 буквы, напр. VLND','Tag 2-4 letters, e.g. VLND') + '" maxlength="4" style="text-transform:uppercase"><div class="emblem-grid">' + emblems.map(function(e, i){ return '<div class="emblem-opt ' + (i === 0 ? 'selected' : '') + '" onclick="selectEmblem(' + i + ')"><img src="' + e + '" onerror="this.style.display=\'none\'"></div>'; }).join('') + '</div><input class="input" id="guildDesc" placeholder="' + txtRu('Описание (необязательно)','Description (optional)') + '" maxlength="80"><div class="btn primary" onclick="createGuild()">' + txtRu('СОЗДАТЬ ГИЛЬДИЮ • ','CREATE GUILD • ') + createCost + 'g</div><div class="log" id="createLog"></div>' + listHtml + '</div></div>';
+    // ДОБАВКА — одно окошко герба в создании, вставлено после иконок, перед Описанием. Остальное как было.
+    var gerbBlock = '<div class="gerb-block"><div style="font:800 10px JetBrains Mono,monospace;letter-spacing:.14em;color:#e6d5a0">ГЕРБ ГИЛЬДИИ</div><div style="font:700 10px JetBrains Mono,monospace;color:#8a9aaa;line-height:1.5">Этим узором и цветом будут закрашиваться захваченные территории на карте мира.</div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="gerbPreview" class="gerb-preview"></div><div style="flex:1;min-width:200px"><div style="display:flex;gap:8px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;font:700 10px JetBrains Mono,monospace;color:#d8d2b8;cursor:pointer"><input type="radio" name="gerbPattern" value="solid" checked onchange="gerbUpdate()"> 1 ТОН</label><label style="display:flex;gap:6px;align-items:center;font:700 10px JetBrains Mono,monospace;color:#d8d2b8;cursor:pointer"><input type="radio" name="gerbPattern" value="stripes" onchange="gerbUpdate()"> ПОЛОСКА • 2 ЦВЕТА</label><label style="display:flex;gap:6px;align-items:center;font:700 10px JetBrains Mono,monospace;color:#d8d2b8;cursor:pointer"><input type="radio" name="gerbPattern" value="chess" onchange="gerbUpdate()"> ШАХМАТЫ • 2 ЦВЕТА</label></div><div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap"><label style="display:flex;gap:8px;align-items:center;font:700 10px JetBrains Mono,monospace;color:#d8d2b8">ЦВЕТ 1 <input type="color" id="gerbColor1" value="#c0392b" oninput="gerbUpdate()" style="width:36px;height:32px;border:none;background:none;cursor:pointer;padding:0"></label><label id="gerbColor2Wrap" style="display:flex;gap:8px;align-items:center;font:700 10px JetBrains Mono,monospace;color:#d8d2b8;opacity:.45">ЦВЕТ 2 <input type="color" id="gerbColor2" value="#f2d060" oninput="gerbUpdate()" style="width:36px;height:32px;border:none;background:none;cursor:pointer;padding:0"></label></div></div></div></div>';
+    el.innerHTML = '<div style="flex:1;display:flex;overflow:auto;padding:20px"><div class="card"><div class="card-title">' + txtRu('СОЗДАТЬ ГИЛЬДИЮ','CREATE GUILD') + '</div><div style="font:400 9px JetBrains Mono,monospace;color:#8a9aaa;text-align:center;line-height:1.6">' + txtRu('Пока ты один. Создай гильдию, друзья увидят ее в списке и вступят.','You are alone for now. Create a guild, friends will see it in the list and join.') + '</div><input class="input" id="guildName" placeholder="' + txtRu('Название гильдии','Guild name') + '" maxlength="24"><input class="input" id="guildTag" placeholder="' + txtRu('Тег 2-4 буквы, напр. VLND','Tag 2-4 letters, e.g. VLND') + '" maxlength="4" style="text-transform:uppercase"><div class="emblem-grid">' + emblems.map(function(e, i){ return '<div class="emblem-opt ' + (i === 0 ? 'selected' : '') + '" onclick="selectEmblem(' + i + ')"><img src="' + e + '" onerror="this.style.display=\'none\'"></div>'; }).join('') + '</div>' + gerbBlock + '<input class="input" id="guildDesc" placeholder="' + txtRu('Описание (необязательно)','Description (optional)') + '" maxlength="80"><div class="btn primary" onclick="createGuild()">' + txtRu('СОЗДАТЬ ГИЛЬДИЮ • ','CREATE GUILD • ') + createCost + 'g</div><div class="log" id="createLog"></div>' + listHtml + '</div></div>';
+    gerbUpdate();
     return;
   }
   var xp = g.xp || 0;
@@ -430,7 +457,9 @@ function render(){
   else if(activeView === 'upgrades'){ bigHead = '<span>' + txtRu('УЛУЧШЕНИЯ','UPGRADES') + '</span><span>' + txtRu('ОЧКИ: ','POINTS: ') + (g.points || 0) + ' • ' + upDone + '/60</span>'; bigBody = renderUpgrades(g); }
   else if(activeView === 'bank'){ bigHead = '<span>' + txtRu('БАНК','BANK') + '</span><span>' + treasury + 'g</span>'; bigBody = renderBank(g); }
   else { bigHead = '<span>' + txtRu('ОНЛАЙН','ONLINE') + '</span><span>' + (g.members || []).length + ' ' + txtRu('ОНЛАЙН','ONLINE') + '</span>'; bigBody = renderOnline(g); }
-  el.innerHTML = '<div class="guild-header"><div class="guild-emblem"><img src="' + (g.emblem || (serverState.emblems && serverState.emblems[0])) + '" onerror="this.style.display=\'none\'"></div><div class="guild-meta"><div class="guild-name">' + (g.name || '').toUpperCase() + '</div><div class="guild-line2"><span class="guild-tag"><span class="bracket">[</span><span class="tag-name">' + g.tag + '</span><span class="bracket">]</span></span><span>LVL <b>' + (g.level || 1) + '</b></span><span>' + txtRu('УЧАСТНИКИ: ','MEMBERS: ') + '<b>' + (g.members || []).length + '/' + slots + '</b></span><span>' + txtRu('СОЗДАНА ','CREATED ') + (g.createdStr || '') + '</span></div><div class="guild-desc">' + (g.desc || '') + '</div></div>' + topBoxesHTML(g) + '<div class="header-actions"><div class="btn sm danger" onclick="leaveGuild()">' + txtRu('ПОКИНУТЬ','LEAVE') + '</div></div></div><div class="bars"><div class="bar-box"><div class="bar-label"><span>XP • ' + txtRu('ОПЫТ ГИЛЬДИИ','GUILD XP') + '</span><b>' + xp + ' / ' + xpNeed + ' • ' + xpPct + '%</b></div><div class="bar-track"><div class="bar-fill xp" style="width:' + xpPct + '%"></div></div></div><div class="bar-box"><div class="bar-label"><span>GOLD • ' + txtRu('КАЗНА','TREASURY') + '</span><b>' + treasury + 'g / ' + goldGoal + 'g • ' + goldPct + '%</b></div><div class="bar-track"><div class="bar-fill" style="width:' + goldPct + '%"></div></div></div></div><div class="main-row"><div class="big-window"><div class="big-head">' + bigHead + '</div><div class="big-body">' + bigBody + '</div></div><div class="chat"><div class="chat-head"><span>' + txtRu('ЧАТ ГИЛЬДИИ','GUILD CHAT') + '</span><span class="chat-status">' + txtRu('ОНЛАЙН','ONLINE') + '</span></div><div class="chat-body">' + chats.guild + '</div><div class="chat-input"><input id="guildChatInput" placeholder="' + txtRu('Написать в гильдию...','Write to guild...') + '" onkeydown="if(event.key===\'Enter\') sendChat(\'guild\',\'guildChatInput\')"><div class="btn primary sm" onclick="sendChat(\'guild\',\'guildChatInput\')">' + txtRu('ОТПРАВИТЬ','SEND') + '</div></div></div><div class="chat global"><div class="chat-head"><span>' + txtRu('ОБЩИЙ ЧАТ','GLOBAL CHAT') + '</span><span class="chat-status soon">SOON</span></div><div class="chat-body">' + chats.global + '</div><div class="chat-input"><input id="globalChatInput" placeholder="' + txtRu('Общий чат, СКОРО...','Global chat, SOON...') + '" onkeydown="if(event.key===\'Enter\') sendChat(\'global\',\'globalChatInput\')"><div class="btn sm" onclick="sendChat(\'global\',\'globalChatInput\')">' + txtRu('ОТПРАВИТЬ','SEND') + '</div></div></div></div>';
+  // ДОБАВКА — в шапке и иконка, и герб. Иконку не убираем. Герб рядом, там где был красный кружок.
+  el.innerHTML = '<div class="guild-header"><div class="guild-emblem"><img src="' + (g.emblem || (serverState.emblems && serverState.emblems[0])) + '" onerror="this.style.display=\'none\'"></div><div class="guild-gerb" id="guildGerbTop" title="Герб гильдии"></div><div class="guild-meta"><div class="guild-name">' + (g.name || '').toUpperCase() + '</div><div class="guild-line2"><span class="guild-tag"><span class="bracket">[</span><span class="tag-name">' + g.tag + '</span><span class="bracket">]</span></span><span>LVL <b>' + (g.level || 1) + '</b></span><span>' + txtRu('УЧАСТНИКИ: ','MEMBERS: ') + '<b>' + (g.members || []).length + '/' + slots + '</b></span><span>' + txtRu('СОЗДАНА ','CREATED ') + (g.createdStr || '') + '</span></div><div class="guild-desc">' + (g.desc || '') + '</div></div>' + topBoxesHTML(g) + '<div class="header-actions"><div class="btn sm danger" onclick="leaveGuild()">' + txtRu('ПОКИНУТЬ','LEAVE') + '</div></div></div><div class="bars"><div class="bar-box"><div class="bar-label"><span>XP • ' + txtRu('ОПЫТ ГИЛЬДИИ','GUILD XP') + '</span><b>' + xp + ' / ' + xpNeed + ' • ' + xpPct + '%</b></div><div class="bar-track"><div class="bar-fill xp" style="width:' + xpPct + '%"></div></div></div><div class="bar-box"><div class="bar-label"><span>GOLD • ' + txtRu('КАЗНА','TREASURY') + '</span><b>' + treasury + 'g / ' + goldGoal + 'g • ' + goldPct + '%</b></div><div class="bar-track"><div class="bar-fill" style="width:' + goldPct + '%"></div></div></div></div><div class="main-row"><div class="big-window"><div class="big-head">' + bigHead + '</div><div class="big-body">' + bigBody + '</div></div><div class="chat"><div class="chat-head"><span>' + txtRu('ЧАТ ГИЛЬДИИ','GUILD CHAT') + '</span><span class="chat-status">' + txtRu('ОНЛАЙН','ONLINE') + '</span></div><div class="chat-body">' + chats.guild + '</div><div class="chat-input"><input id="guildChatInput" placeholder="' + txtRu('Написать в гильдию...','Write to guild...') + '" onkeydown="if(event.key===\'Enter\') sendChat(\'guild\',\'guildChatInput\')"><div class="btn primary sm" onclick="sendChat(\'guild\',\'guildChatInput\')">' + txtRu('ОТПРАВИТЬ','SEND') + '</div></div></div><div class="chat global"><div class="chat-head"><span>' + txtRu('ОБЩИЙ ЧАТ','GLOBAL CHAT') + '</span><span class="chat-status soon">SOON</span></div><div class="chat-body">' + chats.global + '</div><div class="chat-input"><input id="globalChatInput" placeholder="' + txtRu('Общий чат, СКОРО...','Global chat, SOON...') + '" onkeydown="if(event.key===\'Enter\') sendChat(\'global\',\'globalChatInput\')"><div class="btn sm" onclick="sendChat(\'global\',\'globalChatInput\')">' + txtRu('ОТПРАВИТЬ','SEND') + '</div></div></div></div>';
+  var gerbTop = document.getElementById('guildGerbTop'); if(gerbTop) gerbTop.style.background = gerbCSS(gerbFromGuild(g));
 }
 (async function(){
   try{

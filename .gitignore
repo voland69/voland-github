@@ -1,0 +1,6 @@
+node_modules/
+data/
+data_backup_*/
+server_backup_*/
+server.log
+.env

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ВОЛАНД - СОБЫТИЯ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/nav.css">
+<style>
+.wrap{display:flex !important;position:fixed !important;inset:0 !important}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0}
+.bg img{width:100%;height:100%;object-fit:cover}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(16,22,30,.22);min-width:0}
+.top-bar{height:48px;background:rgba(18,24,33,.85);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0}
+.top-res{display:flex;gap:12px;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa}
+.top-res span{color:#d0b040}
+.events-wrap{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.events-log{font:700 9px 'JetBrains Mono',monospace;min-height:16px;text-align:center;color:#e6d5a0}
+.events-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.event-wrap{display:flex;flex-direction:column;gap:6px}
+.event-top-out{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.45);border:1px solid rgba(230,213,160,.25);border-radius:8px;padding:7px 9px}
+.event-days{font:700 8px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#e6d5a0}
+.event-days.empty{opacity:0}
+.event-status{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.12em;padding:4px 6px;border-radius:5px;border:1px solid}
+.event-status.active{color:#3ad080;border-color:#3ad080;background:rgba(0,0,0,.4)}
+.event-status.waiting{color:#e6d5a0;border-color:#e6d5a0;background:rgba(0,0,0,.4)}
+.event-status.soon{color:#8a9aaa;border-color:#5a6a7a;background:rgba(0,0,0,.4)}
+.event-card{position:relative;height:236px;border:1px solid #2a3a4a;border-radius:12px;overflow:hidden;cursor:pointer;background:#1a242f;display:flex;flex-direction:column;transition:.15s}
+.event-card:hover{border-color:#e6d5a0;transform:translateY(-1px)}
+.event-card.soon{cursor:not-allowed;opacity:.8}
+.event-card.soon:hover{border-color:#2a3a4a;transform:none}
+.event-bg{position:absolute;inset:0}
+.event-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.event-bg.soon-bg{background:repeating-linear-gradient(135deg,#1a242f,#1a242f 12px,#141c24 12px,#141c24 24px)}
+.event-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,0) 32%,rgba(0,0,0,0) 68%,rgba(0,0,0,.72) 100%)}
+.event-title-top{position:relative;z-index:2;text-align:center;padding:12px 10px 0;font:900 22px 'Cinzel Decorative',serif;letter-spacing:.08em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,1),0 0 2px rgba(0,0,0,1);line-height:1.1}
+.event-title-top.soon{color:#8a9aaa}
+.event-type-bottom{position:relative;z-index:2;margin-top:auto;text-align:center;padding:0 10px 12px}
+.event-type{display:inline-block;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#e6d5a0;background:rgba(0,0,0,.62);border:1px solid rgba(230,213,160,.4);border-radius:20px;padding:6px 11px}
+.event-type.guild{color:#6ab0ff;border-color:rgba(106,176,255,.55)}
+.event-type.soon{color:#8a9aaa;border-color:#5a6a7a}
+.event-bottom-out{text-align:center;background:rgba(0,0,0,.45);border:1px solid rgba(230,213,160,.18);border-radius:8px;padding:8px 10px}
+.event-count-label{font:700 7px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#8a9aaa}
+.event-count{font:800 16px 'JetBrains Mono',monospace;color:#e6d5a0;margin-top:3px}
+.event-count.active{color:#3ad080}
+.right{width:200px;min-width:200px;flex:0 0 200px;background:rgba(14,20,26,1);border-left:1px solid rgba(30,42,50,.5);display:flex;flex-direction:column;margin-top:48px;height:calc(100% - 48px)}
+.chat-header{padding:12px;border-bottom:1px solid #1e2a32;display:flex;align-items:center;gap:8px;background:#141c24;justify-content:space-between}
+.chat-title{font-size:9px;letter-spacing:.2em;color:#6a7a8a;font-family:'JetBrains Mono',monospace}
+.chat-body{flex:1;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.chat-msg{font:400 9px 'JetBrains Mono',monospace;line-height:1.5;color:#d8d2b8;background:#1a242f;border-radius:8px;padding:7px 9px}
+.chat-input{padding:8px;border-top:1px solid #1e2a32;display:flex;gap:6px;background:#12181e}
+.chat-input input{flex:1;background:#0a0e14;border:1px solid #1e2a32;border-radius:6px;padding:8px;font-size:11px;color:#d8d2b8}
+.chat-input button{width:32px;background:#e6d5a0;border:none;border-radius:6px;cursor:pointer;font-weight:800}
+@media(max-width:1100px){.events-grid{grid-template-columns:repeat(2,1fr)}.right{display:none}}
+@media(max-width:600px){.events-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bg"><img src="./assets/heroes/bg-battlefield.webp" onerror="this.style.display='none'"></div>
+<div class="wrap">
+<div class="left-nav" id="voland-nav"></div>
+<div class="center">
+<div class="top-bar">
+<div class="top-title" id="pageTitle">СОБЫТИЯ</div>
+<div class="top-res"><div><span id="goldLabel">ЗОЛОТО:</span> <span id="goldDisplay">0</span></div></div>
+</div>
+<div class="events-wrap">
+<div class="events-log" id="eventsLog"></div>
+<div class="events-grid" id="eventsGrid"></div>
+</div>
+</div>
+<div class="right">
+<div class="chat-header"><span class="chat-title" id="chatTitle">ОБЩИЙ ЧАТ</span></div>
+<div class="chat-body" id="chatBody"></div>
+<div class="chat-input"><input id="globalChatInput" placeholder="Написать сообщение..."><button id="globalChatSend">></button></div>
+</div>
+</div>
+<script src="./assets/js/lang.js"></script>
+<script src="./assets/js/config.js"></script>
+<script>
+// Страница 15, версия 6.
+// Только показывает готовое от сервера и шлет номер события.
+// Настоящий общий чат, без заглушки. Чат берёт сообщения с главного сервера и шлет туда же.
+// Кнопка языка всей игры в навигации, страница слушает язык через общий файл языка.
+// Башня — страница 16. Башня гильдии — страница 17.
+// Мировой босс будет страницей 18, карта мира — страницей 19.
+// Имя только из адреса страницы, местное хранилище не используется.
+// Отсчёт показывает готовую строку от сервера, в браузере отсчёт не считается.
+function getUsername(){
+  try{
+    var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
+    if(u) return u;
+  }catch(e){}
+  return '';
+}
+function getToken(){
+  try{
+    var t = new URLSearchParams(window.location.search).get('token') || '';
+    if(t) return t;
+  }catch(e){}
+  return '';
+}
+var USERNAME = getUsername();
+var TOKEN = getToken();
+if(!USERNAME){
+  window.location.href = './index.html';
+}
+function txtRu(ru, en){
+  try{ if(typeof volandT === 'function') return volandT(ru, en); }catch(e){}
+  return ru;
+}
+function getLang(){
+  try{ if(typeof volandGetLang === 'function') return volandGetLang(); }catch(e){}
+  return 'ru';
+}
+var serverState = null;
+var chatMessages = [];
+function render(){
+  if(!serverState) return;
+  var isRu = getLang() !== 'en';
+  document.getElementById('pageTitle').textContent = txtRu('СОБЫТИЯ', 'EVENTS');
+  document.getElementById('goldLabel').textContent = txtRu('ЗОЛОТО:', 'GOLD:');
+  document.getElementById('chatTitle').textContent = txtRu('ОБЩИЙ ЧАТ', 'GLOBAL CHAT');
+  var chatInput = document.getElementById('globalChatInput');
+  if(chatInput) chatInput.placeholder = txtRu('Написать сообщение...', 'Write a message...');
+  try{ document.getElementById('goldDisplay').textContent = serverState.gold || 0; }catch(e){}
+  var grid = document.getElementById('eventsGrid');
+  var events = serverState.events || [];
+  var html = '';
+  for(var i=0;i<events.length;i++){
+    var ev = events[i];
+    var soonFlag = ev.soon;
+    var daysStr = '';
+    var daysArr = isRu ? (ev.daysShortRu || []) : (ev.daysShortEn || []);
+    if(daysArr && daysArr.length) daysStr = daysArr.join(' • ');
+    var typeStr = '';
+    if(soonFlag) typeStr = txtRu('СКОРО', 'SOON');
+    else typeStr = isRu ? ev.typeRu : ev.typeEn;
+    var typeClass = soonFlag ? ' soon' : (ev.type === 'guild' ? ' guild' : '');
+    var statusClass = soonFlag ? 'soon' : (ev.status === 'active' ? 'active' : 'waiting');
+    var statusStr = soonFlag ? txtRu('СКОРО', 'SOON') : (ev.status === 'active' ? txtRu('ИДЕТ', 'ACTIVE') : txtRu('ОЖИДАНИЕ', 'WAITING'));
+    var countLabel = '';
+    if(soonFlag) countLabel = '';
+    else if(ev.status === 'active') countLabel = txtRu('ДО КОНЦА ОСТАЛОСЬ', 'TIME LEFT');
+    else countLabel = txtRu('ДО НАЧАЛА ОСТАЛОСЬ', 'STARTS IN');
+    var countVal = soonFlag ? '—' : (ev.countdown || '—');
+    var bgHtml = '';
+    if(soonFlag){
+      bgHtml = '<div class="event-bg soon-bg"></div>';
+    } else {
+      bgHtml = '<div class="event-bg"><img src="' + ev.bg + '" onerror="this.style.display=\'none\'"></div>';
+    }
+    var titleStr = isRu ? (ev.titleRu || ev.title) : ev.title;
+    var onclick = soonFlag ? '' : ' onclick="enterEvent(\'' + ev.id + '\')"';
+    html += '<div class="event-wrap"><div class="event-top-out"><div class="event-days' + (daysStr ? '' : ' empty') + '">' + (daysStr || '—') + '</div><div class="event-status ' + statusClass + '">' + statusStr + '</div></div><div class="event-card' + (soonFlag ? ' soon' : '') + '"' + onclick + '>' + bgHtml + '<div class="event-shade"></div><div class="event-title-top' + (soonFlag ? ' soon' : '') + '">' + titleStr + '</div><div class="event-type-bottom"><span class="event-type' + typeClass + '">' + typeStr + '</span></div></div><div class="event-bottom-out"><div class="event-count-label">' + countLabel + '</div><div class="event-count' + (ev.status === 'active' ? ' active' : '') + '" data-event-id="' + ev.id + '">' + countVal + '</div></div></div>';
+  }
+  grid.innerHTML = html;
+}
+function renderChat(){
+  var body = document.getElementById('chatBody');
+  if(!body) return;
+  body.innerHTML = '';
+  for(var i=0;i<chatMessages.length;i++){
+    var m = chatMessages[i] || {};
+    var div = document.createElement('div');
+    div.className = 'chat-msg';
+    var name = m.name || m.from || '';
+    var text = m.text || m.message || '';
+    div.textContent = (name ? name + ': ' : '') + text;
+    body.appendChild(div);
+  }
+  body.scrollTop = body.scrollHeight;
+}
+async function loadChat(){
+  try{
+    var res = await fetch('/api/chat/list', { method: 'GET' });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok && Array.isArray(json.messages)){
+      chatMessages = json.messages.slice(-50);
+      renderChat();
+    }
+  }catch(e){}
+}
+async function sendChat(){
+  var input = document.getElementById('globalChatInput');
+  if(!input) return;
+  var text = (input.value || '').trim();
+  if(!text) return;
+  try{
+    var res = await fetch('/api/chat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: USERNAME, token: TOKEN, text: text }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.ok){
+      input.value = '';
+      await loadChat();
+    } else {
+      var log = document.getElementById('eventsLog');
+      if(log){ log.textContent = (json && json.error) || 'Ошибка'; log.style.color = '#e05050'; }
+    }
+  }catch(e){
+    var log2 = document.getElementById('eventsLog');
+    if(log2){ log2.textContent = 'Ошибка сервера'; log2.style.color = '#e05050'; }
+  }
+}
+async function loadFromServer(){
+  var url = '/api/page15?user=' + encodeURIComponent(USERNAME) + '&token=' + encodeURIComponent(TOKEN);
+  var res = await fetch(url, { method: 'GET', headers: { 'Content-Type': 'application/json' } });
+  var json = await res.json().catch(function(){ return {}; });
+  if(!json || !json.ok) throw new Error((json && json.error) || 'Ошибка сервера');
+  serverState = json;
+  render();
+}
+async function enterEvent(eventId){
+  var log = document.getElementById('eventsLog');
+  try{
+    var res = await fetch('/api/page15/enter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: USERNAME, token: TOKEN, eventId: eventId }) });
+    var json = await res.json().catch(function(){ return {}; });
+    if(json && json.redirect){
+      window.location.href = json.redirect;
+      return;
+    }
+    if(json && json.soon){
+      if(log) { log.textContent = txtRu('СКОРО', 'SOON'); log.style.color = '#8a9aaa'; }
+      return;
+    }
+    if(json && json.status === 'waiting'){
+      if(log) { log.textContent = txtRu('Событие еще не началось, до начала осталось ', 'Event has not started yet, starts in ') + (json.countdown || ''); log.style.color = '#e6d5a0'; }
+      return;
+    }
+    if(log) { log.textContent = (json && json.error) || 'Ошибка'; log.style.color = '#e05050'; }
+  }catch(e){
+    if(log) { log.textContent = 'Ошибка сервера'; log.style.color = '#e05050'; }
+  }
+}
+(function(){
+  var sendBtn = document.getElementById('globalChatSend');
+  if(sendBtn) sendBtn.addEventListener('click', sendChat);
+  var input = document.getElementById('globalChatInput');
+  if(input) input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); sendChat(); } });
+})();
+(async function(){
+  try{
+    await loadFromServer();
+    await loadChat();
+    setInterval(async function(){
+      try{ await loadFromServer(); }catch(e){}
+    }, 30000);
+    setInterval(async function(){
+      try{ await loadChat(); }catch(e){}
+    }, 5000);
+  }catch(e){
+    var grid = document.getElementById('eventsGrid');
+    if(grid) grid.innerHTML = '<div style="padding:20px;color:#e05050">Не удалось загрузить события с сервера</div>';
+  }
+})();
+</script>
+<script src="./assets/js/nav.js"></script>
+</body>
+</html>

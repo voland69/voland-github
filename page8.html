@@ -23,13 +23,13 @@
 <div class="skill-bar" id="skillBar"></div>
 </div>
 </div>
-<div class="modal-overlay" id="leaveModal"><div class="modal"><div style="font-size:36px">⚠️</div><div class="modal-title">ПОКИНУТЬ БОЙ??</div><div class="modal-sub">Вы хотите покинуть бой??<br>Текущие HP и мана сохранятся.</div><div class="modal-btns"><button class="btn" onclick="hideLeaveModal()">✕ НЕТ, ОСТАТЬСЯ</button><button class="btn gold" onclick="confirmLeaveBattle()">✓ ДА, ВЫЙТИ</button></div></div></div>
+<div class="modal-overlay" id="leaveModal"><div class="modal"><div style="font-size:36px">⚠</div><div class="modal-title">ПОКИНУТЬ БОЙ??</div><div class="modal-sub">Вы хотите покинуть бой??<br>Текущие HP и мана сохранятся.</div><div class="modal-btns"><button class="btn" onclick="hideLeaveModal()">✕ НЕТ, ОСТАТЬСЯ</button><button class="btn gold" onclick="confirmLeaveBattle()">✓ ДА, ВЫЙТИ</button></div></div></div>
 <div class="modal-overlay" id="victoryModal"><div class="modal"><div id="modalIcon" style="font-size:36px">🏆</div><div class="modal-title" id="modalTitle">ПОБЕДА!</div><div class="modal-sub" id="modalSub">Ты победил</div><div class="rewards" id="victoryRewards"><div class="reward"><div><img src="./assets/ui/loot/gold.webp" style="width:42px;height:42px;object-fit:contain;display:block"></div><div class="reward-val gold" id="rewGold">+0</div><div class="reward-guild" id="rewGoldGuild"></div><div class="reward-lbl">GOLD</div></div><div class="reward"><div>⭐</div><div class="reward-val xp" id="rewXp">+0</div><div class="reward-guild" id="rewXpGuild"></div><div class="reward-lbl">XP</div></div><div id="lootBoxes" style="display:contents"></div></div><div class="modal-btns"><button class="btn" id="btnAgain" onclick="volandAgain()">✕ БИТЬ СНОВА</button><button class="btn gold" onclick="let _loc=getLocStage().loc; location.href='./page7.html?user='+encodeURIComponent(getUser().username)+'&loc='+_loc">✓ <span id="btnToMobsLbl">К МОБАМ</span></button></div></div></div>
 
 <script src="./assets/js/nav.js"></script>
 <script>
 // ТОНКАЯ PAGE8. Внешность - оригинал, не тронута. Логика только на сервере.
-// Страница только показывает то, что вернул сервер, и шлёт номер кнопки.
+// Страница только показывает то, что вернул сервер, и шлёт букву кнопки Q W E R T.
 const API = '';
 function pickName(v){
   if(!v) return '';
@@ -182,7 +182,7 @@ function renderState(state){
     else iconHtml = sk.emoji || '⚔';
     b.innerHTML = '<div class="skill-icon">'+iconHtml+'</div><div class="skill-name">'+sk.name+'</div><div class="skill-cost '+(sk.mana===0?'zero':'')+'">'+sk.mana+'</div><div class="skill-key">'+sk.key+'</div>' + (sk.cd>0 ? '<div class="skill-cd">'+sk.cd+'</div>' : '');
     b.disabled = !sk.canUse || busy || state.isOver;
-    b.onclick = function(){ doAction(sk.idx); };
+    b.onclick = function(){ doAction(sk.key); };
     bar.appendChild(b);
   });
   // Модалка победы/поражения
@@ -270,13 +270,14 @@ async function startBattle(){
     renderState(data.state);
   }catch(e){ document.getElementById('logZone').textContent = 'Ошибка сети: ' + e.message; }
 }
-async function doAction(idx){
+async function doAction(key){
   if(busy) return;
+  if(['Q','W','E','R','T'].indexOf(key)===-1) return;
   const {username, token} = getUser();
   busy = true;
   document.querySelectorAll('.skill-btn').forEach(function(b){ b.disabled = true; });
   try{
-    const res = await fetch(API + '/api/battle/action', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username, token, action: idx})});
+    const res = await fetch(API + '/api/battle/action', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username, token, action: key})});
     const data = await res.json();
     if(data.state) renderState(data.state);
     if(!data.ok && !data.state){ document.getElementById('logZone').textContent = 'Ошибка: ' + (data.error||''); }
@@ -287,7 +288,7 @@ async function doAction(idx){
 document.addEventListener('keydown', function(e){
   if(busy || !currentState || currentState.isOver) return;
   const k = e.key.toLowerCase();
-  const map = {q:0, w:1, e:2, r:3, t:4};
+  const map = {q:'Q', w:'W', e:'E', r:'R', t:'T', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T'};
   if(k in map) doAction(map[k]);
 });
 // Перехват выхода из боя через нав

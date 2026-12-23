@@ -81,6 +81,10 @@ function getGuildForUser(guilds, username) {
 }
 function normalizeGuild(g) {
   if (!g) return null;
+  // PATCH GERB: только приводим к строке, если уже есть. Старым гильдиям без герба ничего не придумываем.
+  if (g.pattern !== undefined && g.pattern !== null) g.pattern = String(g.pattern);
+  if (g.color1 !== undefined && g.color1 !== null) g.color1 = String(g.color1);
+  if (g.color2 !== undefined && g.color2 !== null) g.color2 = String(g.color2);
   if (!g.upgrades) g.upgrades = {};
   const keys = ['treasury','xp','power','slots','hp','stam','loot','discount','regen','crit','def','craft'];
   for (const k of keys) { if (typeof g.upgrades[k] !== 'number') g.upgrades[k] = parseInt(g.upgrades[k] || 0) || 0; }
@@ -232,6 +236,10 @@ function buildState(username, userData, active, guilds) {
       name: myGuild.name || '',
       tag: myGuild.tag || '',
       emblem: myGuild.emblem || EMBLEMS[0],
+      // PATCH GERB: отдаем оболочке как есть, без придуманного значения
+      pattern: myGuild.pattern || null,
+      color1: myGuild.color1 || null,
+      color2: myGuild.color2 || null,
       desc: myGuild.desc || '',
       leader: myGuild.leader || '',
       level: myGuild.level || 1,
@@ -266,7 +274,7 @@ function buildState(username, userData, active, guilds) {
       const lm = (g2.members || []).find(function(m){ return m.role === 'leader' || m.username === g2.leader; });
       if (lm) leaderName = lm.hero_name || lm.username || '';
     } catch (e) {}
-    return { id: g2.id, name: g2.name || '', tag: g2.tag || '', emblem: g2.emblem || EMBLEMS[0], member_count: (g2.members || []).length, leader_name: leaderName, leader: g2.leader || '' };
+    return { id: g2.id, name: g2.name || '', tag: g2.tag || '', emblem: g2.emblem || EMBLEMS[0], pattern: g2.pattern || null, color1: g2.color1 || null, color2: g2.color2 || null, member_count: (g2.members || []).length, leader_name: leaderName, leader: g2.leader || '' };
   });
   return {
     ok: true,
@@ -309,6 +317,10 @@ module.exports = function registerPage14(app, helpers) {
     const desc = String(body.desc || '').trim();
     let emblemIdx = parseInt(body.emblemIdx ?? body.emblemIndex ?? 0) || 0;
     if (emblemIdx < 0 || emblemIdx >= EMBLEMS.length) emblemIdx = 0;
+    // PATCH GERB: только берем то, что прислала оболочка. Ничего не придумываем.
+    const pattern = String(body.pattern || body.crestPattern || 'solid').trim() || 'solid';
+    const color1 = String(body.color1 || body.crestColor1 || '#7a8a9a').trim() || '#7a8a9a';
+    const color2 = String(body.color2 || body.crestColor2 || color1).trim() || color1;
     if (name.length < 3) return res.json({ ok: false, error: 'Название от 3 символов' });
     if (tag.length < 2 || tag.length > 4) return res.json({ ok: false, error: 'Тег 2-4 буквы' });
     if (censor && censor.containsForbidden && censor.containsForbidden(name, true)) return res.json({ ok: false, error: 'Название гильдии запрещено' });
@@ -325,7 +337,7 @@ module.exports = function registerPage14(app, helpers) {
     const heroId = (typeof active.hero === 'string' ? active.hero : (active.hero && active.hero.id ? active.hero.id : '')) || active.heroId || '';
     const heroName = active.name || username;
     const id = 'g_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-    const g = { id: id, name: name, tag: tag, emblem: EMBLEMS[emblemIdx], desc: desc || '', leader: username, members: [{ username: username, hero_name: heroName, hero_class: heroId, role: 'leader', stats: { goldDay:0, goldWeek:0, goldTotal:0, killsDay:0, killsWeek:0, killsTotal:0 } }], pending: [], upgrades: { hp:0, power:0, def:0, crit:0, stam:0, treasury:0, xp:0, loot:0, regen:0, discount:0, craft:0, slots:0 }, xp:0, xpNeed:2000, goldGoal:5000, level:1, points:0, treasury:0, donations:[], chat:[], created: Date.now(), kills:0, xpKills:0 };
+    const g = { id: id, name: name, tag: tag, emblem: EMBLEMS[emblemIdx], pattern: pattern, color1: color1, color2: color2, desc: desc || '', leader: username, members: [{ username: username, hero_name: heroName, hero_class: heroId, role: 'leader', stats: { goldDay:0, goldWeek:0, goldTotal:0, killsDay:0, killsWeek:0, killsTotal:0 } }], pending: [], upgrades: { hp:0, power:0, def:0, crit:0, stam:0, treasury:0, xp:0, loot:0, regen:0, discount:0, craft:0, slots:0 }, xp:0, xpNeed:2000, goldGoal:5000, level:1, points:0, treasury:0, donations:[], chat:[], created: Date.now(), kills:0, xpKills:0 };
     active.gold = gold - GUILD_CREATE_COST;
     if (helpers.battleSaveUserData) helpers.battleSaveUserData(username, userData);
     guilds[id] = g;
