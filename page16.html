@@ -68,13 +68,13 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .bar.hp i{background:linear-gradient(90deg,#2ad07a,#7affb0)}
 .bar.mana i{background:linear-gradient(90deg,#4a8aff,#7ab0ff)}
 .battle-main{position:relative;z-index:1;flex:1;display:flex;gap:12px;min-height:0;padding:16px;overflow:hidden}
-.hero-side{width:320px;min-width:320px;display:flex;flex-direction:column;gap:28px;margin-top:8px;align-self:flex-start}
+.hero-side{width:320px;min-width:320px;display:flex;flex-direction:column;gap:16px;margin-top:8px;align-self:flex-start}
 .hero-floor-box{width:100%;box-sizing:border-box;background:rgba(0,0,0,.55);border:1px solid rgba(230,213,160,.25);border-radius:12px;padding:12px;font:900 16px 'Cinzel Decorative',serif;color:#fff;text-align:center;letter-spacing:.15em;min-height:52px;display:flex;flex-direction:column;justify-content:center}
 .hero-floor-box small{display:block;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa;letter-spacing:.18em}
 .hero-col{position:relative;flex:none;width:100%;box-sizing:border-box;background:rgba(0,0,0,.55);border:1px solid rgba(230,213,160,.25);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
 .battle-center{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 .boss-area{position:relative;flex:1;min-height:0;overflow:hidden}
-.battle-bottom{position:relative;z-index:2;background:rgba(0,0,0,.72);border:1px solid rgba(230,213,160,.25);border-radius:12px;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.battle-bottom{position:relative;z-index:2;background:rgba(0,0,0,.72);border:1px solid rgba(230,213,160,.25);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .hero-col img{width:100%;height:480px;max-height:calc(100vh - 300px);flex:none;object-fit:cover;object-position:center;background:#0a0e14;border-radius:10px;border:1px solid #2a3a4a;display:block}
 .hero-name{font:900 14px 'Cinzel Decorative',serif;color:#fff;text-align:center}
 .hero-bars{display:flex;flex-direction:column;gap:8px}
@@ -85,14 +85,15 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .log-line{font:400 11px 'JetBrains Mono',monospace;line-height:1.5;color:#d8d2b8;background:#1a242f;border-radius:8px;padding:7px 9px}
 .log-line b{color:#e6d5a0}
 .controls{display:flex;flex-direction:column;gap:10px}
-.skills-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
-.skill{width:52px;height:52px;border:1px solid rgba(230,213,160,.4);border-radius:10px;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;overflow:hidden;color:#e6d5a0;font:800 10px 'JetBrains Mono',monospace;position:relative}
+.skills-row{display:flex;gap:8px;justify-content:stretch;flex-wrap:nowrap;align-items:stretch;width:100%}
+.skill{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:1/1;border:1px solid rgba(230,213,160,.4);border-radius:12px;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;overflow:hidden;color:#e6d5a0;font:800 10px 'JetBrains Mono',monospace;position:relative}
 .skill img{width:100%;height:100%;object-fit:cover}
 .skill.empty{opacity:.45;cursor:default}
 .skill.disabled{opacity:.45;cursor:default}
-.skill .cd-badge{position:absolute;right:2px;bottom:2px;background:#0a0e14;border:1px solid #e6d5a0;border-radius:6px;padding:1px 4px;font:800 9px 'JetBrains Mono',monospace;color:#e6d5a0}
-.potions-btn{background:#2a3a4a;color:#e6d5a0;border:1px solid rgba(230,213,160,.4);border-radius:8px;padding:10px 14px;font:800 10px 'JetBrains Mono',monospace;cursor:pointer;letter-spacing:.1em}
-.leave-btn{width:280px;margin:0 auto;background:#e6d5a0;color:#0a0e14;border:none;border-radius:8px;padding:8px;font:900 10px 'JetBrains Mono',monospace;letter-spacing:.15em;cursor:pointer}
+.skill .cd-badge{position:absolute;right:4px;bottom:4px;background:#0a0e14;border:1px solid #e6d5a0;border-radius:6px;padding:2px 6px;font:800 11px 'JetBrains Mono',monospace;color:#e6d5a0}
+.potions-btn{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:1/1;align-self:stretch;background:rgba(0,0,0,.6);color:#e6d5a0;border:1px solid rgba(230,213,160,.4);border-radius:12px;padding:0;overflow:hidden;font:800 11px 'JetBrains Mono',monospace;cursor:pointer;letter-spacing:.1em}
+.potions-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.leave-btn{width:100%;box-sizing:border-box;background:#e6d5a0;color:#0a0e14;border:none;border-radius:10px;padding:7px 8px;font:900 11px 'JetBrains Mono',monospace;letter-spacing:.15em;cursor:pointer}
 .potions-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;max-width:90vw;background:#141c24;border:1px solid rgba(230,213,160,.4);border-radius:12px;padding:14px;z-index:100;display:none;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
 .potions-panel.show{display:flex}
 .potion-item{background:#1a242f;border:1px solid #2a3a4a;border-radius:8px;padding:8px 10px;font:700 10px 'JetBrains Mono',monospace;color:#d8d2b8;cursor:pointer}
@@ -114,7 +115,7 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .float-dmg.hero-heal{color:#2ad07a;font-size:26px}
 .float-dmg.hero-mana{color:#4a8aff;font-size:26px}
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,14px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.12)}100%{opacity:0;transform:translate(-50%,-95px) scale(1)}}
-@media(max-width:900px){.battle-main{flex-direction:column;overflow:auto}.hero-side{width:100%;min-width:0}.hero-col img{height:380px}.log-col{width:100%;min-width:0}.boss-bar{margin-left:0;margin-right:0}}
+@media(max-width:900px){.battle-main{flex-direction:column;overflow:auto}.hero-side{width:100%;min-width:0}.hero-col img{height:380px}.log-col{width:100%;min-width:0}.boss-bar{margin-left:0;margin-right:0}.skills-row{gap:6px}}
 </style>
 </head>
 <body>
@@ -156,13 +157,13 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <div><label><span>МАНА</span><span id="heroManaText"></span></label><div class="bar mana"><i id="heroManaBar" style="width:100%"></i></div></div>
 </div>
 </div>
+<button class="leave-btn" id="leaveBtn">ПОКИНУТЬ</button>
 </div>
 <div class="battle-center">
 <div class="boss-area" id="bossArea"><div class="float-layer" id="bossFloats"></div></div>
 <div class="battle-bottom">
 <div class="controls">
 <div class="skills-row" id="skillsRow"></div>
-<button class="leave-btn" id="leaveBtn">ПОКИНУТЬ</button>
 </div>
 </div>
 </div>
@@ -312,7 +313,7 @@ function renderLobby(){
 function skillsHtml(skills){
   var list = skills || [];
   var h = '';
-  for(var i=0;i<5;i++){
+  for(var i=0;i<8;i++){
     var s = list[i];
     if(s){
       var key = s.key || '';
@@ -327,7 +328,7 @@ function skillsHtml(skills){
       h += '<div class="skill empty">СКИЛ</div>';
     }
   }
-  h += '<button class="potions-btn" onclick="togglePotions()">ЗЕЛЬЯ</button>';
+  h += '<button class="potions-btn" title="ЗЕЛЬЯ" onclick="togglePotions()"><img src="./assets/heroes/icon_zelia.webp" alt="Зелья" onerror="this.style.display=\'none\'"></button>';
   return h;
 }
 function potionsHtml(potions){
@@ -489,7 +490,7 @@ async function startTower(floor){
   }catch(e){}
 }
 async function towerAttack(key){
-  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1) return;
   try{
     var res = await fetch('/api/page16/tower/attack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: USERNAME, token: TOKEN, skill: key }) });
     var json = await res.json().catch(function(){ return {}; });
@@ -552,9 +553,10 @@ function onBattleKey(e){
   var tag = (document.activeElement && document.activeElement.tagName) || '';
   if(tag === 'INPUT' || tag === 'TEXTAREA') return;
   if(e.repeat) return;
+  var codeMap = { KeyQ:'Q', KeyW:'W', KeyE:'E', KeyR:'R', KeyT:'T', KeyY:'Y', KeyU:'U', KeyI:'I' };
   var k = (e.key || '').toLowerCase();
-  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T' };
-  var key = map[k];
+  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', y:'Y', u:'U', i:'I', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T', 'н':'Y', 'г':'U', 'ш':'I' };
+  var key = codeMap[e.code] || map[k];
   if(!key) return;
   var skills = (battleData.hero && battleData.hero.skills) || [];
   var found = null;

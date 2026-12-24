@@ -76,8 +76,12 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .skill{width:52px;height:52px;border:1px solid rgba(230,213,160,.5);border-radius:10px;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;overflow:hidden;position:relative}
 .skill img{width:100%;height:100%;object-fit:cover}
 .skill.cool{opacity:.45}
+.skill.disabled{opacity:.45;cursor:default}
+.battle-error{display:none;background:#3a1a1a;border:1px solid #e05050;border-radius:8px;padding:8px 10px;font:800 11px 'JetBrains Mono',monospace;color:#ffd0d0;text-align:center}
 .skill .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:800 12px 'JetBrains Mono',monospace;color:#fff}
-.potions-btn{background:#2a3a4a;color:#e6d5a0;border:1px solid rgba(230,213,160,.5);border-radius:8px;padding:12px 16px;font:800 11px 'JetBrains Mono',monospace;cursor:pointer;letter-spacing:.12em}
+.potions-btn{height:52px;display:flex;align-items:center;justify-content:center;background:#2a3a4a;color:#e6d5a0;border:1px solid rgba(230,213,160,.5);border-radius:8px;padding:0 16px;font:800 11px 'JetBrains Mono',monospace;cursor:pointer;letter-spacing:.12em}
+.potions-icon-btn{width:52px;height:52px;flex:0 0 auto;background:rgba(0,0,0,.55);border:1px solid rgba(230,213,160,.5);border-radius:10px;padding:0;overflow:hidden;cursor:pointer}
+.potions-icon-btn img{width:100%;height:100%;object-fit:cover;display:block}
 .right-panel{width:340px;min-width:340px;background:rgba(0,0,0,.55);border-left:1px solid rgba(230,213,160,.25);display:flex;flex-direction:column;overflow:hidden;margin:16px 16px 16px 0;border:1px solid rgba(230,213,160,.25);border-radius:12px}
 .tabs{display:flex;gap:8px;padding:12px 12px 0;position:relative;z-index:2}
 .tab{flex:1;background:#1a242f;border:1px solid #2a3a4a;color:#8a9aaa;border-radius:8px;padding:10px 6px;font:800 9px 'JetBrains Mono',monospace;cursor:pointer;letter-spacing:.06em;pointer-events:auto;position:relative;z-index:2}
@@ -119,22 +123,23 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <div class="top-title" id="pageTitle">МИРОВОЙ БОСС</div>
 <div class="floor-label" id="floorLabel">СНЕЖНАЯ КОРОЛЕВА • В БОЮ 0</div>
 <div class="boss-bar" id="bossBarWrap" style="display:none"><div class="bar"><i id="bossBar" style="width:100%"></i><span id="bossHpText">0 / 0</span></div></div>
-<div class="top-right"><div class="top-gold"><span id="goldLabel">ЗОЛОТО:</span> <span id="goldDisplay">0</span></div></div>
+<div class="top-right"><div class="top-gold"><span id="staminaLabel">ВЫНОСЛИВОСТЬ:</span> <span id="staminaDisplay">—</span></div><div class="top-gold"><span id="goldLabel">ЗОЛОТО:</span> <span id="goldDisplay">0</span></div></div>
 </div>
 <div class="main-row" id="mainRow">
 <div class="lobby-view" id="lobbyView" style="display:none">
 <div id="lobbyError" style="display:none;background:#3a1a1a;border:1px solid #e05050;border-radius:8px;padding:10px;font:800 11px 'JetBrains Mono',monospace;color:#ffd0d0;text-align:center"></div>
 <div class="lobby-grid">
 <div class="lobby-center"><div class="lobby-spacer"></div><div class="lobby-boss-btns"><button type="button" class="lobby-enter" id="enterBtn" onclick="enterBattle()">ВОЙТИ • 10 ВЫНОСЛИВОСТИ</button><button type="button" class="lobby-claim" id="claimBtn" onclick="claimPrize()" style="display:none">ЗАБРАТЬ НАГРАДУ</button></div><div class="lobby-count" id="countdownBox" style="display:none"></div></div>
-<div class="lobby-chat-col"><div class="lobby-panel"><div class="tabs"><button type="button" class="tab on" id="lobbyChatLog" onclick="switchLobbyChat('battleLog')">ЖУРНАЛ</button><button type="button" class="tab" id="lobbyChatGlobal" onclick="switchLobbyChat('globalChat')">ОБЩИЙ</button><button type="button" class="tab" id="lobbyChatGuild" onclick="switchLobbyChat('guildChat')">ГИЛЬДИЯ</button></div><div class="lobby-list" id="lobbyChatList"></div><div class="lobby-chat-input" id="lobbyChatInputWrap"><input id="lobbyChatInput" placeholder="Написать..."><button type="button" onclick="sendLobbyChat()">›</button></div></div></div>
-<div class="lobby-rating-col"><div class="lobby-panel"><div class="tabs"><button type="button" class="tab on" id="ratingGuilds" onclick="switchRating('guilds')">РЕЙТИНГ</button><button type="button" class="tab" id="ratingCheck" onclick="switchRating('check')">ЧЕК-ПОИНТ</button><button type="button" class="tab" id="ratingClan" onclick="switchRating('clan')" style="display:none">ВНУТРИ КЛАНА</button></div><div class="lobby-list" id="lobbyRatingList"></div></div></div>
+<div class="lobby-chat-col"><div class="lobby-panel"><div class="tabs"><button type="button" class="tab on" id="lobbyChatLog" onclick="switchLobbyChat('battleLog')">ЖУРНАЛ</button><button type="button" class="tab" id="lobbyChatGlobal" onclick="switchLobbyChat('globalChat')">ОБЩИЙ</button><button type="button" class="tab" id="lobbyChatGuild" onclick="switchLobbyChat('guildChat')">ГИЛЬДИЯ</button></div><div class="lobby-list" id="lobbyChatList"></div><div class="lobby-chat-input" id="lobbyChatInputWrap" style="display:none"><input id="lobbyChatInput" placeholder="Написать..."><button type="button" onclick="sendLobbyChat()">›</button></div></div></div>
+<div class="lobby-rating-col"><div class="lobby-panel"><div class="tabs"><button type="button" class="tab on" id="ratingMain" onclick="switchRating('rating')">РЕЙТИНГ</button><button type="button" class="tab" id="ratingCheck" onclick="switchRating('check')">ЧЕК-ПОИНТ</button></div><div class="lobby-list" id="lobbyRatingList"></div></div></div>
 </div>
 </div>
 <div class="body" id="battleView" style="display:none">
 <div class="center">
 <div class="group-bottom">
 <div class="group-players" id="playersRow"></div>
-<div class="skills-row"><div class="skills" id="skillsRow"></div><button type="button" class="potions-btn" onclick="openPotions()">ЗЕЛЬЯ</button><button type="button" class="potions-btn" onclick="leaveBattle()">ПОКИНУТЬ</button></div>
+<div class="battle-error" id="battleError"></div>
+<div class="skills-row"><div class="skills" id="skillsRow"></div><button type="button" class="potions-icon-btn" title="ЗЕЛЬЯ" onclick="openPotions()"><img src="./assets/heroes/icon_zelia.webp" alt="Зелья" onerror="this.style.display='none'"></button><button type="button" class="potions-btn" onclick="leaveBattle()">ПОКИНУТЬ</button></div>
 </div>
 </div>
 <div class="right-panel">
@@ -150,11 +155,11 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 </div>
 </div>
 </div>
-<div class="potions-modal" id="potionsModal"><div class="potions-box"><div class="potions-box-top"><h3>ЗЕЛЬЯ</h3><button type="button" class="potions-close" onclick="closePotions()">✕</button></div><div id="potionsList"></div></div></div>
+<div class="potions-modal" id="potionsModal"><div class="potions-box"><div class="potions-box-top"><h3>ЗЕЛЬЯ</h3><button type="button" class="potions-close" onclick="closePotions()">✕</button></div><div class="battle-error" id="potionsError"></div><div id="potionsList"></div></div></div>
 <script src="./assets/js/lang.js"></script>
 <script src="./assets/js/config.js"></script>
 <script>
-// Страница 18, версия 1. Мировой босс Снежная Королева. Правка мерцания: никакой вид не показывается, пока сервер не ответил. Раньше в коде сразу был открыт вестибюль, а через секунду сервер говорил бой, и вид менялся. Теперь сначала шторка ЗАГРУЗКА, потом один раз правильный вид. Чат и рейтинг не трогали. Правила: четверг, 24 часа, призы с 25 часа. Рейтинг: 1 место 5000, минус 500 до 10 места 500, 11-20 по 250, вне рейтинга за 1 удар 100, за убийство 100 даже с нулём ударов. Вход 10 выносливости, без лимита.
+// Страница 18, версия 6. Каждый вход из лобби в бой списывает 10 выносливости на сервере, повторный запрос входа уже из боя второй раз не списывает. Текущая выносливость видна сверху, при нехватке кнопка входа отключена и показывает, сколько есть. Мировой босс Снежная Королева. Действия Q, W, E, R, T, Y, U, I мышью и клавиатурой, в том числе на русской раскладке и по физическим клавишам. Недоступный скилл серый и не нажимается. Ошибки боя видны над скиллами, а не глотаются. Журнал и чаты не дёргают прокрутку, если игрок листает вверх. Если сервер не ответил, страница показывает пустое состояние и ошибку, а не выдуманного босса, героя и скилл. Правила: четверг по Лиссабону, награда с пятницы 01:00 по Лиссабону до следующего четверга, только за хотя бы один удар: топ-20 по урону или 100 золота участнику. Вход стоит 10 выносливости и списывается при каждом входе, в том числе после выхода и после смерти.
 function getUsername(){
   try{
     var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
@@ -174,25 +179,65 @@ function getLang(){ try{ if(typeof volandGetLang==='function') return volandGetL
 var state = null;
 var currentTab = 'battleLog';
 var lobbyChatTab = 'battleLog';
-var ratingTab = 'guilds';
+var ratingTab = 'rating';
 var lastFloatKey = '';
 var seenFloatIds = {};
 var entering = false;
 var booted = false;
+var attacking = false;
+var actionBusy = false;
+var sendingChat = false;
+var stateVersion = 0;
+var lobbyMsgUntil = 0;
+var battleMsgUntil = 0;
+var battleErrorIsLoad = false;
 function hideVeil(){
   if(booted) return;
   booted = true;
   var v = document.getElementById('bootVeil');
   if(v) v.classList.add('hide');
 }
-function esc(s){ s = String(s==null?'':s); return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(s){ s = String(s==null?'':s); return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function openPotions(){ document.getElementById('potionsModal').classList.add('show'); renderPotions(); }
 function closePotions(){ document.getElementById('potionsModal').classList.remove('show'); }
-function showLobbyError(msg){
+function showLobbyError(msg, ok){
   var e = document.getElementById('lobbyError');
   if(!e) return;
-  if(!msg){ e.style.display='none'; e.textContent=''; return; }
+  if(!msg){ e.style.display='none'; e.textContent=''; lobbyMsgUntil = 0; return; }
   e.style.display='block'; e.textContent = msg;
+  e.style.background = ok ? '#1a3a1a' : '#3a1a1a';
+  e.style.borderColor = ok ? '#3ad080' : '#e05050';
+  e.style.color = ok ? '#d0ffd8' : '#ffd0d0';
+  lobbyMsgUntil = Date.now() + 6000;
+}
+function showBattleError(msg, isLoad){
+  battleErrorIsLoad = !!isLoad;
+  var ids = ['battleError','potionsError'];
+  for(var i=0;i<ids.length;i++){
+    var e = document.getElementById(ids[i]);
+    if(!e) continue;
+    if(!msg){ e.style.display='none'; e.textContent=''; }
+    else { e.style.display='block'; e.textContent = msg; }
+  }
+  battleMsgUntil = msg ? Date.now() + 6000 : 0;
+}
+function applyState(json){
+  state = json;
+  stateVersion += 1;
+  return state;
+}
+function emptyErrorState(msg){
+  return { ok:false, loadError: msg, boss:{ name:'Снежная Королева', hp:0, maxHp:0, hpPct:0, bg:'./assets/enemies/bg-world-boss.webp' }, hero:{ name:'', img:'', hp:0, maxHp:0, hpPct:0, mana:0, maxMana:0, manaPct:0, skills:[] }, players:[], potions:[], log:[], chats:{ globalChat:[], guildChat:[] }, entryCost:10, stamina:'—', maxStamina:'—', eventActive:false, prizeTime:false, bossKilled:false, inBattle:false, view:'lobby', rating:[], checkpoint:{ hits:0, hitsNeed:0, entries:0, entriesNeed:0, done:false, claimed:false, damage:0 }, prize:{ total:0 }, myPlace:null, gold:'—', countdown:{ text:'' }, playersInBattleCount:0, floats:[] };
+}
+function setListHtml(el, html, kind, autoscroll){
+  if(!el) return;
+  var oldKind = el.dataset.kind || '';
+  var oldTop = el.scrollTop;
+  var nearBottom = (el.scrollHeight - el.scrollTop - el.clientHeight) < 40;
+  el.innerHTML = html;
+  el.dataset.kind = kind || '';
+  if(autoscroll && (oldKind !== (kind || '') || nearBottom)) el.scrollTop = el.scrollHeight;
+  else el.scrollTop = oldTop;
 }
 function switchTab(tab){
   currentTab = tab;
@@ -205,16 +250,15 @@ function switchTab(tab){
 function renderPanel(){
   var listEl = document.getElementById('panelList');
   if(!listEl) return;
-  if(!state){ listEl.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
+  if(!state){ setListHtml(listEl, '<div class="empty">Пока пусто</div>', currentTab, true); return; }
   var list = [];
   if(currentTab==='globalChat') list = (state.chats && state.chats.globalChat) || [];
   else if(currentTab==='guildChat') list = (state.chats && state.chats.guildChat) || [];
   else list = state.log || [];
-  if(!list.length){ listEl.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
+  if(!list.length){ setListHtml(listEl, '<div class="empty">Пока пусто</div>', currentTab, true); return; }
   var h = '';
   for(var i=0;i<list.length;i++){ var m = list[i]; if(currentTab==='battleLog'){ if(m.hero_name==='СИСТЕМА'){ h += '<div class="panel-line log-line">СИСТЕМА ' + esc(m.message||'') + '</div>'; } else { var kc = (m.kind==='crit' ? ' crit' : (m.kind==='poison' ? ' poison' : '')); h += '<div class="panel-line log-line' + kc + '">' + esc(m.message||'') + '</div>'; } } else { h += '<div class="panel-line"><b>' + esc(m.hero_name||'') + '</b> ' + esc(m.message||'') + '</div>'; } }
-  listEl.innerHTML = h;
-  listEl.scrollTop = listEl.scrollHeight;
+  setListHtml(listEl, h, currentTab, true);
 }
 function renderPotions(){
   var el = document.getElementById('potionsList');
@@ -226,7 +270,7 @@ function renderPotions(){
   for(var i=0;i<pots.length;i++){
     var pt = pots[i];
     var img = pt.icon ? '<img src="' + esc(pt.icon) + '" onerror="this.style.display=\'none\'">' : '';
-    h += '<div class="potion-item" onclick="usePotion(\'' + esc(pt.id) + '\')">' + img + '<div><b>' + esc(pt.name) + '</b> • ' + esc(pt.type) + ' • +' + pt.heal + ' • x' + pt.count + '</div></div>';
+    h += '<div class="potion-item"' + (actionBusy ? ' style="opacity:.5"' : '') + ' onclick="usePotion(\'' + esc(pt.id) + '\')">' + img + '<div><b>' + esc(pt.name) + '</b> • ' + esc(pt.type) + ' • +' + pt.heal + ' • x' + pt.count + '</div></div>';
   }
   el.innerHTML = h;
 }
@@ -235,8 +279,9 @@ function showFloats(floats){
   floats = floats.filter(function(f){ return f && f.target === 'boss'; });
   if(!floats.length) return;
   var fresh = [];
-  for(var fi=0;fi<floats.length;fi++){ var ff = floats[fi]; if(ff && ff.id && seenFloatIds[ff.id]) continue; if(ff && ff.id) seenFloatIds[ff.id] = true; fresh.push(ff); }
-  if(Object.keys(seenFloatIds).length > 300) seenFloatIds = {};
+  var nowF = Date.now();
+  for(var fk in seenFloatIds){ if(nowF - seenFloatIds[fk] > 10000) delete seenFloatIds[fk]; }
+  for(var fi=0;fi<floats.length;fi++){ var ff = floats[fi]; if(ff && ff.id && seenFloatIds[ff.id]) continue; if(ff && ff.id) seenFloatIds[ff.id] = nowF; fresh.push(ff); }
   floats = fresh;
   if(!floats.length) return;
   var layer = document.getElementById('floatLayer');
@@ -286,11 +331,19 @@ function render(){
   document.getElementById('pageTitle').textContent = txtRu('МИРОВОЙ БОСС','WORLD BOSS');
   document.getElementById('goldLabel').textContent = txtRu('ЗОЛОТО:','GOLD:');
   try{ document.getElementById('goldDisplay').textContent = state.gold || 0; }catch(e){}
+  try{
+    document.getElementById('staminaLabel').textContent = txtRu('ВЫНОСЛИВОСТЬ:','STAMINA:');
+    document.getElementById('staminaDisplay').textContent = (state.stamina!=null ? state.stamina : '—') + (state.maxStamina!=null ? ' / ' + state.maxStamina : '');
+  }catch(e){}
   var boss = state.boss || {};
-  if(!boss.maxHp){ boss.maxHp = 1000000; boss.hp = boss.hp || 1000000; boss.hpPct = 100; }
-  if(state.loadError){ showLobbyError('Ошибка загрузки: ' + state.loadError); } else { showLobbyError(''); }
+  if(state.loadError){ showLobbyError('Ошибка загрузки: ' + state.loadError); showBattleError('Ошибка загрузки: ' + state.loadError, true); }
+  else {
+    if(Date.now() > lobbyMsgUntil) showLobbyError('');
+    if(battleErrorIsLoad || Date.now() > battleMsgUntil) showBattleError('');
+  }
   document.getElementById('bossHpText').textContent = (boss.hp||0) + ' / ' + (boss.maxHp||0);
-  document.getElementById('bossBar').style.width = (boss.hpPct!=null?boss.hpPct:100) + '%';
+  var bossPct = boss.maxHp ? Math.max(0, Math.min(100, (boss.hpPct!=null ? boss.hpPct : Math.round((boss.hp||0) / boss.maxHp * 100)))) : 0;
+  document.getElementById('bossBar').style.width = bossPct + '%';
   var bg = document.getElementById('bossBg');
   if(bg){ var wantBg = boss.bg || './assets/enemies/bg-world-boss.webp'; if(bg.getAttribute('src') !== wantBg) bg.src = wantBg; }
   var players = state.players || [];
@@ -305,7 +358,7 @@ function render(){
     ph += '<div class="player-card' + (p.isMe?' me':'') + '"><div class="p-name">' + esc(p.name||'') + '</div><img src="' + esc(p.img||'') + '" onerror="this.style.display=\'none\'"><div class="p-bar hp"><i style="width:' + hpPct + '%"></i><span>' + (p.hp||0) + ' / ' + (p.maxHp||0) + '</span></div><div class="p-bar mana"><i style="width:' + manaPct + '%"></i><span>' + manaVal + ' / ' + manaMax + '</span></div></div>';
   }
   if(!players.length && !isLobby) ph = '<div class="empty">Пока только ты</div>';
-  var pr = document.getElementById('playersRow'); if(pr) pr.innerHTML = ph;
+  var pr = document.getElementById('playersRow'); if(pr){ var oldPlayersScroll = pr.scrollLeft; pr.innerHTML = ph; pr.scrollLeft = oldPlayersScroll; }
   var hero = state.hero || {};
   var skills = hero.skills || [];
   var sh = '';
@@ -313,16 +366,22 @@ function render(){
     var s = skills[j];
     var inner = s.icon ? '<img src="' + esc(s.icon) + '" onerror="this.style.display=\'none\'">' : esc(s.emoji||'✨');
     var cd = s.cd ? '<div class="cd">' + s.cd + '</div>' : '';
-    var cls = 'skill' + (s.cd ? ' cool' : '');
     var key = s.key || '';
-    sh += '<div class="' + cls + '" title="' + esc((key ? key + ' • ' : '') + (s.name||'')) + '" onclick="doAttack(\'' + esc(key) + '\')">' + inner + cd + '</div>';
+    var disabled = (s.canUse === false || s.cd > 0 || ['Q','W','E','R','T','Y','U','I'].indexOf(key) === -1);
+    var cls = 'skill' + (s.cd ? ' cool' : '') + (disabled ? ' disabled' : '');
+    var title = (key ? key + ' • ' : '') + (s.name||'');
+    if(s.mana) title += ' • Мана: ' + s.mana;
+    if(s.cd) title += ' • КД: ' + s.cd;
+    if(s.short) title += ' • ' + s.short;
+    else if(s.desc) title += ' • ' + s.desc;
+    sh += '<div class="' + cls + '" title="' + esc(title) + '"' + (disabled ? '' : ' onclick="doAttack(\'' + esc(key) + '\')"') + '>' + inner + cd + '</div>';
   }
   var sr = document.getElementById('skillsRow'); if(sr) sr.innerHTML = sh;
-  renderPotions();
+  var pm0 = document.getElementById('potionsModal'); if(pm0 && pm0.classList.contains('show')) renderPotions();
   renderPanel();
 }
 async function enterBattle(){
-  if(entering) return;
+  if(entering || actionBusy) return;
   entering = true;
   var btn = document.getElementById('enterBtn');
   showLobbyError('');
@@ -330,14 +389,15 @@ async function enterBattle(){
   try{
     var res = await fetch('/api/page18/enter', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN }) });
     var json = await res.json().catch(function(){ return {}; });
-    if(json && json.ok){ state = json; if(json.floats){ try{ lastFloatKey = JSON.stringify(json.floats); }catch(e){} showFloats(json.floats); }
+    if(json && json.ok){ applyState(json); showBattleError(''); if(json.floats){ try{ lastFloatKey = JSON.stringify(json.floats); }catch(e){} showFloats(json.floats); }
       entering = false;
       render();
       return;
     }
     var msg = (json && json.error) || ('Сервер вернул ' + (res && res.status));
+    if(json && (json.view || json.hero || json.boss)){ applyState(json); render(); }
     showLobbyError('Не удалось войти: ' + msg);
-    if(state) render();
+    if(state && !(json && (json.view || json.hero || json.boss))) render();
   }catch(e){
     var m2 = 'Ошибка сети: ' + (e && e.message || e);
     showLobbyError(m2);
@@ -357,46 +417,54 @@ async function enterBattle(){
   }
 }
 async function leaveBattle(){
+  if(actionBusy || attacking) return;
+  actionBusy = true;
   try{
     var res = await fetch('/api/page18/leave', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN }) });
     var json = await res.json().catch(function(){ return {}; });
-    if(json && json.ok){ state = json; render(); }
-  }catch(e){}
+    if(json && json.ok){ applyState(json); showBattleError(''); render(); }
+    else showBattleError((json && json.error) || ('Сервер вернул ' + (res && res.status)));
+  }catch(e){ showBattleError('Ошибка сети: ' + (e && e.message || e)); }
+  finally{ actionBusy = false; }
 }
 async function claimPrize(){
+  if(actionBusy) return;
+  actionBusy = true;
   try{
     var res = await fetch('/api/page18/claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN }) });
     var json = await res.json().catch(function(){ return {}; });
-    if(json && json.ok){ state = json; render(); showLobbyError('Награда забрана: +' + (json.prizeClaimedAmount || 0) + ' золота'); }
+    if(json && json.ok){ applyState(json); render(); showLobbyError('Награда забрана: +' + (json.prizeClaimedAmount || 0) + ' золота', true); }
     else { showLobbyError((json && json.error) || 'Не удалось забрать'); }
   }catch(e){ showLobbyError('Ошибка сети'); }
+  finally{ actionBusy = false; }
 }
 function renderLobbyLists(){
   if(!state) return;
+  if(state.loadError){
+    setListHtml(document.getElementById('lobbyChatList'), '<div class="empty">Нет данных</div>', lobbyChatTab, true);
+    setListHtml(document.getElementById('lobbyRatingList'), '<div class="empty">Нет данных</div>', ratingTab, false);
+    return;
+  }
   var chatList = document.getElementById('lobbyChatList');
   if(chatList){
     var list = [];
     if(lobbyChatTab==='globalChat') list = (state.chats && state.chats.globalChat) || [];
     else if(lobbyChatTab==='guildChat') list = (state.chats && state.chats.guildChat) || [];
     else list = state.log || [];
-    if(!list.length) chatList.innerHTML = '<div class="empty">Пока пусто</div>';
-    else { var h=''; for(var i=0;i<list.length;i++){ var m=list[i]; if(lobbyChatTab==='battleLog'){ if(m.hero_name==='СИСТЕМА'){ h += '<div class="panel-line log-line">СИСТЕМА ' + esc(m.message||'') + '</div>'; } else { var kc2 = (m.kind==='crit' ? ' crit' : (m.kind==='poison' ? ' poison' : '')); h += '<div class="panel-line log-line' + kc2 + '">' + esc(m.message||'') + '</div>'; } } else { h += '<div class="panel-line"><b>' + esc(m.hero_name||'') + '</b> ' + esc(m.message||'') + '</div>'; } } chatList.innerHTML = h; chatList.scrollTop = chatList.scrollHeight; }
+    if(!list.length) setListHtml(chatList, '<div class="empty">Пока пусто</div>', lobbyChatTab, true);
+    else { var h=''; for(var i=0;i<list.length;i++){ var m=list[i]; if(lobbyChatTab==='battleLog'){ if(m.hero_name==='СИСТЕМА'){ h += '<div class="panel-line log-line">СИСТЕМА ' + esc(m.message||'') + '</div>'; } else { var kc2 = (m.kind==='crit' ? ' crit' : (m.kind==='poison' ? ' poison' : '')); h += '<div class="panel-line log-line' + kc2 + '">' + esc(m.message||'') + '</div>'; } } else { h += '<div class="panel-line"><b>' + esc(m.hero_name||'') + '</b> ' + esc(m.message||'') + '</div>'; } } setListHtml(chatList, h, lobbyChatTab, true); }
   }
   var ratingList = document.getElementById('lobbyRatingList');
   if(ratingList){
-    if(ratingTab==='guilds'){
-      var gr = state.guildRating || [];
-      if(!gr.length) ratingList.innerHTML = '<div class="empty">Пока нет урона</div>';
-      else { var gh=''; for(var i=0;i<gr.length;i++){ var r=gr[i]; gh += '<div class="lobby-row' + (r.isMe?' me':'') + '"><span>' + r.place + '. ' + esc(r.guildName||r.heroName||'') + '</span><span>' + r.damage + ' урона • ' + r.prize + ' золота</span></div>'; } ratingList.innerHTML = gh; }
-    } else if(ratingTab==='clan'){
-      var cr = state.clanRating || [];
-      if(!cr.length) ratingList.innerHTML = '<div class="empty">Пока нет игроков</div>';
-      else { var ch=''; for(var i=0;i<cr.length;i++){ var rr=cr[i]; ch += '<div class="lobby-row"><span>' + rr.place + '. ' + esc(rr.heroName||rr.username||'') + '</span><span>' + rr.damage + ' урона • ' + rr.prize + ' золота</span></div>'; } ratingList.innerHTML = ch; }
+    if(ratingTab==='rating'){
+      var gr = state.rating || [];
+      if(!gr.length) setListHtml(ratingList, '<div class="empty">Пока нет урона</div>', ratingTab, false);
+      else { var gh=''; for(var i=0;i<gr.length;i++){ var r=gr[i]; gh += '<div class="lobby-row' + (r.isMe?' me':'') + '"><span>' + r.place + '. ' + esc(r.heroName||r.username||'') + '</span><span>' + r.damage + ' урона • ' + r.prize + ' золота</span></div>'; } setListHtml(ratingList, gh, ratingTab, false); }
     } else {
       var cp = state.checkpoint || {};
       var pz = state.prize || {};
       var done = cp.done ? 'ВЫПОЛНЕНО' : 'НЕ ВЫПОЛНЕНО';
-      ratingList.innerHTML = '<div class="lobby-row"><span>Удары</span><span>' + (cp.hits||0) + '</span></div><div class="lobby-row"><span>Урон</span><span>' + (cp.damage||0) + '</span></div><div class="lobby-row"><span>Место</span><span>' + (state.myPlace || '—') + '</span></div><div class="lobby-row"><span>Приз</span><span>' + (pz.total||0) + ' золота</span></div><div class="lobby-row"><span>Статус</span><span>' + done + '</span></div><div class="lobby-row"><span>Забрано</span><span>' + (cp.claimed ? 'ДА' : 'НЕТ') + '</span></div>';
+      setListHtml(ratingList, '<div class="lobby-row"><span>Удары</span><span>' + (cp.hits||0) + '</span></div><div class="lobby-row"><span>Урон</span><span>' + (cp.damage||0) + '</span></div><div class="lobby-row"><span>Место</span><span>' + (state.myPlace || '—') + '</span></div><div class="lobby-row"><span>Приз</span><span>' + (pz.total||0) + ' золота</span></div><div class="lobby-row"><span>Статус</span><span>' + done + '</span></div><div class="lobby-row"><span>Забрано</span><span>' + (cp.claimed ? 'ДА' : 'НЕТ') + '</span></div>', ratingTab, false);
     }
   }
 }
@@ -414,8 +482,7 @@ function switchLobbyChat(tab){
 }
 function switchRating(tab){
   ratingTab = tab;
-  var a=document.getElementById('ratingGuilds'); if(a) a.className = 'tab' + (tab==='guilds'?' on':'');
-  var b=document.getElementById('ratingClan'); if(b) b.className = 'tab' + (tab==='clan'?' on':'');
+  var a=document.getElementById('ratingMain'); if(a) a.className = 'tab' + (tab==='rating'?' on':'');
   var c=document.getElementById('ratingCheck'); if(c) c.className = 'tab' + (tab==='check'?' on':'');
   if(!state){
     var rl=document.getElementById('lobbyRatingList'); if(rl) rl.innerHTML = '<div class="empty">Пока пусто</div>';
@@ -424,15 +491,19 @@ function switchRating(tab){
   renderLobbyLists();
 }
 async function sendLobbyChat(){
+  if(sendingChat || actionBusy || attacking) return;
+  if(lobbyChatTab !== 'globalChat' && lobbyChatTab !== 'guildChat') return;
   var inp = document.getElementById('lobbyChatInput');
   var msg = (inp.value||'').trim();
   if(!msg) return;
-  var tab = lobbyChatTab==='globalChat' ? 'globalChat' : 'guildChat';
+  sendingChat = true; actionBusy = true;
   try{
-    var res = await fetch('/api/page18/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, tab:tab, message:msg }) });
+    var res = await fetch('/api/page18/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, tab:lobbyChatTab, message:msg }) });
     var json = await res.json().catch(function(){ return {}; });
-    if(json && json.ok){ state = json; inp.value=''; render(); }
-  }catch(e){}
+    if(json && json.ok){ applyState(json); inp.value=''; render(); }
+    else showLobbyError((json && json.error) || ('Сервер вернул ' + (res && res.status)));
+  }catch(e){ showLobbyError('Ошибка сети: ' + (e && e.message || e)); }
+  finally{ sendingChat = false; actionBusy = false; }
 }
 function renderLobby(){
   if(!state) return;
@@ -442,7 +513,11 @@ function renderLobby(){
   var cdBox = document.getElementById('countdownBox');
   var cdText = (state.countdown && state.countdown.text) || '';
   var hits = (state.checkpoint && state.checkpoint.hits) || 0;
-  if(state.canClaim){
+  if(state.loadError){
+    if(enterBtn) enterBtn.style.display = 'none';
+    if(claimBtn) claimBtn.style.display = 'none';
+    if(cdBox) cdBox.style.display = 'none';
+  } else if(state.canClaim){
     if(enterBtn) enterBtn.style.display = 'none';
     if(claimBtn){ claimBtn.style.display = 'inline-block'; claimBtn.textContent = 'ЗАБРАТЬ НАГРАДУ • ' + ((state.prize && state.prize.total) || 0) + ' ЗОЛОТА'; }
     if(cdBox) cdBox.style.display = 'none';
@@ -463,29 +538,33 @@ function renderLobby(){
     if(claimBtn) claimBtn.style.display = 'none';
     if(cdBox){ cdBox.style.display = 'block'; cdBox.textContent = hits > 0 ? 'Снежная Королева убита. Награда с пятницы 01:00 по Лиссабону.' : 'Снежная Королева уже убита.'; }
   } else {
-    if(enterBtn){ enterBtn.style.display = 'inline-block'; enterBtn.textContent = 'ВОЙТИ • ' + (state.entryCost || 10) + ' ВЫНОСЛИВОСТИ'; enterBtn.disabled = false; }
+    if(enterBtn){
+      var cost = state.entryCost || 10;
+      enterBtn.style.display = 'inline-block';
+      if(state.stamina!=null && state.stamina < cost){ enterBtn.textContent = 'НЕ ХВАТАЕТ ВЫНОСЛИВОСТИ • ' + state.stamina + ' / ' + cost; enterBtn.disabled = true; }
+      else { enterBtn.textContent = 'ВОЙТИ • ' + cost + ' ВЫНОСЛИВОСТИ'; enterBtn.disabled = false; }
+    }
     if(claimBtn) claimBtn.style.display = 'none';
     if(cdBox) cdBox.style.display = 'none';
   }
   renderLobbyLists();
 }
 async function loadState(){
+  var versionAtStart = stateVersion;
   var url = '/api/page18?user=' + encodeURIComponent(USERNAME) + '&token=' + encodeURIComponent(TOKEN);
   try{
     var res = await fetch(url, { method:'GET', headers:{'Content-Type':'application/json'} });
     var json = await res.json().catch(function(){ return {}; });
+    if(versionAtStart !== stateVersion) return;
     if(!json || !json.ok){
       var msg = (json && json.error) || ('Сервер вернул ' + (res && res.status));
-      if(!state){
-        state = { ok:true, loadError: msg, boss:{ name:'Снежная Королева', hp:1000000, maxHp:1000000, hpPct:100 }, hero:{ name:'', hp:1, maxHp:100, hpPct:1, mana:0, maxMana:50, manaPct:0, skills:[{key:'Q',id:'attack',name:'АТАКА',emoji:'⚔'}] }, players:[], log:[], chats:{ globalChat:[], guildChat:[] }, floor:1, maxFloor:1, entriesLeft:999, entriesMax:0, entryCost:10, canEnter:false, eventActive:false, prizeTime:false, inBattle:false, view:'lobby', guildRating:[], clanRating:[], checkpoint:{ hits:0, hitsNeed:1, entries:0, entriesNeed:0, done:false }, gold:0, countdown:{ text:'' } };
-      } else {
-        state.loadError = msg;
-      }
+      if(!state || state.loadError) applyState(emptyErrorState(msg));
+      else { state.loadError = msg; stateVersion += 1; }
       render();
       hideVeil();
       return;
     }
-    state = json;
+    applyState(json);
     state.loadError = '';
     if(json.floats && json.floats.length){
       var key = JSON.stringify(json.floats);
@@ -494,40 +573,62 @@ async function loadState(){
     render();
     hideVeil();
   }catch(e){
-    if(!state){
-      state = { ok:true, loadError: String(e && e.message || e), boss:{ name:'Снежная Королева', hp:1000000, maxHp:1000000, hpPct:100 }, hero:{ name:'', hp:1, maxHp:100, hpPct:1, mana:0, maxMana:50, manaPct:0, skills:[{key:'Q',id:'attack',name:'АТАКА',emoji:'⚔'}] }, players:[], log:[], chats:{ globalChat:[], guildChat:[] }, floor:1, maxFloor:1, entriesLeft:999, entriesMax:0, entryCost:10, canEnter:false, inBattle:false, view:'lobby', guildRating:[], clanRating:[], checkpoint:{ hits:0, hitsNeed:1, entries:0, entriesNeed:0, done:false }, gold:0, countdown:{ text:'' } };
-    } else {
-      state.loadError = String(e && e.message || e);
-    }
+    if(versionAtStart !== stateVersion) return;
+    var msg2 = String(e && e.message || e);
+    if(!state || state.loadError) applyState(emptyErrorState(msg2));
+    else { state.loadError = msg2; stateVersion += 1; }
     render();
     hideVeil();
   }
 }
 async function doAttack(key){
-  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  if(attacking || actionBusy) return;
+  if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1) return;
+  var skills0 = (state && state.hero && state.hero.skills) || [];
+  for(var i0=0;i0<skills0.length;i0++){
+    if(skills0[i0] && skills0[i0].key === key && (skills0[i0].canUse === false || skills0[i0].cd > 0)) return;
+  }
+  attacking = true;
   try{
     var res = await fetch('/api/page18/attack', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, skill:key }) });
     var json = await res.json().catch(function(){ return {}; });
-    if(json && json.ok){ state = json; if(json.floats){ try{ lastFloatKey = JSON.stringify(json.floats); }catch(e){} showFloats(json.floats); } render(); }
-  }catch(e){}
+    if(json && (json.ok || json.view || json.hero || json.boss)){
+      applyState(json);
+      if(json.floats){ try{ lastFloatKey = JSON.stringify(json.floats); }catch(e){} showFloats(json.floats); }
+      render();
+      if(json.ok) showBattleError('');
+      else showBattleError(json.error || 'Скилл не сработал');
+    } else {
+      showBattleError((json && json.error) || ('Сервер вернул ' + (res && res.status)));
+    }
+  }catch(e){ showBattleError('Ошибка сети: ' + (e && e.message || e)); }
+  finally{ attacking = false; }
 }
 async function usePotion(potionId){
+  if(actionBusy || attacking) return;
+  actionBusy = true;
   try{
     var res = await fetch('/api/page18/use-potion', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, potionId:potionId }) });
     var json = await res.json().catch(function(){ return {}; });
-    if(json && json.ok){ state = json; if(json.floats) showFloats(json.floats); closePotions(); render(); }
-  }catch(e){}
+    if(json && json.ok){ applyState(json); if(json.floats) showFloats(json.floats); closePotions(); render(); showBattleError(''); }
+    else { showBattleError((json && json.error) || ('Сервер вернул ' + (res && res.status))); renderPotions(); }
+  }catch(e){ showBattleError('Ошибка сети: ' + (e && e.message || e)); }
+  finally{ actionBusy = false; }
 }
 async function sendChat(){
+  if(sendingChat || actionBusy || attacking) return;
+  if(currentTab !== 'globalChat' && currentTab !== 'guildChat') return;
   var inp = document.getElementById('chatInput');
   var msg = (inp.value||'').trim();
   if(!msg) return;
-  var tab = currentTab==='globalChat' ? 'globalChat' : 'guildChat';
+  sendingChat = true; actionBusy = true;
   try{
-    var res = await fetch('/api/page18/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, tab:tab, message:msg }) });
+    var res = await fetch('/api/page18/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, tab:currentTab, message:msg }) });
     var json = await res.json().catch(function(){ return {}; });
-    if(json && json.ok){ state = json; inp.value=''; render(); }
-  }catch(e){}
+    if(json && json.ok){ applyState(json); inp.value=''; render(); }
+    else showBattleError((json && json.error) || ('Сервер вернул ' + (res && res.status)));
+  }catch(e){ showBattleError('Ошибка сети: ' + (e && e.message || e)); }
+  finally{ sendingChat = false; actionBusy = false; }
 }
 function onBattleKey(e){
   if(!state || !state.inBattle || state.bossKilled) return;
@@ -536,8 +637,9 @@ function onBattleKey(e){
   var tag = (document.activeElement && document.activeElement.tagName) || '';
   if(tag === 'INPUT' || tag === 'TEXTAREA') return;
   if(e.repeat) return;
-  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T' };
-  var key = map[(e.key || '').toLowerCase()];
+  var codeMap = { KeyQ:'Q', KeyW:'W', KeyE:'E', KeyR:'R', KeyT:'T', KeyY:'Y', KeyU:'U', KeyI:'I' };
+  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', y:'Y', u:'U', i:'I', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T', 'н':'Y', 'г':'U', 'ш':'I' };
+  var key = codeMap[e.code] || map[(e.key || '').toLowerCase()];
   if(!key) return;
   var skills = (state.hero && state.hero.skills) || [];
   var found = null;
@@ -553,7 +655,7 @@ document.getElementById('potionsModal').addEventListener('click', function(e){ i
 (async function(){
   try{
     await loadState();
-    setInterval(async function(){ try{ if(!entering) await loadState(); }catch(e){} }, 3000);
+    setInterval(async function(){ try{ if(!entering && !attacking && !actionBusy) await loadState(); }catch(e){} }, 3000);
   }catch(e){}
 })();
 </script>

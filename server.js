@@ -219,8 +219,8 @@ function battleGetSkillInfos(heroId){
 }
 function battleEnsureCd(fighter){
   if(!fighter) return null;
-  if(!fighter.cd || Array.isArray(fighter.cd)) fighter.cd = { Q:0, W:0, E:0, R:0, T:0 };
-  const keys = ['Q', 'W', 'E', 'R', 'T'];
+  if(!fighter.cd || Array.isArray(fighter.cd)) fighter.cd = { Q:0, W:0, E:0, R:0, T:0, Y:0, U:0, I:0 };
+  const keys = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'];
   for(const key of keys){
     if(typeof fighter.cd[key] !== 'number') fighter.cd[key] = 0;
   }
@@ -235,7 +235,7 @@ function battleGetHeroSkills(heroId, fighter, opts){
   const out = [];
   const qCd = (fighter && !opts.disabled) ? (fighter.cd.Q || 0) : 0;
   out.push({ key:'Q', id:'attack', name:'АТАКА', icon:'./assets/heroes/icon_attack.webp', emoji:'⚔', mana:0, cd:qCd, canUse: !opts.disabled && qCd === 0 && (!fighter || (fighter.hp > 0 && !opts.stunned)), desc:'Обычная атака', short:'', isUlt:false });
-  const keys = ['W', 'E', 'R', 'T'];
+  const keys = ['W', 'E', 'R', 'T', 'Y', 'U', 'I'];
   for(const key of keys){
     const si = infos[key];
     if(!si) continue;

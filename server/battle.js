@@ -1,8 +1,9 @@
-// ВОЛАНД - ДВИЖОК БОЯ НА СЕРВЕРЕ - версия 7
+// ВОЛАНД - ДВИЖОК БОЯ НА СЕРВЕРЕ - версия 8
+// Версия 8: добавлены Y Аптечка (1 раз за бой, не в PvP), U Панцирь танкам / Фурия остальным, I личный скилл каждого героя. Тройной Выстрел в масс-PvP бьёт по случайным врагам через battle.enemies, если страница их дала.
 // Парирование только у танков (роль TANK: necro-m, warrior-f, warrior-m), уклонение только у остальных. В стане нет ни парирования, ни уклонения, ни блока: стан снимается в конце раунда, где ход пропущен, а не в момент пропуска.
 // Гарантированный крит помнит источник: nextCrit = 'tropy' (пассивка Тропы Зверя) или 'invis' (Шаг в Ничто), надпись в журнале по источнику.
-// Действия только буквами: Q обычная атака, W E R скиллы, T ульта. Цифры 0-4 не принимаются и не переводятся.
-// КД бойца - объект по буквам: cd.Q, cd.W, cd.E, cd.R, cd.T. getSkillInfo отдает объект {passive, W, E, R, T}, не массив.
+// Действия только буквами: Q обычная атака, W E R скиллы, T ульта, Y Аптечка, U общий бафф, I личный скилл. Цифры не принимаются и не переводятся.
+// КД бойца - объект по буквам: cd.Q, cd.W, cd.E, cd.R, cd.T, cd.Y, cd.U, cd.I. getSkillInfo отдает объект {passive, W, E, R, T, Y, U, I}, не массив.
 // Формула урона: крит считается ДО защиты. Урон = raw * множитель крита - защита + ранд от -10 до +10, минимум 1. Обычная атака крит 1.5, скилл крит 1.3, без крита 1.0. Бастион режет уже готовый урон после формулы пополам и отражает 25% от значения до Бастиона. Яд и кровотечение - истинный урон, без крита и без защиты, как было.
 // Аватар Империи: неуязвим 2 раунда, +50% макс HP и +200% урона на 3 раунда, то есть урон x3. Бонус HP считается только от базового макс HP в начале боя, после конца Аватара бонус снимается, HP выше базы срезается до базы, повторный каст бонус не стакает.
 // Альфа Хищник: 5 раундов, +50% макс HP только от базового макс HP и +100% урона. После конца волка бонус HP снимается так же, повторный каст бонус не стакает.
@@ -15,8 +16,8 @@
 // Данные героев и врагов - из assets/js/db/heroes.js и enemies.js, как есть.
 // Мана и КД - только из heroes.js, без запасных значений. Если нет в heroes.js - ошибка в лог, а не выдумка.
 
-const ACTION_KEYS = ['Q','W','E','R','T'];
-const SKILL_KEYS = ['W','E','R','T'];
+const ACTION_KEYS = ['Q','W','E','R','T','Y','U','I'];
+const SKILL_KEYS = ['W','E','R','T','Y','U','I'];
 
 function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
 function isMassPvp(battle){ return !!(battle && battle.mode==='mass-pvp'); }
@@ -31,7 +32,10 @@ const HEROES = {
     ['Проклятие Душ','W',['./assets/heroes/icon_proklyatie_dush.jpg'],'💜','Луч света наносит 200% урона + крадет 5 маны у врага и накладывает Страх Душ: -20% урона врага на 2 раунда.','КД: 3 раундов - Мана: 10 - -20% урона врага 2р'],
     ['Аметистовая Тюрьма','E',['./assets/heroes/icon_ametistovaya_tyurma.jpg'],'👻','Призыватель заключает всех врагов в клетку на 1 раунд. В конце раунда клетка взрывается нанося всем 300% урона.','КД: 10 раундов - Мана: 15 - Контроль: Стан АОЕ 1 раунд'],
     ['Похищение Жизни','R',['./assets/heroes/icon_pokhishchenie_zhizni.jpg'],'💀','Связь с врагом на 4 раунда: 30% урона, который ты получаешь, отражается во врага, и 30% урона врага хилит тебя.','КД: 18 раундов - Мана: 30 - 30% получаемого урона - отдача 30% лайфстил'],
-    ['Аметистовый Закат','T',['./assets/heroes/icon_ametistovyy_zakat.jpg'],'🌌','ULTIMATE: Выпускает 5 аметистовых душ, каждая ищет врага и наносит 200% урона + станит на 1 раунд. Если враг один - все 5 попадают в него.','КД: 25 раундов - Мана: 100 - Урон: до 1000% + стан 1 раунд']
+    ['Аметистовый Закат','T',['./assets/heroes/icon_ametistovyy_zakat.jpg'],'🌌','ULTIMATE: Выпускает 5 аметистовых душ, каждая ищет врага и наносит 200% урона + станит на 1 раунд. Если враг один - все 5 попадают в него.','КД: 25 раундов - Мана: 100 - Урон: до 1000% + стан 1 раунд'],
+    ['Аптечка','Y',['./assets/heroes/icon_aptechka.webp'],'✚','Восстанавливает 30% макс HP и 30% макс маны. Один раз за бой. Не работает в PvP.','КД: 0 раундов - Мана: 0 - +30% HP и маны, 1 раз за бой, не в PvP'],
+    ['Фурия','U',['./assets/heroes/icon_furia.webp'],'🔥','+30% урона на 5 раундов.','КД: 8 раундов - Мана: 20 - +30% DMG 5р'],
+    ['Резонанс Душ','I',['./assets/heroes/icon_rezonans_dush.webp'],'👻','Все духи сразу атакуют, каждый наносит 150% урона. Духи не пропадают.','КД: 6 раундов - Мана: 20 - Духи бьют сразу 150%']
   ]
 },
 'necro-m': {
@@ -43,7 +47,10 @@ const HEROES = {
     ['Костяное Копьё','W',['./assets/heroes/icon_kostyanoe_kopye.jpg'],'☠','Бросает кость, наносит +150% урона и накладывает Уязвимость Костей: +25% урон от саммонов на 2 раунда.','КД: 4 раунда - Мана: 15 - +25% урона от саммонов'],
     ['Костяной Щит','E',['./assets/heroes/icon_kostyanoy_shchit.jpg'],'🛡','Призывает щит из костей: 20% макс HP. При разрушении взрывается, нанося +300% урона всем врагам.','КД: 10 раундов - Мана: 30 - Щит: 20% HP - Урон +300% АОЕ'],
     ['Поднять Мёртвых','R',['./assets/heroes/icon_podnyat_mertvykh.jpg'],'👥','Воскрешает 2 скелетов подрывников. В 1 раунде 1 скелет взрывается и наносит 200% урона всем. Второй скелет взрывается во 2 раунде и наносит 300% урона всем.','КД: 18 раундов - Мана: 30 - Саммоны: 2'],
-    ['Армия Погибели','T',['./assets/heroes/icon_armiya_pogibeli.jpg'],'💀','ULTIMATE: Призывает 5 скелетов на 3 раунда. Каждый скелет имеет 100% урона призывателя. Скелеты игнорируют 25% защиты противника.','КД: 25 раундов - Мана: 100 - Игнор 25% защиты - Титан 200% урона']
+    ['Армия Погибели','T',['./assets/heroes/icon_armiya_pogibeli.jpg'],'💀','ULTIMATE: Призывает 5 скелетов на 3 раунда. Каждый скелет имеет 100% урона призывателя. Скелеты игнорируют 25% защиты противника.','КД: 25 раундов - Мана: 100 - Игнор 25% защиты - Титан 200% урона'],
+    ['Аптечка','Y',['./assets/heroes/icon_aptechka.webp'],'✚','Восстанавливает 30% макс HP и 30% макс маны. Один раз за бой. Не работает в PvP.','КД: 0 раундов - Мана: 0 - +30% HP и маны, 1 раз за бой, не в PvP'],
+    ['Панцирь','U',['./assets/heroes/icon_pantsiri.webp'],'🛡','+30% защиты на 5 раундов.','КД: 8 раундов - Мана: 20 - +30% DEF 5р'],
+    ['Могильный Холод','I',['./assets/heroes/icon_mogilinyi_holod.webp'],'❄','150% урона и -15% урона врага на 3 раунда.','КД: 6 раундов - Мана: 20 - Урон 150% - -15% DMG врага 3р']
   ]
 },
 'archer-f': {
@@ -55,7 +62,10 @@ const HEROES = {
     ['Двойной Выстрел','W',['./assets/heroes/icon_dvoynoy_vystrel.jpg'],'🎯','Выстреливает 2 стрелы по 200% урона каждая. Если обе попали в одну цель - кровотечение 25% урона игнорируя защиту на 2 раунда.','КД: 3 раунда - Мана: 5 - Урон: 400% + дот истинный 2р'],
     ['Ядовитая Лиана','E',['./assets/heroes/icon_yadovitaya_liana.jpg'],'🌿','Бросает лиану в ближайшего врага нанося ему 200% урона. Враг оглушается на 1 раунд и отравляется на 3 раунда. Отравленный враг получает 25% урона игнорируя защиту в течение 3 раундов.','КД: 10 раундов - Мана: 15 - Урон 200% + стан 1р + яд 25% истинный 3р'],
     ['Глаз Ястреба','R',['./assets/heroes/icon_glaz_yastreba.jpg'],'🦅','На 4 раунда видит всех врагов в радиусе (даже в инвизе) и получает +25% крит шанс. Атаки игнорируют 20% брони.','КД: 20 раундов - Мана: 20 - Крит: +25%'],
-    ['Буря Стрел','T',['./assets/heroes/icon_burya_strel.jpg'],'🌪','ULTIMATE: Прыжок в воздух, 9 стрел за 3 раунда по области. Каждая 150% урона + 25% шанс стана на 1 раунд.','КД: 25 раундов - Мана: 30 - Урон: до 1350% + стан']
+    ['Буря Стрел','T',['./assets/heroes/icon_burya_strel.jpg'],'🌪','ULTIMATE: Прыжок в воздух, 9 стрел за 3 раунда по области. Каждая 150% урона + 25% шанс стана на 1 раунд.','КД: 25 раундов - Мана: 30 - Урон: до 1350% + стан'],
+    ['Аптечка','Y',['./assets/heroes/icon_aptechka.webp'],'✚','Восстанавливает 30% макс HP и 30% макс маны. Один раз за бой. Не работает в PvP.','КД: 0 раундов - Мана: 0 - +30% HP и маны, 1 раз за бой, не в PvP'],
+    ['Фурия','U',['./assets/heroes/icon_furia.webp'],'🔥','+30% урона на 5 раундов.','КД: 8 раундов - Мана: 20 - +30% DMG 5р'],
+    ['Тройной Выстрел','I',['./assets/heroes/icon_troynoy_vystrel.webp'],'🎯','3 стрелы по 150% урона в случайных врагов. Если 2+ попали в одну цель - кровотечение 30% истинного урона на 2 раунда.','КД: 6 раундов - Мана: 20 - 3x150% случайно + кровь 30% 2р']
   ]
 },
 'archer-m': {
@@ -67,7 +77,10 @@ const HEROES = {
     ['Беглый выстрел','W',['./assets/heroes/icon_begliy_vistrel.jpg'],'🏹','Стреляет по ближайшему врагу, нанося 200% урона.','КД: 3 раунда - Мана: 5 - Урон: 200%'],
     ['Шаг в Ничто','E',['./assets/heroes/icon_shag_v_nichto.jpg'],'🌑','Становится невидимым на 3 раунда. Следующая атака в инвизе критует гарантированно и снимает эффект инвиза.','КД: 20 раундов - Мана: 25'],
     ['Призрачная Стрела','R',['./assets/heroes/icon_prizrachnaya_strela.jpg'],'💫','Выпускает стрелу, проходящую сквозь врагов. Наносит 200% урона и оглушает на 1 раунд с вероятностью 33%. Пронзает до 3 целей.','КД: 5 раундов - Мана: 20 - Урон: 200% + стан 33%'],
-    ['Залп Бездны','T',['./assets/heroes/icon_zalp_bezdny.jpg'],'🌌','ULTIMATE: Выпускает 7 стрел. Каждая стрела наносит 200% урона одному противнику. Если цель одна - весь урон попадает в нее 1400% урона.','КД: 25 раундов - Мана: 40 - Урон: 1400% (7x200%)']
+    ['Залп Бездны','T',['./assets/heroes/icon_zalp_bezdny.jpg'],'🌌','ULTIMATE: Выпускает 7 стрел. Каждая стрела наносит 200% урона одному противнику. Если цель одна - весь урон попадает в нее 1400% урона.','КД: 25 раундов - Мана: 40 - Урон: 1400% (7x200%)'],
+    ['Аптечка','Y',['./assets/heroes/icon_aptechka.webp'],'✚','Восстанавливает 30% макс HP и 30% макс маны. Один раз за бой. Не работает в PvP.','КД: 0 раундов - Мана: 0 - +30% HP и маны, 1 раз за бой, не в PvP'],
+    ['Фурия','U',['./assets/heroes/icon_furia.webp'],'🔥','+30% урона на 5 раундов.','КД: 8 раундов - Мана: 20 - +30% DMG 5р'],
+    ['Метка Смерти','I',['./assets/heroes/icon_metka_teni.webp'],'☠','Метка на 3 раунда: цель получает +30% урона от твоих атак.','КД: 8 раундов - Мана: 15 - +30% урона по цели 3р']
   ]
 },
 'mage-m': {
@@ -79,7 +92,10 @@ const HEROES = {
     ['Ледяное Копьё','W',['./assets/heroes/icon_ledyanoe_kopye.jpg'],'❄','Бросает ледяное копьё в спину своего врага, нанося +250% урона и уменьшает его защиту на 20%.','КД: 3 раундов - Мана: 10 - Урон: 235x2,5 - Защита -20%'],
     ['Сфера Бури','E',['./assets/heroes/icon_sfera_buri.jpg'],'⚡','Создает сферу, которая 3 раунда бьёт молниями ближайших врагов (3 цели) по +160% урона каждый раунд.','КД: 10 раундов - Мана: 20 - Тиков: 3x235x160%'],
     ['Лавина','R',['./assets/heroes/icon_lavina.jpg'],'🏔','Вызывает лавину, которая наносит всем врагам +300% урона.','КД: 15 раундов - Мана: 30 - Урон: 235x3 всем врагам'],
-    ['Аннигиляция Времени','T',['./assets/heroes/icon_annigilyatsiya_vremeni.jpg'],'🌌','ULTIMATE: Замораживает время на 2 раунда (враги не могут двигаться/атаковать) (стан), после двух раундов взрыв на +350% урона всем.','КД: 25 раундов - Мана: 50 - Урон: 350% + контроль 2 раундов']
+    ['Аннигиляция Времени','T',['./assets/heroes/icon_annigilyatsiya_vremeni.jpg'],'🌌','ULTIMATE: Замораживает время на 2 раунда (враги не могут двигаться/атаковать) (стан), после двух раундов взрыв на +350% урона всем.','КД: 25 раундов - Мана: 50 - Урон: 350% + контроль 2 раундов'],
+    ['Аптечка','Y',['./assets/heroes/icon_aptechka.webp'],'✚','Восстанавливает 30% макс HP и 30% макс маны. Один раз за бой. Не работает в PvP.','КД: 0 раундов - Мана: 0 - +30% HP и маны, 1 раз за бой, не в PvP'],
+    ['Фурия','U',['./assets/heroes/icon_furia.webp'],'🔥','+30% урона на 5 раундов.','КД: 8 раундов - Мана: 20 - +30% DMG 5р'],
+    ['Временная Петля','I',['./assets/heroes/icon_vremennaya_petlya.webp'],'⏳','Сразу уменьшает оставшийся КД скиллов W, E, R и U на 3 раунда и даёт +20% макс маны. Ульта T и этот скилл I не затрагиваются.','КД: 20 раундов - Мана: 0 - -3 КД W/E/R/U - +20% макс маны']
   ]
 },
 'mage-f': {
@@ -91,7 +107,10 @@ const HEROES = {
     ['Огненный Шар','W',['./assets/heroes/icon_ognennyy_shar.jpg'],'🔥','Огненный шар наносит 150% урона + поджог 20% урона на 2 раунда. При крите - все враги получают урон.','КД: 4 раунда - Мана: 15 - Урон: 150% + 20% дот'],
     ['Извержение','E',['./assets/heroes/icon_izverzhenie.jpg'],'💥','Взрыв под ногами, отбрасывает всех врагов и наносит 200% урона. Оставляет лаву на 3 раунда: 50% урона за раунд всем врагам.','КД: 12 раундов - Мана: 25 - Урон 200% АОЕ + дот'],
     ['Метеор','R',['./assets/heroes/icon_meteor.jpg'],'☄','Падает метеор нанося 500% урона всем врагам. В следующем раунде ударная волна наносит еще 300% урона всем врагам.','КД: 20 раундов - Мана: 50 - Урон 500% + 300% АОЕ'],
-    ['Судный День','T',['./assets/heroes/icon_sudnyy_den.jpg'],'🌋','ULTIMATE: 4 метеора за 4 раунда по области, каждый 200% урона. Последний - суперметеор 400% + поджог земли 50% урона на 2 раунда.','КД: 25 раундов - Мана: 100 - Урон: 1000% АОЕ + дот']
+    ['Судный День','T',['./assets/heroes/icon_sudnyy_den.jpg'],'🌋','ULTIMATE: 4 метеора за 4 раунда по области, каждый 200% урона. Последний - суперметеор 400% + поджог земли 50% урона на 2 раунда.','КД: 25 раундов - Мана: 100 - Урон: 1000% АОЕ + дот'],
+    ['Аптечка','Y',['./assets/heroes/icon_aptechka.webp'],'✚','Восстанавливает 30% макс HP и 30% макс маны. Один раз за бой. Не работает в PvP.','КД: 0 раундов - Мана: 0 - +30% HP и маны, 1 раз за бой, не в PvP'],
+    ['Фурия','U',['./assets/heroes/icon_furia.webp'],'🔥','+30% урона на 5 раундов.','КД: 8 раундов - Мана: 20 - +30% DMG 5р'],
+    ['Пепельный Покров','I',['./assets/heroes/icon_pepelinyi_pokrov.webp'],'🌋','На 3 раунда: каждый враг, ударивший тебя, сразу получает 25% твоего урона истинным уроном.','КД: 12 раундов - Мана: 25 - Истинный урон 25% атакующему 3р']
   ]
 },
 'warrior-f': {
@@ -103,7 +122,10 @@ const HEROES = {
     ['Рассекающий Волк','W',['./assets/heroes/icon_rassekayushchiy_volk.jpg'],'🗡','2 удара мечом по 200% урона каждый.','КД: 3 раунда - Мана: 5 - Урон: 400%'],
     ['Щит Волчьего Вожака','E',['./assets/heroes/icon_shchit_volchego_vozhaka.jpg'],'🛡','Поднимает щит с волком на 4 раунда, блокирует урон с вероятностью 50%. Успешный блок дает контратаку на 350% урона.','КД: 15 раундов - Мана: 20 - Блок: 50%'],
     ['Зов Стаи','R',['./assets/heroes/icon_zov_stai.jpg'],'🐾','Издает зов волка, который станит 1 врага, все остальные враги получают 200% урона, оглушенный враг получает урон 2 раза.','КД: 15 раундов - Мана: 20 - Волки: 200% АОЕ + стан'],
-    ['Альфа Хищник','T',['./assets/heroes/icon_alfa_khishchnik.jpg'],'🌕','ULTIMATE: Превращается в волка на 5 раундов: +50% макс HP, +100% урона. Сам каст не наносит урона и крови. Все атаки во время волка наносят кровотечение 50% истинного урона.','КД: 20 раундов - Мана: 20 - +50% HP +100% урона + 50% истинная кровь от атак, без урона на касте']
+    ['Альфа Хищник','T',['./assets/heroes/icon_alfa_khishchnik.jpg'],'🌕','ULTIMATE: Превращается в волка на 5 раундов: +50% макс HP, +100% урона. Сам каст не наносит урона и крови. Все атаки во время волка наносят кровотечение 50% истинного урона.','КД: 20 раундов - Мана: 20 - +50% HP +100% урона + 50% истинная кровь от атак, без урона на касте'],
+    ['Аптечка','Y',['./assets/heroes/icon_aptechka.webp'],'✚','Восстанавливает 30% макс HP и 30% макс маны. Один раз за бой. Не работает в PvP.','КД: 0 раундов - Мана: 0 - +30% HP и маны, 1 раз за бой, не в PvP'],
+    ['Панцирь','U',['./assets/heroes/icon_pantsiri.webp'],'🛡','+30% защиты на 5 раундов.','КД: 8 раундов - Мана: 20 - +30% DEF 5р'],
+    ['Волчий Рывок','I',['./assets/heroes/icon_volchiy_ryvok.webp'],'🐺','200% урона и +20% шанс парирования на 2 раунда.','КД: 6 раундов - Мана: 10 - Урон 200% - +20% парирование 2р']
   ]
 },
 'warrior-m': {
@@ -115,7 +137,10 @@ const HEROES = {
     ['Удар Льва','W',['./assets/heroes/icon_udar_lva.jpg'],'⚔','Мощный удар щитом, наносит 200% урона + оглушение на 1 раунд.','КД: 8 раундов - Мана: 10 - Стан: 1 раунд - Урон 200%'],
     ['Имперский Бастион','E',['./assets/heroes/icon_imperskiy_bastion.jpg'],'🛡','Поднимает щит на 3 раунда, блокирует 50% урона и отражает 25% урона обратно. Союзники за спиной -20% урона.','КД: 15 раундов - Мана: 30 - Блок: 50% - Отражение 25%'],
     ['Рассекающий удар','R',['./assets/heroes/icon_rassekayushchiy_udar.jpg'],'📯','Удар мечом 200% урона по ближайшему противнику.','КД: 3 раунда - Мана: 5 - Урон 200%'],
-    ['Аватар Империи','T',['./assets/heroes/icon_avatar_imperii.jpg'],'👑','ULTIMATE: Неуязвим на 2 раунда, +50% макс HP, +200% урона на 3 раунда. Все враги на поле боя получают 200% урона единожды.','КД: 35 раундов - Мана: 50 - Урон: +200% - HP: +50%']
+    ['Аватар Империи','T',['./assets/heroes/icon_avatar_imperii.jpg'],'👑','ULTIMATE: Неуязвим на 2 раунда, +50% макс HP, +200% урона на 3 раунда. Все враги на поле боя получают 200% урона единожды.','КД: 35 раундов - Мана: 50 - Урон: +200% - HP: +50%'],
+    ['Аптечка','Y',['./assets/heroes/icon_aptechka.webp'],'✚','Восстанавливает 30% макс HP и 30% макс маны. Один раз за бой. Не работает в PvP.','КД: 0 раундов - Мана: 0 - +30% HP и маны, 1 раз за бой, не в PvP'],
+    ['Панцирь','U',['./assets/heroes/icon_pantsiri.webp'],'🛡','+30% защиты на 5 раундов.','КД: 8 раундов - Мана: 20 - +30% DEF 5р'],
+    ['Рык Льва','I',['./assets/heroes/icon_ryk_liva.webp'],'🦁','150% урона и -15% урона врага на 3 раунда.','КД: 7 раундов - Мана: 15 - Урон 150% - -15% DMG врага 3р']
   ]
 }
 };
@@ -297,7 +322,12 @@ function getSkillInfo(heroId){
     var mana = null, cd = null;
     if(key==='PASSIVE'){ mana = 0; cd = 0; }
     else { mana = parseMana(full); cd = parseCd(full); }
-    out[key==='PASSIVE' ? 'passive' : key] = {key:key, name:sk[0], icons:sk[2]||[], emoji:sk[3]||'', desc:sk[4]||'', short:sk[5]||'', mana:mana, cd:cd, full:full};
+    var info = {key:key, name:sk[0], icons:sk[2]||[], emoji:sk[3]||'', desc:sk[4]||'', short:sk[5]||'', mana:mana, cd:cd, full:full};
+    if(key==='Y'){ info.self = true; info.buff = true; info.pvpBlocked = true; info.oncePerBattle = true; }
+    if(key==='U'){ info.self = true; info.buff = true; }
+    if(key==='I' && heroId==='archer-f'){ info.randomTargets = true; }
+    if(key==='I' && (heroId==='mage-m' || heroId==='mage-f')){ info.self = true; info.buff = true; }
+    out[key==='PASSIVE' ? 'passive' : key] = info;
   }
   return out;
 }
@@ -330,7 +360,7 @@ function getHeroBattleSkills(heroId){
     attack:{key:'Q', name:'АТАКА', icon:'assets/heroes/icon_attack.webp', emoji:'', desc:'Обычная атака', short:'', mana:0, cd:0},
     skills: SKILL_KEYS.map(function(key){
       var sk = infos[key] || {};
-      return {key:key, name:sk.name||'', icon:(sk.icons && sk.icons[0])||'', emoji:sk.emoji||'', desc:sk.desc||'', short:sk.short||'', mana:sk.mana||0, cd:sk.cd||0};
+      return {key:key, name:sk.name||'', icon:(sk.icons && sk.icons[0])||'', emoji:sk.emoji||'', desc:sk.desc||'', short:sk.short||'', mana:sk.mana||0, cd:sk.cd||0, self:!!sk.self, buff:!!sk.buff, randomTargets:!!sk.randomTargets, pvpBlocked:!!sk.pvpBlocked, oncePerBattle:!!sk.oncePerBattle};
     })
   };
 }
@@ -408,7 +438,10 @@ function makeFighter(opts){
     passiveShieldUsed:false, skeletons:0, skeletonsArmy:0, skeletonsArmyTurns:0,
     spirits:0, skeletonsBomber:[], timeWarpStacks:0, summonBonusTurns:0, summonBonusPct:0,
     turnBegun:false,
-    cd:{Q:0,W:0,E:0,R:0,T:0}
+    medkitUsed:false, furiaTurns:0, pantsirTurns:0,
+    graveChillTurns:0, lionRoarTurns:0, deathMarkTurns:0,
+    ashTurns:0, wolfLungeParryTurns:0,
+    cd:{Q:0,W:0,E:0,R:0,T:0,Y:0,U:0,I:0}
   };
 }
 function baseMaxHpOf(f){
@@ -424,12 +457,16 @@ function effDmg(f, t){
   if(f.hero==='warrior-f' && f.hp < f.maxHp*0.3) m *= 1.5;
   if(f.timeWarpStacks>0) m *= (1 + 0.10*Math.min(5, f.timeWarpStacks));
   if(t && t.markTurns>0) m *= 2.0;
+  if(f.furiaTurns>0) m *= 1.30;
+  if(f.graveChillTurns>0) m *= 0.85;
+  if(f.lionRoarTurns>0) m *= 0.85;
   if(f.fearTurns>0) m *= 0.80;
   if(f.dmgDown) m *= (1 - f.dmgDown/100);
   return Math.floor(m);
 }
 function effDef(f){
   var d = f.baseDef * (1 + (f.defBonus||0)/100);
+  if(f.pantsirTurns>0) d *= 1.30;
   if(f.defDown) d *= (1 - f.defDown/100);
   if(f.hero==='warrior-m'){
     var lost = 1 - (f.hp / Math.max(1,f.maxHp));
@@ -447,7 +484,7 @@ function effCrit(f){
 }
 function isTankHero(heroId){ var h = HEROES[heroId]; return !!(h && h.role && h.role.indexOf('TANK')!==-1); }
 function effDodge(f){ if(!f || isTankHero(f.hero)) return 0; if(f.stunTurns>0) return 0; return f.baseDodge + (f.dodgeBonus||0); }
-function effParry(f){ if(!f || !isTankHero(f.hero)) return 0; if(f.stunTurns>0) return 0; return f.baseParry + (f.parryBonus||0); }
+function effParry(f){ if(!f || !isTankHero(f.hero)) return 0; if(f.stunTurns>0) return 0; return f.baseParry + (f.parryBonus||0) + (f.wolfLungeParryTurns>0 ? 20 : 0); }
 function applyStun(f, turns){ if(!f) return; f.stunTurns = Math.max(f.stunTurns||0, turns||1); f.stunSkipped = false; }
 function consumeStunSkip(f){ if(!f || !(f.stunTurns>0)) return false; f.stunSkipped = true; return true; }
 function applyReflectDamage(battle, attacker, defender, raw, label){
@@ -548,6 +585,7 @@ function dealDamage(battle, attacker, defender, raw, opts){
     var critMult = isCrit ? (isBasic ? 1.5 : 1.3) : 1.0;
     dmg = Math.max(1, Math.floor(raw*critMult - effDefVal + rand(-10,10)));
   }
+  if(!isTrue && attacker.hero==='archer-m' && defender.deathMarkTurns>0) dmg = Math.floor(dmg*1.30);
   var bastionRefl = 0;
   if(!isTrue && defender.bastionTurns>0){
     var orig = dmg;
@@ -576,6 +614,13 @@ function dealDamage(battle, attacker, defender, raw, opts){
   }
   defender.hp = Math.max(0, defender.hp - dmg);
   if(isSummon){ battle.log.push({turn:battle.turn, msg:label+' -> '+defender.name+' получил '+dmg+' урона'+(isCrit?' КРИТ!':'')+' [HP '+defender.hp+'/'+defender.maxHp+']', type: attacker.isMob?'enemy-hit':'hit'}); } else { battle.log.push({turn:battle.turn, msg:attacker.name+' использовал '+label+' -> '+defender.name+' получил '+dmg+' урона'+(isCrit?' КРИТ!':'')+' [HP '+defender.hp+'/'+defender.maxHp+']', type: attacker.isMob?'enemy-hit':'hit'}); }
+  if(defender.ashTurns>0 && dmg>0 && attacker!==defender && !isTrue && !(opts && opts.isAsh)){
+    var ashDmg = Math.max(1, Math.floor(effDmg(defender, attacker)*0.25));
+    var prevCrit = battle ? battle._lastCrit : false;
+    var prevMiss = battle ? battle._lastMiss : null;
+    dealDamage(battle, defender, attacker, ashDmg, {isTrue:true, isCounter:true, isAsh:true, label:'Пепельный Покров [25% истинный]'});
+    if(battle){ battle._lastCrit = prevCrit; battle._lastMiss = prevMiss; }
+  }
   if(bastionRefl>0 && defender.hp>=0){ applyReflectDamage(battle, defender, attacker, bastionRefl, 'Бастион отражение'); }
   if(attacker.hero==='warrior-f' && attacker.hp < attacker.maxHp*0.3 && dmg>0){
     var heal = Math.floor(dmg*0.3);
@@ -607,6 +652,11 @@ function checkAndSpend(battle, attacker, skillInfo, key){
   if(!skillInfo) return {ok:false, error:'Нет скилла '+key+' в heroes.js'};
   if(skillInfo.mana===null) return {ok:false, error:'Нет маны в heroes.js для '+skillInfo.name};
   if(skillInfo.cd===null) return {ok:false, error:'Нет КД в heroes.js для '+skillInfo.name};
+  if(key==='Y'){
+    var mode = (battle && battle.mode) || '';
+    if(mode==='pvp' || mode==='mass-pvp') return {ok:false, error:'Аптечка не работает в PvP'};
+    if(attacker.medkitUsed) return {ok:false, error:'Аптечка уже использована в этом бою'};
+  }
   if(attacker.cd[key]>0) return {ok:false, error:'Скилл '+key+' на КД '+attacker.cd[key]};
   if(attacker.mana < skillInfo.mana) return {ok:false, error:'Не хватает маны, нужно '+skillInfo.mana};
   attacker.mana -= skillInfo.mana;
@@ -633,11 +683,12 @@ function addLavaDot(f, source, pct, turns, sourceFighter){
 function summonBonusPct(p){
   return (p.summonBonusTurns>0 ? (p.summonBonusPct||0) : 0);
 }
-function spiritAttack(battle, p, e, count, startIndex){
+function spiritAttack(battle, p, e, count, startIndex, mult){
   var bonus = summonBonusPct(p);
+  var m = mult || 2.0;
   for(var i=0;i<count;i++){
     if(e.hp<=0) break;
-    dealDamage(battle, p, e, Math.floor(p.baseDmg*2.0*(1+bonus/100)), {label:'Дух '+((startIndex||0)+i+1)+' ['+Math.round(200*(1+bonus/100))+'%]', isSummon:true});
+    dealDamage(battle, p, e, Math.floor(p.baseDmg*m*(1+bonus/100)), {label:'Дух '+((startIndex||0)+i+1)+' ['+Math.round(m*100*(1+bonus/100))+'%]', isSummon:true});
   }
 }
 function legionAttack(battle, p, e){
@@ -898,7 +949,7 @@ function afterSkillPassive(battle, attacker, defender){
 
 function executeSkill(battle, attacker, defender, key, skillInfos){
   if(ACTION_KEYS.indexOf(key)===-1){
-    var keyError = 'Нет такого действия: нужна буква Q, W, E, R или T';
+    var keyError = 'Нет такого действия: нужна буква Q, W, E, R, T, Y, U или I';
     battle.log.push({turn:battle.turn, msg:keyError, type:'miss'});
     return {ok:false, error:keyError};
   }
@@ -931,7 +982,100 @@ function executeSkill(battle, attacker, defender, key, skillInfos){
     }
     return {ok:true, dealt:dealt};
   }
+  if(key==='Y'){
+    attacker.medkitUsed = true;
+    var healHp = Math.floor(attacker.maxHp*0.30);
+    var healMana = Math.floor(attacker.maxMana*0.30);
+    attacker.hp = Math.min(attacker.maxHp, attacker.hp+healHp);
+    attacker.mana = Math.min(attacker.maxMana, attacker.mana+healMana);
+    battle.log.push({turn:battle.turn, msg:'Аптечка: +'+healHp+' HP и +'+healMana+' маны [HP '+attacker.hp+'/'+attacker.maxHp+', мана '+attacker.mana+'/'+attacker.maxMana+']', type:'heal'});
+    return {ok:true};
+  }
+  if(key==='U'){
+    if(isTankHero(hero)){
+      attacker.pantsirTurns = 5;
+      battle.log.push({turn:battle.turn, msg:'Панцирь: +30% защиты на 5р', type:'skill'});
+    } else {
+      attacker.furiaTurns = 5;
+      battle.log.push({turn:battle.turn, msg:'Фурия: +30% урона на 5р', type:'skill'});
+    }
+    return {ok:true};
+  }
   attacker.spellCount = (attacker.spellCount||0)+1;
+  if(key==='I'){
+    if(hero==='necro-f'){
+      var spiritCount = attacker.spirits||0;
+      if(spiritCount>0){
+        battle.log.push({turn:battle.turn, msg:'Резонанс Душ: '+spiritCount+' дух(ов) бьют сразу, каждый 150%', type:'skill'});
+        spiritAttack(battle, attacker, defender, spiritCount, 0, 1.5);
+      } else {
+        battle.log.push({turn:battle.turn, msg:'Резонанс Душ: духов пока нет', type:'skill'});
+      }
+      afterSkillPassive(battle, attacker, defender);
+      return {ok:true};
+    }
+    if(hero==='necro-m'){
+      var dChill = dealDamage(battle, attacker, defender, Math.floor(baseDmg*1.5), {label:'Могильный Холод [150%]'} );
+      if(dChill>0 && defender.hp>0){ defender.graveChillTurns = 3; battle.log.push({turn:battle.turn, msg:'Могильный Холод: -15% урона врага 3р', type:'skill'}); }
+      return {ok:true};
+    }
+    if(hero==='archer-f'){
+      var pool = (battle && Array.isArray(battle.enemies) && battle.enemies.length) ? battle.enemies.filter(function(x){ return x && x.hp>0; }) : [defender];
+      if(!pool.length) pool = [defender];
+      var hitsByTarget = [];
+      for(var ai=0; ai<3; ai++){
+        var alivePool = pool.filter(function(x){ return x.hp>0; });
+        if(!alivePool.length) break;
+        var tgt = alivePool[Math.floor(Math.random()*alivePool.length)];
+        var dArrow = dealDamage(battle, attacker, tgt, Math.floor(baseDmg*1.5), {label:'Тройной Выстрел '+(ai+1)+' [150%]'} );
+        if(dArrow>0){
+          var rec = null;
+          for(var hi=0; hi<hitsByTarget.length; hi++){ if(hitsByTarget[hi].target===tgt) rec = hitsByTarget[hi]; }
+          if(rec) rec.count += 1; else hitsByTarget.push({target:tgt, count:1});
+        }
+      }
+      for(var hj=0; hj<hitsByTarget.length; hj++){
+        var hr = hitsByTarget[hj];
+        if(hr.count>=2 && hr.target.hp>0){
+          battle.log.push({turn:battle.turn, msg:'Тройной Выстрел: кровотечение 30% истинный 2р по '+hr.target.name+' ['+hr.count+' стрелы в цель]', type:'skill'});
+          applyBleedDot(battle, attacker, hr.target, 30, 2);
+        }
+      }
+      return {ok:true};
+    }
+    if(hero==='archer-m'){
+      defender.deathMarkTurns = 3;
+      battle.log.push({turn:battle.turn, msg:'Метка Смерти: +30% урона по '+defender.name+' от твоих атак 3р', type:'skill'});
+      return {ok:true};
+    }
+    if(hero==='mage-m'){
+      ['W','E','R','U'].forEach(function(k){ attacker.cd[k] = Math.max(0, (attacker.cd[k]||0) - 3); });
+      var manaBefore = attacker.mana || 0;
+      var manaGain = Math.floor((attacker.maxMana||0)*0.20);
+      attacker.mana = Math.min(attacker.maxMana||manaBefore, manaBefore + manaGain);
+      battle.log.push({turn:battle.turn, msg:'Временная Петля: КД W/E/R/U -3р, +'+(attacker.mana-manaBefore)+' маны [мана '+attacker.mana+'/'+attacker.maxMana+']', type:'skill'});
+      afterSkillPassive(battle, attacker, defender);
+      return {ok:true};
+    }
+    if(hero==='mage-f'){
+      attacker.ashTurns = 3;
+      battle.log.push({turn:battle.turn, msg:'Пепельный Покров: атакующий сразу получает 25% истинного урона, 3р', type:'skill'});
+      afterSkillPassive(battle, attacker, defender);
+      return {ok:true};
+    }
+    if(hero==='warrior-f'){
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Волчий Рывок [200%]'} );
+      attacker.wolfLungeParryTurns = 2;
+      battle.log.push({turn:battle.turn, msg:'Волчий Рывок: +20% шанс парирования 2р', type:'skill'});
+      return {ok:true};
+    }
+    if(hero==='warrior-m'){
+      dealDamage(battle, attacker, defender, Math.floor(baseDmg*1.5), {label:'Рык Льва [150%]'} );
+      if(defender.hp>0 && !(battle && battle._lastMiss)){ defender.lionRoarTurns = 3; battle.log.push({turn:battle.turn, msg:'Рык Льва: -15% урона врага 3р', type:'skill'}); }
+      return {ok:true};
+    }
+    return {ok:false, error:'Нет личного скилла I у '+hero};
+  }
   if(hero==='necro-f'){
     if(key==='W'){
       dealDamage(battle, attacker, defender, Math.floor(baseDmg*2.0), {label:'Проклятие Душ [200%]'});
@@ -1226,6 +1370,13 @@ function tickFighterTimers(ff){
     }
   }
   if(ff.linkTurns>0) ff.linkTurns -= 1;
+  if(ff.furiaTurns>0) ff.furiaTurns -= 1;
+  if(ff.pantsirTurns>0) ff.pantsirTurns -= 1;
+  if(ff.graveChillTurns>0) ff.graveChillTurns -= 1;
+  if(ff.lionRoarTurns>0) ff.lionRoarTurns -= 1;
+  if(ff.deathMarkTurns>0) ff.deathMarkTurns -= 1;
+  if(ff.ashTurns>0) ff.ashTurns -= 1;
+  if(ff.wolfLungeParryTurns>0) ff.wolfLungeParryTurns -= 1;
   if(ff.defDown>0) ff.defDown = 0;
   if(ff.dmgDown>0) ff.dmgDown = 0;
   if(ff.summonBonusTurns>0) ff.summonBonusTurns -= 1;
@@ -1410,7 +1561,7 @@ function startBattle(opts){
   var battle = {
     username:username, loc:loc, stage:stage, heroId:heroId, playerName:save.name||heroData.n||'VOLAND',
     player:player, enemy:mob, enemyData:enemyData, calc:calc, guildBonus:guildBonus,
-    turn:1, isOver:false, result:null, log:[], rewards:null, skillInfos:skillInfos, save:save, guild:guild, items:items, lastActionKey:null
+    turn:1, isOver:false, result:null, log:[], rewards:null, skillInfos:skillInfos, save:save, guild:guild, items:items, lastActionKey:null, mode:'pve'
   };
   battle.log.push({turn:1, msg:'Бой: '+(save.name||heroData.n||'VOLAND')+' ['+heroData.n+'] против '+enemyData.name+' [ЛОК '+loc+' СТЕЙДЖ '+stage+']', type:''});
   battle.log.push({turn:1, msg:'Формула: урон = raw * крит - защита моба + ранд от -10 до +10, мин 1. Обычная атака крит 1.5, скилл крит 1.3', type:''});
@@ -1500,7 +1651,7 @@ function enemyTurn(battle){
 }
 function doAction(battle, key){
   if(battle.isOver) return {ok:false, error:'Бой закончен'};
-  if(ACTION_KEYS.indexOf(key)===-1) return {ok:false, error:'Нет такого действия: нужна буква Q, W, E, R или T'};
+  if(ACTION_KEYS.indexOf(key)===-1) return {ok:false, error:'Нет такого действия: нужна буква Q, W, E, R, T, Y, U или I'};
   var p = battle.player;
   var e = battle.enemy;
   battle.lastActionKey = key;
@@ -1542,13 +1693,13 @@ function getPublicState(battle){
     if(!si) continue;
     var cd = p.cd[key]||0;
     var can = cd===0 && p.mana >= (si.mana||0) && !battle.isOver;
-    skills.push({key:key, name:si.name, emoji:si.emoji||'⚔', icon:(si.icons && si.icons[0])||'', icons:si.icons||[], mana:si.mana, cd:cd, canUse:can, desc:si.desc, short:si.short, isUlt:key==='T'});
+    skills.push({key:key, name:si.name, emoji:si.emoji||'⚔', icon:(si.icons && si.icons[0])||'', icons:si.icons||[], mana:si.mana, cd:cd, canUse:can && !(key==='Y' && p.medkitUsed), desc:si.desc, short:si.short, isUlt:key==='T', self:!!si.self, buff:!!si.buff, randomTargets:!!si.randomTargets, pvpBlocked:!!si.pvpBlocked, oncePerBattle:!!si.oncePerBattle});
   }
   var heroData = HEROES[battle.heroId] || {};
   return {
     loc:battle.loc, stage:battle.stage, heroId:battle.heroId, heroName:battle.playerName, heroImg:heroData.img||'', heroRole:heroData.role||'', heroIcon:heroData.img||'',
     turn:battle.turn, isOver:!!battle.isOver, result:battle.result||null, lastActionKey:battle.lastActionKey||null,
-    player:{name:p.name, hp:p.hp, maxHp:p.maxHp, mana:p.mana, maxMana:p.maxMana, shield:p.shield, cd:{Q:p.cd.Q||0,W:p.cd.W||0,E:p.cd.E||0,R:p.cd.R||0,T:p.cd.T||0}, spirits:p.spirits||0, skeletons:p.skeletons||0},
+    player:{name:p.name, hp:p.hp, maxHp:p.maxHp, mana:p.mana, maxMana:p.maxMana, shield:p.shield, cd:{Q:p.cd.Q||0,W:p.cd.W||0,E:p.cd.E||0,R:p.cd.R||0,T:p.cd.T||0,Y:p.cd.Y||0,U:p.cd.U||0,I:p.cd.I||0}, spirits:p.spirits||0, skeletons:p.skeletons||0},
     enemy:{name:e.name, eng:battle.enemyData.eng||'', icon:battle.enemyData.icon||'', img:battle.enemyData.img||'', hp:e.hp, maxHp:e.maxHp, def:effDef(e), dmg:effDmg(e,p), stun:e.stunTurns||0, boss:!!battle.enemyData.boss},
     skills:skills,
     log:battle.log.slice(-200),

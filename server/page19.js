@@ -425,7 +425,7 @@ function isProtectSkill(info){
 
 function parseSkillKey(body){
   var key = body.skill !== undefined ? body.skill : body.action;
-  return ['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1 ? null : key;
+  return ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1 ? null : key;
 }
 function cleanPvpLabel(label){
   return String(label || '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s+\)/g, ')').replace(/\s+/g, ' ').trim();
@@ -588,7 +588,7 @@ function resetPvpFighter(row){
   if(isNaN(startMana)) startMana = f.maxMana;
   f.hp = Math.max(1, Math.min(f.maxHp, startHp));
   f.mana = Math.max(0, Math.min(f.maxMana || 0, startMana));
-  f.cd = { Q:0, W:0, E:0, R:0, T:0 };
+  f.cd = { Q:0, W:0, E:0, R:0, T:0, Y:0, U:0, I:0 };
   f.turnBegun = false;
   f.meteorTurns = 0; f.meteorMult = 0; f.doomsdayTurns = 0; f.doomsdayCount = 0;
   f.prisonTurns = 0; f.sphereTurns = 0; f.stormTurns = 0;
@@ -982,7 +982,7 @@ function makeFighterForUsername(username, helpers){
   var loaded = loadActive19(username, helpers);
   if(loaded && loaded.active) return makeFighter(username, helpers, loaded.active, loaded.userData);
   var pr = presenceOf(username);
-  var fighter = { hero:'unknown', name:pr.heroName || username, hp:1, maxHp:1, baseMaxHp:1, mana:0, maxMana:0, baseDmg:1, baseDef:0, cd:{ Q:0, W:0, E:0, R:0, T:0 }, turnBegun:false, shield:0, stunTurns:0, poisonTurns:0, bleedTurns:0, burnList:[], lavaList:[] };
+  var fighter = { hero:'unknown', name:pr.heroName || username, hp:1, maxHp:1, baseMaxHp:1, mana:0, maxMana:0, baseDmg:1, baseDef:0, cd:{ Q:0, W:0, E:0, R:0, T:0, Y:0, U:0, I:0 }, turnBegun:false, shield:0, stunTurns:0, poisonTurns:0, bleedTurns:0, burnList:[], lavaList:[] };
   return { username:username, heroName:pr.heroName || username, heroId:'', img:'', guildKey:pr.guildKey || '', guildName:'', guildColor:'', guildPattern:null, guildColor1:null, guildColor2:null, fighter:fighter, skillInfos:null, hp:1, maxHp:1, mana:0, maxMana:0, className:'', isTank:false, alive:true };
 }
 function rowForTeam(username, helpers, pending, arrivesAt){

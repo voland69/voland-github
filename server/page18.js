@@ -1,19 +1,23 @@
+// Версия 7: каждый вход из лобби в бой списывает 10 выносливости через центральный helpers.battleStaminaWithRegen, как вход в башню на странице 16: сначала реген, проверка, что хватает, потом списание и сохранение. Не хватает: входа нет, выносливость не тронута, счётчик входов не растёт. Повторный запрос входа, когда герой уже в бою, второй раз не списывает. Выход и повторный вход, а также вход после смерти списывают снова. Странице отдаются stamina и maxStamina.
+// Версия 6: действия Q, W, E, R, T, Y, U, I разрешены и на сервере, раньше Y, U и I отрезались списком Q, W, E, R, T. Аптечка Y проверяется до начала хода, чтобы повторная аптечка не запускала эффекты начала хода и не теряла их урон. Смерть героя в начале хода, от своего скилла и от удара босса обрабатывается до конца раунда. Урон эффектов начала хода засчитывается, даже если сам скилл потом не сработал. Зелья выносливости в бою не показываются и не пьются, как на странице 16, раньше они тратились в пустоту. Полное HP или полная мана зелье не тратят. В рейтинге после 20 места показана награда участника 100, а не 0. Старый сохранённый максимум HP босса пересчитывается к 20 000 000 с сохранением доли оставшегося HP. Убраны мёртвые заглушки: entriesLeft 999, clanRating дублем рейтинга, guildRating названием, floor, hasGuild, guildNameForUser, getGuildMembers, bossForFloor, clanRatingFor, updateGuildRating.
+// Версия 5: HP мирового босса 20 000 000 вместо 1 000 000.
 // Версия 4: мировой босс только в четверг по Лиссабону, награда с пятницы 01:00 по Лиссабону до следующего четверга. Тестовый режим убран: раньше он одновременно открывал вход в любой день и навсегда закрывал выплату. Статы игрока привязаны к четвергу, босс, рейтинг, чаты и выданные награды сохраняются в data/page18_world.json и сбрасываются в новый четверг. Награда только за хотя бы один удар: топ-20 по урону или 100 золота участнику. Добавлена проверка токена, как на страницах 15, 16 и 19: раньше сервер 18-й токен вообще не смотрел.
 // Версия 3: статы, боец, скиллы и реген считает только центр в server.js. Страница берёт готовое из helpers.
 // Сервер страницы 18, версия 2. Мировой босс Снежная Королева. Под главный сервер: battleGetUserData плюс battleGetActiveSave плюс battleSaveUserData, имя только из адреса.
 // Договор со страницей: страница ждёт ровно те поля, которые сервер отдаёт. Никаких дублей.
-// Что чинит версия 2: действия только буквами Q, W, E, R, T, цифры и поиск скила по названию убраны. КД бойца объектом по буквам. Перед действием героя beginFighterTurn: ударная волна Метеора в следующем раунде при ходе героя, взрыв Аннигиляции после двух раундов при ходе героя. Мировой босс не масс-PvP: Тюрьма, Сфера, поджоги и остальные эффекты конца раунда бьют в конце раунда через tickRoundTimers, своя цифра и своя строка. Босс бьёт буквой Q, стан не получает.
+// Что чинит версия 2: действия только буквами Q, W, E, R, T, Y, U, I, цифры и поиск скила по названию убраны. КД бойца объектом по буквам. Перед действием героя beginFighterTurn: ударная волна Метеора в следующем раунде при ходе героя, взрыв Аннигиляции после двух раундов при ходе героя. Мировой босс не масс-PvP: Тюрьма, Сфера, поджоги и остальные эффекты конца раунда бьют в конце раунда через tickRoundTimers, своя цифра и своя строка. Босс бьёт буквой Q, стан не получает.
 // Одна цифра на один удар: ударная волна, действие героя и тик конца раунда дают отдельные цифры и отдельные строки журнала.
 // Журнал боя короткий, в один ряд, только урон по боссу, без раундов, без ударов босса, без дублей описаний. Цвета журнала: обычный обычным, крит жёлтым, яд и ожог оранжевым. Всплывающие цифры только по боссу, 2 секунды, их видят все в бою. Босс стан не получает.
-// Опрос вида не создаёт босса и не сбрасывает его здоровье: опрос только читает, босса создаёт только вход, удар, зелье, чат, награда.
-// Оставшиеся входы, максимум, можно ли забрать награду, забрана ли она, отсчёт объектом, золото, чаты, журнал, рейтинги, чекпоинт объектом, в бою или в вестибюле, число игроков в бою, герой со скилами внутри.
+// Опрос вида не создаёт босса и не сбрасывает его здоровье: опрос только читает, босса создаёт вход или чат.
+// Странице отдаются entryCost, canClaim, claimed, отсчёт объектом, золото, чаты, журнал, рейтинг, чекпоинт объектом, в бою или в вестибюле, число игроков в бою, герой со скилами внутри.
 // Чекпоинт: хотя бы 1 удар. Ничья в рейтинге: оба на одном месте.
 // Скилы только из движка, файл героев для боя не трогаем.
 // Нет выдачи маны за ход, нет возврата маны в сервере.
-// Всплывающие цифры только в ответе на удар, опрос не возвращает старые цифры.
-// Перезарядка объектом по буквам Q, W, E, R, T. Буква скила из страницы, не номер и не поиск по названию. Выдуманных скилов нет: только Q и W, E, R, T из движка.
+// Всплывающие цифры лежат в бою 3 секунды, чтобы их увидели все, страница не показывает одну цифру дважды по id.
+// Перезарядка объектом по буквам Q, W, E, R, T, Y, U, I. Буква скила из страницы, не номер и не поиск по названию. Выдуманных скилов нет: только Q, W, E, R, T, Y, U, I из движка.
+// Вход стоит ENTRY_COST выносливости и списывается при каждом входе из лобби.
 
-var WORLD_HP = 1000000;
+var WORLD_HP = 20000000;
   var WORLD_DEF = 300;
   var WORLD_DMG = 200;
   var BOSS_NAME = 'Снежная Королева';
@@ -54,14 +58,6 @@ var POTION_DEFS = {};
 function invId(entry){
   if(entry && typeof entry === 'object' && entry.id) return entry.id;
   return entry;
-}
-function memberUsername(m){
-  if(!m) return '';
-  if(typeof m === 'string') return m;
-  if(typeof m === 'object'){
-    return m.username || m.account || m.user || m.accountName || m.name || m.heroName || m.id || '';
-  }
-  return String(m);
 }
 function lisbonParts(nowMs){
   var parts = {};
@@ -115,9 +111,27 @@ function syncWorldRefs(){
   worldPrizeGiven = worldState.prizeGiven;
   worldGuildChats = worldState.guildChats;
 }
+function normalizeWorldBoss(battle){
+  if(!battle) return battle;
+  var maxHp = Number(battle.bossFighter ? battle.bossFighter.maxHp : battle.bossMaxHp);
+  var hp = Number(battle.bossFighter ? battle.bossFighter.hp : battle.bossHp);
+  if(!isFinite(maxHp) || maxHp <= 0) maxHp = WORLD_HP;
+  if(!isFinite(hp)) hp = maxHp;
+  hp = Math.max(0, Math.min(maxHp, hp));
+  if(battle.bossKilled) hp = 0;
+  if(maxHp !== WORLD_HP){
+    hp = hp <= 0 ? 0 : Math.max(1, Math.round(hp / maxHp * WORLD_HP));
+    maxHp = WORLD_HP;
+  }
+  battle.bossMaxHp = maxHp;
+  battle.bossHp = hp;
+  if(battle.bossFighter){ battle.bossFighter.maxHp = maxHp; battle.bossFighter.hp = hp; }
+  if(hp <= 0) battle.bossKilled = true;
+  return battle;
+}
 function saveWorldState(){
   try{
-    var battle = worldBattles['world'] || null;
+    var battle = normalizeWorldBoss(worldBattles['world'] || null);
     worldState.ratings = worldPlayerRatings;
     worldState.prizeGiven = worldPrizeGiven;
     worldState.guildChats = worldGuildChats;
@@ -141,7 +155,7 @@ function saveWorldState(){
     var tmp = WORLD_STATE_FILE + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(worldState, null, 2), 'utf8');
     fs.renameSync(tmp, WORLD_STATE_FILE);
-  }catch(e){}
+  }catch(e){ try{ console.error('page18 saveWorldState', e && e.message || e); }catch(e2){} }
 }
 function loadWorldState(){
   try{
@@ -169,7 +183,6 @@ function loadWorldState(){
         bossMaxHp:bossMaxHp,
         bossHp:Math.max(0, bossHp),
         bossName:'Снежная Королева',
-        floor:1,
         log:Array.isArray(b.log) ? b.log.slice(-100) : [],
         globalChat:Array.isArray(b.globalChat) ? b.globalChat.slice(-100) : [],
         bossFighter:null,
@@ -178,8 +191,10 @@ function loadWorldState(){
         bossKilled:!!b.bossKilled || bossHp <= 0,
         lastActionAt:Date.now()
       };
+      normalizeWorldBoss(worldBattles['world']);
     }
   }catch(e){
+    try{ console.error('page18 loadWorldState', e && e.message || e); }catch(e2){}
     worldState = { version:1, eventId:null, battle:null, ratings:{}, prizeGiven:{}, guildChats:{} };
     syncWorldRefs();
     worldBattles = {};
@@ -203,7 +218,6 @@ function ensureWorldCycle(nowMs){
   return cycle;
 }
 loadWorldState();
-function guildKeyForUser(username, helpers){ return 'world'; }
 function worldGuildKeyForUser(username, helpers){
   try{
     if(helpers && helpers.battleGetGuildForUser){
@@ -217,35 +231,13 @@ function worldGuildKeyForUser(username, helpers){
   }catch(e){}
   return 'solo:' + username;
 }
-function hasGuild(username, helpers){ return true; }
-function guildNameForUser(username, helpers){ return 'Снежная Королева'; }
-function getGuildMembers(username, helpers){
-  var rawMembers = [username];
-  try{
-    if(helpers && helpers.battleGetGuildForUser){
-      var g = helpers.battleGetGuildForUser(username);
-      if(g){
-        if(Array.isArray(g.members)) rawMembers = g.members.slice();
-        else if(Array.isArray(g.memberUsernames)) rawMembers = g.memberUsernames.slice();
-        else if(g.members && typeof g.members === 'object') rawMembers = Object.keys(g.members);
-        else if(Array.isArray(g.users)) rawMembers = g.users.slice();
-      }
-    }
-  }catch(e){}
-  var out = [String(username)];
-  for(var i=0;i<rawMembers.length;i++){
-    var uname = memberUsername(rawMembers[i]);
-    if(!uname) continue;
-    uname = String(uname);
-    if(uname === String(username)) continue;
-    if(uname === '[object Object]') continue;
-    if(out.indexOf(uname) === -1) out.push(uname);
-  }
-  return out;
-}
 function calcForActive(active, helpers, username){
   var pack = helpers.battleCalcForActive(username, active);
   return pack ? pack.calc : null;
+}
+function staminaForActive(active, helpers, username, calc){
+  var stam = helpers.battleStaminaWithRegen(active, calc || calcForActive(active, helpers, username));
+  return { value: stam.value, max: stam.max };
 }
 
 function applyRegenToActive(active, calc, helpers){
@@ -266,26 +258,25 @@ function potionsForHero(active){
     var id = invId(entry);
     if(!id || !POTION_DEFS[id]) continue;
     var def = POTION_DEFS[id];
+    if(def.potionType !== 'hp' && def.potionType !== 'mana') continue;
     var idx = -1;
     for(var j=0;j<out.length;j++){ if(out[j].id === id) idx = j; }
     if(idx >= 0){
       out[idx].count += 1;
     } else {
-      out.push({ id:id, name:def.name, desc:def.desc, icon:def.icon, type:def.potionType === 'hp' ? 'HP' : (def.potionType === 'mana' ? 'MANA' : 'STAM'), amount:def.amount, heal:def.amount, count:1 });
+      out.push({ id:id, name:def.name, desc:def.desc, icon:def.icon, type:def.potionType === 'hp' ? 'HP' : 'MANA', amount:def.amount, heal:def.amount, count:1 });
     }
   }
   return out;
 }
 function bossForWorld(){
-  return { name:'Снежная Королева', img:'./assets/enemies/bg-world-boss.webp', icon:'👹', hp:WORLD_HP, def:WORLD_DEF, dmg:WORLD_DMG, floor:1 };
-}
-function bossForFloor(floor){
-  return bossForWorld();
+  return { name:'Снежная Королева', img:'./assets/enemies/bg-world-boss.webp', icon:'👹', hp:WORLD_HP, def:WORLD_DEF, dmg:WORLD_DMG };
 }
 function getOrCreateBattle(){
   var gKey = 'world';
   var existing = worldBattles[gKey];
   if(existing){
+    normalizeWorldBoss(existing);
     if(!Array.isArray(existing.log)) existing.log = [];
     if(!Array.isArray(existing.globalChat)) existing.globalChat = [];
     return existing;
@@ -296,7 +287,6 @@ function getOrCreateBattle(){
     bossMaxHp: WORLD_HP,
     bossHp: WORLD_HP,
     bossName: 'Снежная Королева',
-    floor: 1,
     log: [],
     globalChat: [],
     bossFighter: null,
@@ -420,6 +410,7 @@ function floatsForPhase(phase, heroBefore, heroAfter, bossBefore, bossAfter, her
 }
 
 function ensureBossFighter(battle, helpers){
+  normalizeWorldBoss(battle);
   var b = bossForWorld();
   if(!battle.bossFighter){
     var savedMax = Number(battle.bossMaxHp);
@@ -429,7 +420,6 @@ function ensureBossFighter(battle, helpers){
     if(battle.bossKilled) savedHp = 0;
     savedHp = Math.max(0, Math.min(savedMax, savedHp));
     var bf = helpers.battleMakeMobFighter({ hero:'boss', name:b.name, dmg:b.dmg, def:b.def, hp:savedHp });
-    bf.floor = 1;
     bf.maxHp = savedMax;
     bf.hp = savedHp;
     battle.bossFighter = bf;
@@ -508,9 +498,6 @@ function canClaimFor(active, cycle, username){
   if(stats.claimed || stats.hits < 1) return false;
   return worldPrizeFor(active, username, cycle.eventId).total > 0;
 }
-function guildRatingAll(currentGKey, eventId){
-  return worldRatingAll(currentGKey, null, eventId);
-}
 function worldRatingAll(currentUsername, currentActive, eventId){
   var map = {};
   Object.keys(worldPlayerRatings).forEach(function(un){
@@ -526,22 +513,18 @@ function worldRatingAll(currentUsername, currentActive, eventId){
   Object.keys(map).forEach(function(un){
     var r = map[un];
     if((r.damage || 0) <= 0 && (r.hits || 0) <= 0) return;
-    arr.push({ guildName: r.heroName || un, heroName: r.heroName || un, username: un, damage: r.damage || 0, hits: r.hits || 0, maxFloor: 1 });
+    arr.push({ heroName: r.heroName || un, username: un, damage: r.damage || 0, hits: r.hits || 0 });
   });
   arr.sort(function(a,b){ return (b.damage || 0) - (a.damage || 0); });
   var place = 0; var prevDamage = null;
   for(var i=0;i<arr.length;i++){
     if(prevDamage === null || arr[i].damage !== prevDamage){ place = i + 1; prevDamage = arr[i].damage; }
     arr[i].place = place;
-    arr[i].prize = worldPrizeForPlace(place);
+    arr[i].prize = worldPrizeForPlace(place) || PARTICIPANT_PRIZE;
     arr[i].isMe = (arr[i].username === currentUsername);
   }
   return arr;
 }
-function clanRatingFor(gKey, helpers, currentUsername, currentActive, eventId){
-  return worldRatingAll(currentUsername, currentActive, eventId);
-}
-function updateGuildRating(gKey, gName, deltaDamage, deltaHits){ return; }
 function updateWorldRating(username, heroName, deltaDamage, deltaHits){
   var cur = worldPlayerRatings[username] || { heroName: heroName || username, damage: 0, hits: 0 };
   cur.heroName = heroName || cur.heroName || username;
@@ -563,9 +546,9 @@ function loadActive(username, helpers){
   if(!active) return { userData:userData, active:null, error:'Нет активного героя' };
   return { userData:userData, active:active, error:null };
 }
-function buildStateForUser(username, helpers, active, gKey, gName, cycle, allowBossCreate){
+function buildStateForUser(username, helpers, active, cycle, allowBossCreate){
   if(allowBossCreate === undefined) allowBossCreate = true;
-  var battle = worldBattles['world'] || null;
+  var battle = normalizeWorldBoss(worldBattles['world'] || null);
   var hero = heroView(active, helpers, username);
   var isInBattle = false;
   var fighter = null;
@@ -598,17 +581,17 @@ function buildStateForUser(username, helpers, active, gKey, gName, cycle, allowB
       fighter = row.fighter;
       bossFighter = battle.bossFighter || (allowBossCreate ? ensureBossFighter(battle, helpers) : null);
       skills = helpers.battleGetHeroSkills(hero.heroId, fighter);
-      bossOut = { name: battle.bossName || (battle.boss && battle.boss.name) || 'Снежная Королева', img: (battle.boss && battle.boss.img) || './assets/enemies/bg-world-boss.webp', icon:'👹', hp: bossFighter ? bossFighter.hp : battle.bossHp, maxHp: bossFighter ? bossFighter.maxHp : battle.bossMaxHp, hpPct: bossFighter ? Math.round(bossFighter.hp / Math.max(1, bossFighter.maxHp) * 100) : 0, floor: 1, bg: WORLD_BOSS_BG };
+      bossOut = { name: battle.bossName || (battle.boss && battle.boss.name) || 'Снежная Королева', img: (battle.boss && battle.boss.img) || './assets/enemies/bg-world-boss.webp', icon:'👹', hp: bossFighter ? bossFighter.hp : battle.bossHp, maxHp: bossFighter ? bossFighter.maxHp : battle.bossMaxHp, hpPct: bossFighter ? Math.round(bossFighter.hp / Math.max(1, bossFighter.maxHp) * 100) : 0, bg: WORLD_BOSS_BG };
     } else {
       bossFighter = battle.bossFighter || (allowBossCreate ? ensureBossFighter(battle, helpers) : null);
       skills = helpers.battleGetHeroSkills(hero.heroId, null, { disabled:true });
       var bhp = bossKilled ? 0 : (bossFighter ? bossFighter.hp : battle.bossHp);
       var bmax = bossFighter ? bossFighter.maxHp : battle.bossMaxHp;
-      bossOut = { name: battle.bossName || (battle.boss && battle.boss.name) || 'Снежная Королева', img: (battle.boss && battle.boss.img) || './assets/enemies/bg-world-boss.webp', icon:'👹', hp: bhp, maxHp: bmax, hpPct: bmax ? Math.round(bhp / Math.max(1, bmax) * 100) : 0, floor: 1, bg: WORLD_BOSS_BG };
+      bossOut = { name: battle.bossName || (battle.boss && battle.boss.name) || 'Снежная Королева', img: (battle.boss && battle.boss.img) || './assets/enemies/bg-world-boss.webp', icon:'👹', hp: bhp, maxHp: bmax, hpPct: bmax ? Math.round(bhp / Math.max(1, bmax) * 100) : 0, bg: WORLD_BOSS_BG };
     }
   } else {
     skills = helpers.battleGetHeroSkills(hero.heroId, null, { disabled:true });
-    bossOut = { name:'Снежная Королева', img:'./assets/enemies/bg-world-boss.webp', icon:'👹', hp:WORLD_HP, maxHp:WORLD_HP, hpPct:100, floor:1, bg:WORLD_BOSS_BG };
+    bossOut = { name:'Снежная Королева', img:'./assets/enemies/bg-world-boss.webp', icon:'👹', hp:WORLD_HP, maxHp:WORLD_HP, hpPct:100, bg:WORLD_BOSS_BG };
   }
   var heroOut = { name: hero.name, img: hero.img, hp: hero.hp, maxHp: hero.maxHp, hpPct: hero.hpPct, mana: hero.mana, maxMana: hero.maxMana, manaPct: hero.manaPct, level: hero.level, skills: skills };
   if(isInBattle && fighter){
@@ -620,20 +603,19 @@ function buildStateForUser(username, helpers, active, gKey, gName, cycle, allowB
     heroOut.manaPct = fighter.maxMana ? Math.round(fighter.mana / fighter.maxMana * 100) : 0;
   }
   var potions = potionsForHero(active);
-  var guildRating = worldRatingAll(username, active, cycle.eventId);
-  var clanRating = worldRatingAll(username, active, cycle.eventId);
+  var rating = worldRatingAll(username, active, cycle.eventId);
   var countdown = countdownToNextEvent(Date.now(), cycle.parts);
   var checkpoint = checkpointForActive(active, cycle.eventId);
   var eventActive = cycle.eventActive;
+  var stamina = staminaForActive(active, helpers, username);
   var canClaim = canClaimFor(active, cycle, username);
   var prizeInfo = worldPrizeFor(active, username, cycle.eventId);
   var myPlace = null;
-  for(var mi=0; mi<guildRating.length; mi++){ if(guildRating[mi].isMe) myPlace = guildRating[mi].place; }
+  for(var mi=0; mi<rating.length; mi++){ if(rating[mi].isMe) myPlace = rating[mi].place; }
   return {
     view: isInBattle ? 'battle' : 'lobby',
     inBattle: isInBattle,
-    floor: 1,
-    playersInBattleCount: players.length,
+    playersInBattleCount: (eventActive && !bossKilled) ? players.length : 0,
     gold: parseInt(active.gold || 0) || 0,
     hero: heroOut,
     boss: bossOut,
@@ -642,13 +624,11 @@ function buildStateForUser(username, helpers, active, gKey, gName, cycle, allowB
     potions: potions,
     log: log,
     chats: chats,
-    guildRating: guildRating,
-    clanRating: clanRating,
+    rating: rating,
     checkpoint: checkpoint,
-    entriesLeft: 999,
-    entriesMax: 0,
     entryCost: ENTRY_COST,
-    canEnter: eventActive && !bossKilled,
+    stamina: stamina.value,
+    maxStamina: stamina.max,
     eventId: cycle.eventId,
     eventActive: eventActive,
     prizeTime: cycle.prizeTime,
@@ -679,9 +659,7 @@ function registerPage18(app, helpers){
       var cycle = ensureWorldCycle(Date.now());
       var eventId = cycle.eventId;
       if(ensurePlayerWorld(active, cycle)) saveUser(username, helpers, userData);
-      var gKey = guildKeyForUser(username, helpers);
-      var gName = guildNameForUser(username, helpers);
-      var out = buildStateForUser(username, helpers, active, gKey, gName, cycle, false);
+      var out = buildStateForUser(username, helpers, active, cycle, false);
       out.ok = true;
       return res.json(out);
     }catch(e){
@@ -701,41 +679,47 @@ function registerPage18(app, helpers){
       var eventId = cycle.eventId;
       if(ensurePlayerWorld(active, cycle)) saveUser(username, helpers, userData);
       if(!cycle.eventActive) return res.json({ ok:false, error:'Мировой босс по четвергам по Лиссабону' });
-      var stats = getStatsForEvent(active, eventId);
-      var gKey = guildKeyForUser(username, helpers);
-      var gName = guildNameForUser(username, helpers);
       var battle = getOrCreateBattle();
       if(battle.bossKilled) return res.json({ ok:false, error:'Снежная Королева уже убита' });
       if(battle.players[username] && battle.players[username].fighter && battle.players[username].fighter.hp > 0){
-        var out0 = buildStateForUser(username, helpers, active, gKey, gName, cycle);
+        var out0 = buildStateForUser(username, helpers, active, cycle);
         out0.ok = true;
         return res.json(out0);
       }
       var calc = calcForActive(active, helpers, username);
+      var stam = staminaForActive(active, helpers, username, calc);
+      if(stam.value < ENTRY_COST){
+        var outStam = buildStateForUser(username, helpers, active, cycle);
+        outStam.ok = false;
+        outStam.error = 'Не хватает выносливости: нужно ' + ENTRY_COST + ', у тебя ' + stam.value;
+        return res.json(outStam);
+      }
       applyRegenToActive(active, calc, helpers);
       var curHp = parseInt(active.hp_current);
       var maxHp = calc.cur.HP;
       if(isNaN(curHp)) curHp = maxHp;
       if(curHp < 1) curHp = 1;
       active.hp_current = curHp;
+      var heroView0 = heroView(active, helpers, username);
+      var fighter = ensurePlayerFighter(username, active, helpers);
+      if(fighter.hp < 1) fighter.hp = 1;
+      var skillInfos = null;
+      skillInfos = helpers.battleGetSkillInfos(heroView0.heroId || active.hero || active.heroId || '');
+      ensureBossFighter(battle, helpers);
+      active.stamina = stam.value - ENTRY_COST;
+      active.lastStaminaUpdate = Date.now();
       if(!active.worldBoss) active.worldBoss = freshPlayerWorld(eventId);
       active.worldBoss.eventId = eventId;
       active.worldBoss.entries = (parseInt(active.worldBoss.entries || 0) || 0) + 1;
       active.worldBoss.entriesToday = (parseInt(active.worldBoss.entriesToday || 0) || 0) + 1;
       active.worldBoss.lastEntry = Date.now();
-      var heroView0 = heroView(active, helpers, username);
-      var fighter = ensurePlayerFighter(username, active, helpers);
-      if(fighter.hp < 1) fighter.hp = 1;
-      var skillInfos = null;
-      skillInfos = helpers.battleGetSkillInfos(active.hero || active.heroId || '');
       battle.players[username] = { name: active.name || username, img: heroView0.img, fighter: fighter, skillInfos: skillInfos, joinedAt: Date.now() };
       battle.isActive = true;
-      ensureBossFighter(battle, helpers);
       if(!Array.isArray(battle.log)) battle.log = [];
       battle.log.push({ hero_name:'СИСТЕМА', message: (active.name || username) + ' вошел в бой с Снежной Королевой', time: Date.now() });
       saveUser(username, helpers, userData);
       saveWorldState();
-      var out = buildStateForUser(username, helpers, active, gKey, gName, cycle);
+      var out = buildStateForUser(username, helpers, active, cycle);
       out.ok = true;
       return res.json(out);
     }catch(e){
@@ -754,8 +738,6 @@ function registerPage18(app, helpers){
       var cycle = ensureWorldCycle(Date.now());
       var eventId = cycle.eventId;
       if(ensurePlayerWorld(active, cycle)) saveUser(username, helpers, userData);
-      var gKey = guildKeyForUser(username, helpers);
-      var gName = guildNameForUser(username, helpers);
       if(!cycle.eventActive) return res.json({ ok:false, error:'Мировой босс по четвергам по Лиссабону' });
       var battle = worldBattles['world'];
       if(battle && battle.bossKilled) return res.json({ ok:false, error:'Снежная Королева уже убита' });
@@ -771,12 +753,12 @@ function registerPage18(app, helpers){
         return res.json({ ok:false, error:'Нет здоровья. Подожди восстановления.' });
       }
       var key = body.skill !== undefined ? body.skill : body.action;
-      if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1){
-        return res.json({ ok:false, error:'Нет такого действия: нужна буква Q, W, E, R или T' });
+      if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1){
+        return res.json({ ok:false, error:'Нет такого действия: нужна буква Q, W, E, R, T, Y, U или I' });
       }
       var skillInfos = row.skillInfos || null;
       if(!skillInfos){
-        skillInfos = helpers.battleGetSkillInfos(active.hero || active.heroId || '');
+        skillInfos = helpers.battleGetSkillInfos(heroView(active, helpers, username).heroId || active.hero || active.heroId || '');
         row.skillInfos = skillInfos;
       }
       if(!skillInfos){
@@ -793,6 +775,9 @@ function registerPage18(app, helpers){
         if(fighter.mana < si.mana){
           return res.json({ ok:false, error:'Не хватает маны, нужно ' + si.mana });
         }
+        if(key === 'Y' && fighter.medkitUsed){
+          return res.json({ ok:false, error:'Аптечка уже использована в этом бою' });
+        }
       }
       if(!battleEngine || !battleEngine.executeSkill || !battleEngine.beginFighterTurn || !battleEngine.tickRoundTimers){
         return res.json({ ok:false, error:'Нет движка боя' });
@@ -808,6 +793,7 @@ function registerPage18(app, helpers){
         bossFighter.hp = 0;
         battle.bossHp = 0;
         if(!Array.isArray(battle.log)) battle.log = [];
+        appendCleanedLog(battle, battleLog.log, bossFighter.name);
         battle.log.push({ hero_name:'СИСТЕМА', message:message, time: Date.now() });
         if(!active.worldBoss) active.worldBoss = freshPlayerWorld(eventId); active.worldBoss.eventId = eventId;
         active.worldBoss.hits = (parseInt(active.worldBoss.hits || 0) || 0) + hitsDelta;
@@ -817,34 +803,74 @@ function registerPage18(app, helpers){
         active.mana_current = Math.max(0, fighter.mana);
         active.lastHPUpdate = Date.now(); active.lastMANAUpdate = Date.now();
         fighter.turnBegun = false;
+        battle.floats = allFloats.slice();
+        saveUser(username, helpers, userData);
+        saveWorldState();
+        var outWin = buildStateForUser(username, helpers, active, cycle);
+        outWin.ok = true; outWin.floats = allFloats;
+        return outWin;
+      }
+      function heroDied(){
+        fighter.hp = 1;
+        delete battle.players[username];
+        active.hp_current = 1;
+        active.mana_current = Math.max(0, fighter.mana);
+        active.lastHPUpdate = Date.now(); active.lastMANAUpdate = Date.now();
+        if(!active.worldBoss) active.worldBoss = freshPlayerWorld(eventId); active.worldBoss.eventId = eventId;
+        active.worldBoss.hits = (parseInt(active.worldBoss.hits || 0) || 0) + hitsDelta;
+        var dmgOnDeath = Math.max(0, bossHp0 - Math.max(0, bossFighter.hp));
+        active.worldBoss.totalDamage = (parseInt(active.worldBoss.totalDamage || 0) || 0) + dmgOnDeath;
+        updateWorldRating(username, active.name || username, dmgOnDeath, hitsDelta);
+        if(!Array.isArray(battle.log)) battle.log = [];
+        appendCleanedLog(battle, battleLog.log, bossFighter.name);
+        battle.log.push({ hero_name:'СИСТЕМА', message:(active.name || username) + ' пал в бою', time: Date.now() });
+        battle.floats = allFloats.slice();
+        saveUser(username, helpers, userData);
+        saveWorldState();
+        var outDie = buildStateForUser(username, helpers, active, cycle);
+        outDie.ok = true; outDie.floats = allFloats;
+        return outDie;
+      }
+      function skillFailed(error){
+        var beginDamage = Math.max(0, bossHp0 - Math.max(0, bossFighter.hp));
+        if(beginDamage > 0){
+          if(!active.worldBoss) active.worldBoss = freshPlayerWorld(eventId); active.worldBoss.eventId = eventId;
+          active.worldBoss.hits = (parseInt(active.worldBoss.hits || 0) || 0) + hitsDelta;
+          active.worldBoss.totalDamage = (parseInt(active.worldBoss.totalDamage || 0) || 0) + beginDamage;
+          updateWorldRating(username, active.name || username, beginDamage, hitsDelta);
+        }
+        active.hp_current = Math.max(0, fighter.hp);
+        active.mana_current = Math.max(0, fighter.mana);
+        active.lastHPUpdate = Date.now(); active.lastMANAUpdate = Date.now();
         appendCleanedLog(battle, battleLog.log, bossFighter.name);
         battle.floats = allFloats.slice();
         saveUser(username, helpers, userData);
         saveWorldState();
-        var outWin = buildStateForUser(username, helpers, active, gKey, gName, cycle);
-        outWin.ok = true; outWin.floats = allFloats;
-        return outWin;
+        var outErr = buildStateForUser(username, helpers, active, cycle);
+        outErr.ok = false; outErr.error = error || 'Скилл не сработал'; outErr.floats = allFloats;
+        return outErr;
       }
       battleEngine.beginFighterTurn(battleLog, fighter, [bossFighter]);
       allFloats = allFloats.concat(floatsForPhase('hero', heroHp0, fighter.hp, bossHp0, bossFighter.hp, fighter.name, bossFighter.name, battleLog.log, []));
       if(bossFighter.hp <= 0){
         return res.json(bossKilled('Снежная Королева убита!'));
       }
+      if(fighter.hp <= 0){
+        return res.json(heroDied());
+      }
       var bossHpAfterBegin = bossFighter.hp;
       var heroHpAfterBegin = fighter.hp;
       var logLenAfterBegin = battleLog.log.length;
       var resHero = battleEngine.executeSkill(battleLog, fighter, bossFighter, key, skillInfos);
       if(!resHero || !resHero.ok){
-        appendCleanedLog(battle, battleLog.log, bossFighter.name);
-        battle.floats = allFloats.slice();
-        saveWorldState();
-        var outErr = buildStateForUser(username, helpers, active, gKey, gName, cycle);
-        outErr.ok = false; outErr.error = (resHero && resHero.error) || 'Скилл не сработал'; outErr.floats = allFloats;
-        return res.json(outErr);
+        return res.json(skillFailed((resHero && resHero.error) || 'Скилл не сработал'));
       }
       allFloats = allFloats.concat(floatsForPhase('hero', heroHpAfterBegin, fighter.hp, bossHpAfterBegin, bossFighter.hp, fighter.name, bossFighter.name, battleLog.log.slice(logLenAfterBegin), []));
       if(bossFighter.hp <= 0){
         return res.json(bossKilled('Снежная Королева убита!'));
+      }
+      if(fighter.hp <= 0){
+        return res.json(heroDied());
       }
       var heroHp1 = fighter.hp;
       var bossHp1 = bossFighter.hp;
@@ -857,36 +883,24 @@ function registerPage18(app, helpers){
       }
       battleLog.log = battleLog.log.concat(bossLog2.log);
       allFloats = allFloats.concat(floatsForPhase('enemy', heroHp1, fighter.hp, bossHp1, bossFighter.hp, fighter.name, bossFighter.name, battleLog.log.slice(logLenBeforeBoss), []));
+      if(bossFighter.hp <= 0){
+        return res.json(bossKilled('Снежная Королева убита!'));
+      }
+      if(fighter.hp <= 0){
+        return res.json(heroDied());
+      }
+      var heroHp2 = fighter.hp;
       var bossHp2 = bossFighter.hp;
+      var logLenBeforeTick = battleLog.log.length;
       var endBattle = { mode:'world-boss', player: fighter, enemy: bossFighter, turn: 1, log: battleLog.log, isOver: false };
       battleEngine.tickRoundTimers(endBattle);
-      var endFloats = [];
-      if(bossHp2 - bossFighter.hp > 0) endFloats.push(newFloat(null, 'boss', 'poison', bossHp2 - bossFighter.hp, fighter.name, false, 'Урон в конце раунда'));
-      allFloats = allFloats.concat(endFloats);
+      allFloats = allFloats.concat(floatsForPhase('end', heroHp2, fighter.hp, bossHp2, bossFighter.hp, fighter.name, bossFighter.name, battleLog.log.slice(logLenBeforeTick), []));
       bossFighter.stunTurns = 0;
       if(bossFighter.hp <= 0){
         return res.json(bossKilled('Снежная Королева убита в конце раунда!'));
       }
       if(fighter.hp <= 0){
-        fighter.hp = 1;
-        delete battle.players[username];
-        active.hp_current = 1;
-        active.mana_current = Math.max(0, fighter.mana);
-        active.lastHPUpdate = Date.now(); active.lastMANAUpdate = Date.now();
-        if(!active.worldBoss) active.worldBoss = freshPlayerWorld(eventId); active.worldBoss.eventId = eventId;
-        active.worldBoss.hits = (parseInt(active.worldBoss.hits || 0) || 0) + hitsDelta;
-        var dmgOnDeath = Math.max(0, bossHp0 - Math.max(0, bossFighter.hp));
-        active.worldBoss.totalDamage = (parseInt(active.worldBoss.totalDamage || 0) || 0) + dmgOnDeath;
-        updateWorldRating(username, active.name || username, dmgOnDeath, hitsDelta);
-        if(!Array.isArray(battle.log)) battle.log = [];
-        battle.log.push({ hero_name:'СИСТЕМА', message:(active.name || username) + ' пал в бою', time: Date.now() });
-        appendCleanedLog(battle, battleLog.log, bossFighter.name);
-        battle.floats = allFloats.slice();
-        saveUser(username, helpers, userData);
-        saveWorldState();
-        var outDie = buildStateForUser(username, helpers, active, gKey, gName, cycle);
-        outDie.ok = true; outDie.floats = allFloats;
-        return res.json(outDie);
+        return res.json(heroDied());
       }
       var totalDmg = Math.max(0, bossHp0 - Math.max(0, bossFighter.hp));
       if(!active.worldBoss) active.worldBoss = freshPlayerWorld(eventId); active.worldBoss.eventId = eventId;
@@ -900,7 +914,7 @@ function registerPage18(app, helpers){
       battle.floats = allFloats.slice();
       saveUser(username, helpers, userData);
       saveWorldState();
-      var out = buildStateForUser(username, helpers, active, gKey, gName, cycle);
+      var out = buildStateForUser(username, helpers, active, cycle);
       out.ok = true; out.floats = allFloats;
       return res.json(out);
     }catch(e){
@@ -917,55 +931,46 @@ function registerPage18(app, helpers){
       var userData = loaded.userData;
       var active = loaded.active;
       var cycle = ensureWorldCycle(Date.now());
-      var eventId = cycle.eventId;
       if(ensurePlayerWorld(active, cycle)) saveUser(username, helpers, userData);
-      var gKey = guildKeyForUser(username, helpers);
-      var gName = guildNameForUser(username, helpers);
       var potionId = body.potionId || body.id || body.potion || '';
       if(!potionId || !POTION_DEFS[potionId]) return res.json({ ok:false, error:'Нет такого зелья' });
       var def = POTION_DEFS[potionId];
-      var inv = Array.isArray(active.inventory) ? active.inventory : [];
+      if(def.potionType !== 'hp' && def.potionType !== 'mana') return res.json({ ok:false, error:'Это зелье в бою не пьется' });
+      var invField = Array.isArray(active.inventory) ? 'inventory' : (Array.isArray(active.items) ? 'items' : 'inventory');
+      var inv = Array.isArray(active[invField]) ? active[invField] : [];
       var idxInInv = -1;
       for(var i=0;i<inv.length;i++){ if(invId(inv[i]) === potionId){ idxInInv = i; break; } }
       if(idxInInv < 0) return res.json({ ok:false, error:'Зелья нет в инвентаре' });
-      inv.splice(idxInInv, 1);
-      active.inventory = inv;
       var battle = worldBattles['world'];
-      var floats = [];
-      if(battle && battle.players[username] && battle.players[username].fighter){
-        var fighter = battle.players[username].fighter;
-        var hp0 = fighter.hp;
-        var mana0 = fighter.mana;
-        if(def.potionType === 'hp'){
-          fighter.hp = Math.min(fighter.maxHp, fighter.hp + def.amount);
-          var healed = fighter.hp - hp0;
-        } else if(def.potionType === 'mana'){
-          fighter.mana = Math.min(fighter.maxMana, fighter.mana + def.amount);
-          var mHealed = fighter.mana - mana0;
-        } else if(def.potionType === 'stam'){
-        }
+      var fighter = (battle && battle.players[username] && battle.players[username].fighter) ? battle.players[username].fighter : null;
+      var calc0 = null;
+      var curVal = 0;
+      var maxVal = 0;
+      if(fighter){
+        if(fighter.hp <= 0) return res.json({ ok:false, error:'Нет здоровья. Подожди восстановления.' });
+        curVal = def.potionType === 'hp' ? fighter.hp : fighter.mana;
+        maxVal = def.potionType === 'hp' ? fighter.maxHp : fighter.maxMana;
+      } else {
+        calc0 = calcForActive(active, helpers, username);
+        maxVal = def.potionType === 'hp' ? calc0.cur.HP : calc0.cur.MANA;
+        curVal = parseInt(def.potionType === 'hp' ? active.hp_current : active.mana_current);
+        if(isNaN(curVal)) curVal = maxVal;
+      }
+      if(curVal >= maxVal) return res.json({ ok:false, error: def.potionType === 'hp' ? 'HP уже полное, зелье не потрачено' : 'Мана уже полная, зелье не потрачено' });
+      inv.splice(idxInInv, 1);
+      active[invField] = inv;
+      if(fighter){
+        if(def.potionType === 'hp') fighter.hp = Math.min(fighter.maxHp, fighter.hp + def.amount);
+        else fighter.mana = Math.min(fighter.maxMana, fighter.mana + def.amount);
         active.hp_current = Math.max(0, fighter.hp);
         active.mana_current = Math.max(0, fighter.mana);
       } else {
-        var calc0 = calcForActive(active, helpers, username);
-        var maxHp0 = calc0.cur.HP;
-        var maxMana0 = calc0.cur.MANA;
-        var curHp0 = parseInt(active.hp_current);
-        if(isNaN(curHp0)) curHp0 = maxHp0;
-        var curMana0 = parseInt(active.mana_current);
-        if(isNaN(curMana0)) curMana0 = maxMana0;
-        if(def.potionType === 'hp'){
-          var nhp = Math.min(maxHp0, Math.max(1, curHp0) + def.amount);
-          active.hp_current = nhp;
-        } else if(def.potionType === 'mana'){
-          var nmana = Math.min(maxMana0, curMana0 + def.amount);
-          active.mana_current = nmana;
-        } else if(def.potionType === 'stam'){
-        }
+        if(def.potionType === 'hp') active.hp_current = Math.min(maxVal, Math.max(1, curVal) + def.amount);
+        else active.mana_current = Math.min(maxVal, curVal + def.amount);
       }
       active.lastHPUpdate = Date.now(); active.lastMANAUpdate = Date.now();
       saveUser(username, helpers, userData);
-      var out = buildStateForUser(username, helpers, active, gKey, gName, cycle);
+      var out = buildStateForUser(username, helpers, active, cycle);
       out.ok = true; out.floats = [];
       return res.json(out);
     }catch(e){
@@ -987,10 +992,9 @@ function registerPage18(app, helpers){
       var cycle = ensureWorldCycle(Date.now());
       var eventId = cycle.eventId;
       if(ensurePlayerWorld(active, cycle)) saveUser(username, helpers, userData);
-      var gKey = guildKeyForUser(username, helpers);
-      var gName = guildNameForUser(username, helpers);
       var battle = getOrCreateBattle();
       var tab = body.tab || 'guildChat';
+      if(tab !== 'globalChat' && tab !== 'guildChat') return res.json({ ok:false, error:'Нет такого чата' });
       var entry = { hero_name: active.name || username, message: text, time: Date.now() };
       if(tab === 'globalChat'){
         if(!Array.isArray(battle.globalChat)) battle.globalChat = [];
@@ -1003,7 +1007,7 @@ function registerPage18(app, helpers){
         if(worldGuildChats[gkChat].length > 100) worldGuildChats[gkChat] = worldGuildChats[gkChat].slice(-100);
       }
       saveWorldState();
-      var out = buildStateForUser(username, helpers, active, gKey, gName, cycle);
+      var out = buildStateForUser(username, helpers, active, cycle);
       out.ok = true;
       return res.json(out);
     }catch(e){
@@ -1036,7 +1040,7 @@ function registerPage18(app, helpers){
         saveUser(username, helpers, userData);
         saveWorldState();
       }
-      var outLeave = buildStateForUser(username, helpers, active, 'world', 'Снежная Королева', cycle);
+      var outLeave = buildStateForUser(username, helpers, active, cycle);
       outLeave.ok = true; outLeave.floats = [];
       return res.json(outLeave);
     }catch(e){
@@ -1072,7 +1076,7 @@ function registerPage18(app, helpers){
       worldPrizeGiven[username] = { heroName: active.name || username, prize: total, place: prizeInfo.place, at: Date.now() };
       saveUser(username, helpers, userData);
       saveWorldState();
-      var out = buildStateForUser(username, helpers, active, 'world', 'Снежная Королева', cycle);
+      var out = buildStateForUser(username, helpers, active, cycle);
       out.ok = true; out.floats = []; out.prizeClaimedAmount = total;
       return res.json(out);
     }catch(e){

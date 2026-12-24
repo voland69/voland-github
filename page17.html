@@ -507,7 +507,7 @@ async function loadState(){
   }
 }
 async function doAttack(key){
-  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1) return;
   try{
     var res = await fetch('/api/page17/attack', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, skill:key }) });
     var json = await res.json().catch(function(){ return {}; });
@@ -540,7 +540,8 @@ function onBattleKey(e){
   var tag = (document.activeElement && document.activeElement.tagName) || '';
   if(tag === 'INPUT' || tag === 'TEXTAREA') return;
   if(e.repeat) return;
-  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T' };
+  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T', y:'Y', u:'U', i:'I',
+'н':'Y', 'г':'U', 'ш':'I' };
   var key = map[(e.key || '').toLowerCase()];
   if(!key) return;
   var skills = (state.hero && state.hero.skills) || [];

@@ -1,10 +1,11 @@
+// Версия 8: действия Q, W, E, R, T, Y, U, I. Аптечка Y один раз за вход в башню, использованная аптечка переносится на следующие этажи и не обновляется.
 // Версия 7: вход в башню только в понедельник, среду и пятницу по Лиссабону. Уже начатый поход сервер по времени не режет: после полуночи можно бить, пить зелья, идти на следующие этажи и выйти с наградой. Новый вход после смерти или выхода возможен только в следующий день башни. Награда пишется за день входа.
 // Версия 6: башня только в понедельник, среду и пятницу по Лиссабону. Вне этих дней вестибюль и рейтинг видны, старт закрыт. Награда пишется за день входа.
 // Версия 5: стан снимается в конце раунда через движок battle.js версии 7, при пропуске хода только consumeStunSkip. Парирование только танкам, уклонение только остальным, в стане ни того ни другого.
 // Версия 4: статы, боец, скиллы, реген и выносливость считает только центр в server.js. Страница берёт готовое из helpers, предметы сама не подключает.
 // Сервер страницы 16. Башня. Отдельный файл, сразу отдельно. Версия 3.
-// Страница только показывает готовое и шлет букву действия Q, W, E, R или T. Цифры не принимаются и не переводятся.
-// КД бойца - объект по буквам: cd.Q, cd.W, cd.E, cd.R, cd.T. Откат в таком же виде переносится на следующий этаж.
+// Страница только показывает готовое и шлет букву действия Q, W, E, R, T, Y, U или I. Цифры не принимаются и не переводятся.
+// КД бойца - объект по буквам: cd.Q, cd.W, cd.E, cd.R, cd.T, cd.Y, cd.U, cd.I. Откат в таком же виде переносится на следующий этаж.
 // Башня - не масс-PvP: эффекты "в конце раунда" бьют в конце раунда через tickRoundTimers. Ударная волна Метеора - в следующем раунде при ходе героя, взрыв Аннигиляции - после двух раундов при ходе героя, через beginFighterTurn перед действием героя.
 // Бой, рейтинг, зелья, босс считает только сервер.
 // Мана за раунд не растет. Откат скилов переносится на следующий этаж.
@@ -411,8 +412,8 @@ module.exports = function registerPage16(app, helpers){
     if(!st) return res.json({ ok:false, error:'Нет боя, нажми вход' });
     if(st.state !== 'fighting') return res.json({ ok:false, error:'Бой не идет', battle:battleToPage(st) });
     var key = body.skill !== undefined ? body.skill : body.action;
-    if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1){
-      return res.json({ ok:false, error:'Нет такого действия: нужна буква Q, W, E, R или T', battle:battleToPage(st) });
+    if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1){
+      return res.json({ ok:false, error:'Нет такого действия: нужна буква Q, W, E, R, T, Y, U или I', battle:battleToPage(st) });
     }
     var battleObj = st.battle;
     var p = battleObj.player;
@@ -503,10 +504,12 @@ module.exports = function registerPage16(app, helpers){
       var oldCd = Object.assign({}, st.battle.player.cd);
       var oldAttackCount = st.battle.player.attackCount || 0;
       var oldSpellCount = st.battle.player.spellCount || 0;
+      var oldMedkitUsed = !!st.battle.player.medkitUsed;
       var made = makeBattleObject(username, ctx.active, helpers, curHp, curMana, nextFloor);
       made.battleObj.player.cd = Object.assign({}, oldCd);
       made.battleObj.player.attackCount = oldAttackCount;
       made.battleObj.player.spellCount = oldSpellCount;
+      made.battleObj.player.medkitUsed = oldMedkitUsed;
       st.lastFloats = [];
       st.floor = nextFloor;
       st.boss = made.boss;

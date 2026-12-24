@@ -837,7 +837,7 @@ function registerPage17(app, helpers){
         return res.json({ ok:false, error:'Нет здоровья. Подожди восстановления.' });
       }
       var key = body.skill !== undefined ? body.skill : body.action;
-      if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1){
+      if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1){
         return res.json({ ok:false, error:'Нет такого действия: нужна буква Q, W, E, R или T' });
       }
       var skillInfos = row.skillInfos || null;

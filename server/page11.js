@@ -1,5 +1,5 @@
 // Страница 11 на сервере. Реальный ПВП: вызовы, бой по ходам, рейтинг, стамина. Бот на сервере, через тот же движок.
-// Действия только буквами Q, W, E, R, T, как везде. Цифр-действий нет.
+// Действия только буквами Q, W, E, R, T, U, I. Y Аптечка видна на клиенте, но в PvP не принимается. Цифр-действий нет.
 // Стан здесь не снимается при пропуске хода: только consumeStunSkip из движка, снятие в конце раунда. Иначе оглушённый парировал/уклонялся в том же раунде после пропуска.
 const fs = require('fs');
 const path = require('path');
@@ -21,7 +21,7 @@ function toEngineUnified(f){
     var eng=(battle.makeFighter ? battle.makeFighter({hero:f.hero, name:f.heroName||f.username, baseDmg:(f.stats&&f.stats.DMG)||20, baseDef:(f.stats&&f.stats.DEF)||10, baseCrit:(f.stats&&f.stats.CRIT)||5, baseDodge:(f.stats&&f.stats.DODGE)||0, baseParry:(f.stats&&f.stats.PARRY)||0, maxHp:f.maxHp||1000, hp:f.hp, maxMana:f.maxMana||100, mana:f.mana}) : null);
     if(!eng) return null;
     eng.hp=f.hp; eng.maxHp=f.maxHp; eng.mana=f.mana; eng.maxMana=f.maxMana;
-    eng.cd={Q:0,W:0,E:0,R:0,T:0};
+    eng.cd={Q:0,W:0,E:0,R:0,T:0,Y:0,U:0,I:0};
     if(f.cooldowns){ for(var k in f.cooldowns){ if(eng.cd[k]!==undefined) eng.cd[k]=f.cooldowns[k]||0; } }
     if(f.engine){ for(var kk in f.engine){ if(kk!=='hp'&&kk!=='mana'&&kk!=='cd') eng[kk]=f.engine[kk]; } }
     if(Array.isArray(eng.burnList)) eng.burnList = eng.burnList.map(function(d){ return {source:d.source, pct:d.pct, turns:d.turns}; });
@@ -36,7 +36,7 @@ function fromEngineUnified(f, eng){
     f.maxHp=eng.maxHp;
     f.cooldowns={}; for(var key in eng.cd){ if(eng.cd[key]>0) f.cooldowns[key]=eng.cd[key]; }
     var keep={};
-    ['baseMaxHp','avatarBonusHp','wolfBonusHp','shield','shieldExplodeMult','shieldExplodeDone','blockTurns','bastionTurns','invulnTurns','invisTurns','fearTurns','dmgDown','defDown','stunTurns','stunSkipped','poisonTurns','poisonPct','poisonSource','bleedTurns','bleedPct','bleedSource','burnTurns','burnPct','burnList','lavaTurns','lavaPct','lavaList','markTurns','hawkEyeTurns','wolfTurns','avatarTurns','linkTurns','spirits','skeletons','skeletonsArmy','skeletonsArmyTurns','skeletonsBomber','sphereTurns','spherePerHit','stormTurns','stormPerHit','meteorTurns','meteorMult','doomsdayTurns','doomsdayCount','prisonTurns','prisonMult','summonBonusTurns','summonBonusPct','passiveShieldUsed','timeWarpStacks','spellCount','attackCount','nextCrit','dmgBonus','defBonus','critBonus','dodgeBonus','parryBonus','turnBegun'].forEach(function(k){ keep[k]=eng[k]; });
+    ['baseMaxHp','avatarBonusHp','wolfBonusHp','shield','shieldExplodeMult','shieldExplodeDone','blockTurns','bastionTurns','invulnTurns','invisTurns','fearTurns','dmgDown','defDown','stunTurns','stunSkipped','poisonTurns','poisonPct','poisonSource','bleedTurns','bleedPct','bleedSource','burnTurns','burnPct','burnList','lavaTurns','lavaPct','lavaList','markTurns','hawkEyeTurns','wolfTurns','avatarTurns','linkTurns','spirits','skeletons','skeletonsArmy','skeletonsArmyTurns','skeletonsBomber','sphereTurns','spherePerHit','stormTurns','stormPerHit','meteorTurns','meteorMult','doomsdayTurns','doomsdayCount','prisonTurns','prisonMult','summonBonusTurns','summonBonusPct','passiveShieldUsed','timeWarpStacks','spellCount','attackCount','nextCrit','dmgBonus','defBonus','critBonus','dodgeBonus','parryBonus','medkitUsed','furiaTurns','pantsirTurns','graveChillTurns','lionRoarTurns','deathMarkTurns','timeLoopTurns','ashTurns','wolfLungeParryTurns','turnBegun'].forEach(function(k){ keep[k]=eng[k]; });
     f.engine=keep;
   }catch(e){}
 }
@@ -472,7 +472,7 @@ module.exports = function registerPage11(app, helpers){
     }
     var skillInfos = battle.getSkillInfo(att.hero);
     var tmpLog = [];
-    var tmp = {player: attEng, enemy: defEng, turn: b.turnNum||1, log: tmpLog, skillInfos: skillInfos, save: {}, guild: {}, heroId: att.hero, playerName: att.heroName};
+    var tmp = {mode:'pvp', player: attEng, enemy: defEng, turn: b.turnNum||1, log: tmpLog, skillInfos: skillInfos, save: {}, guild: {}, heroId: att.hero, playerName: att.heroName};
     var resSkill = null;
     try{ resSkill = battle.executeSkill(tmp, attEng, defEng, action, skillInfos); }catch(e){ resSkill = {ok:false, error: String(e&&e.message||e)}; }
     if(!resSkill || !resSkill.ok) return {ok:false, error: (resSkill&&resSkill.error)||'Ошибка скила'};
@@ -530,7 +530,7 @@ module.exports = function registerPage11(app, helpers){
       var fromRaw = body.from || body.username || '';
       var from = resolveUsernameByName(fromRaw, helpers);
       var action = body.action;
-      if(['Q','W','E','R','T'].indexOf(action)===-1) return res.json({ok:false, error:'Нет такого действия: нужна буква Q, W, E, R или T'});
+      if(['Q','W','E','R','T','U','I'].indexOf(action)===-1) return res.json({ok:false, error:'Нет такого действия: нужна буква Q, W, E, R, T, U или I'});
       var b = botBattles[bid];
       if(!b) return res.json({ok:false, error:'Бой не найден'});
       if(b.status==='finished') return res.json({ok:true, battle: publicBattle(b)});
@@ -545,7 +545,7 @@ module.exports = function registerPage11(app, helpers){
       var botAction = 'Q';
       try{
         var infos = battle.getSkillInfo(b.p2.hero) || {};
-        var cand = ['W','E','R','T'].filter(function(key){
+        var cand = ['W','E','R','T','U','I'].filter(function(key){
           var cd = (b.p2.cooldowns && b.p2.cooldowns[key]) || 0;
           var need = (infos[key] && infos[key].mana) || 0;
           return cd<=0 && (b.p2.mana||0) >= need;
@@ -639,7 +639,7 @@ app.post('/api/pvp/skill', (req, res) => {
       b.turn = def.username; b.lastTurnAt = Date.now(); b.turnNum = (b.turnNum||1)+1; savePvp(pvp);
       return res.json({ok:true, battle: publicBattle(b)});
     }
-    if(['Q','W','E','R','T'].indexOf(action)===-1) return res.json({ok:false, error:'Нет такого действия: нужна буква Q, W, E, R или T'});
+    if(['Q','W','E','R','T','U','I'].indexOf(action)===-1) return res.json({ok:false, error:'Нет такого действия: нужна буква Q, W, E, R, T, U или I'});
     function toEngine(f){ return toEngineUnified(f); }
     function fromEngine(f, eng){ return fromEngineUnified(f, eng); }
     var attEng = toEngine(att); var defEng = toEngine(def);
@@ -660,7 +660,7 @@ app.post('/api/pvp/skill', (req, res) => {
       pushRoundHeader(b);
     }
     var skillInfos = battle.getSkillInfo(att.hero);
-    var tmp = {player: attEng, enemy: defEng, turn: b.turnNum||1, log: [], skillInfos: skillInfos, save: {}, guild: {}, heroId: att.hero, playerName: att.heroName};
+    var tmp = {mode:'pvp', player: attEng, enemy: defEng, turn: b.turnNum||1, log: [], skillInfos: skillInfos, save: {}, guild: {}, heroId: att.hero, playerName: att.heroName};
     var tmpLog = [];
     tmp.log = tmpLog;
     var resSkill = null;

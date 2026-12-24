@@ -69,16 +69,14 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .log-line.lose{color:#e08080}
 .log-line.enemy-hit{color:#ff9a5a}
 .log-line.win{color:#3ad080;font-weight:700}
-.skill-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.skill-btn{min-width:90px;padding:10px 12px;background:#1a242f;border:1px solid #2a3a4a;border-radius:10px;cursor:pointer;transition:.15s;text-align:center}
-.skill-btn:hover{border-color:#e6d5a0;transform:translateY(-1px)}
-.skill-btn.disabled{opacity:.4;cursor:not-allowed}
-.skill-btn{position:relative}
-.cd-overlay{position:absolute;top:0;left:50%;transform:translateX(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;background:rgba(0,0,0,0.55);border-radius:8px;z-index:2}
-.cd-overlay-real{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;background:rgba(0,0,0,0.55);border-radius:8px;z-index:2}
-.skill-btn .key{font:900 14px 'JetBrains Mono',monospace;color:#e6d5a0}
-.skill-btn .name{font:700 9px Inter,sans-serif;color:#d8d2b8;margin-top:2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.skill-btn .meta{font:700 7px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:2px}
+ .skill-bar{display:flex;gap:10px;flex-wrap:nowrap;justify-content:center;align-items:center}
+.skill-btn{flex:0 1 84px;width:84px;min-width:0;aspect-ratio:1/1;background:transparent;border:none;border-radius:12px;cursor:pointer;transition:.15s;position:relative;overflow:hidden;padding:0;display:flex;align-items:center;justify-content:center}
+.skill-btn:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(230,213,160,.25)}
+.skill-btn.disabled{opacity:.45;cursor:default;filter:grayscale(.35)}
+.skill-btn.disabled:hover{transform:none;box-shadow:none}
+.skill-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.skill-emoji{font-size:34px}
+.skill-cd{position:absolute;right:4px;bottom:4px;background:#0a0e14;border:1px solid #e6d5a0;border-radius:6px;padding:2px 6px;font:800 11px 'JetBrains Mono',monospace;color:#e6d5a0;z-index:2}
 .result-modal{position:fixed;inset:0;background:rgba(0,0,0,.12);backdrop-filter:blur(1px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 .result-modal.show{display:flex}
 .result-box{width:100%;max-width:380px;background:linear-gradient(180deg,rgba(30,42,58,.82),rgba(18,26,38,.82));border:1px solid rgba(230,213,160,.3);border-radius:16px;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
@@ -240,7 +238,8 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <script src="./assets/js/config.js"></script>
 <script>
 // Только сервер как источник правды. Браузер хранит только токен, имя и язык.
-// Действия только буквами Q, W, E, R, T, как везде. Цифр-действий нет.
+// Действия только буквами Q, W, E, R, T, Y, U, I. Y Аптечка видна, но в PvP неактивна. Цифр-действий нет.
+// Версия 2: скиллы как на page8, page16 и page18 в обоих режимах, с ботом и с игроком: большая иконка на всю кнопку, без подложки и окошка, без названия и маны на иконке. Название, мана, КД и описание при наведении мыши. На иконке только цифра текущего КД.
 const _params11 = new URLSearchParams(location.search);
 const username11 = _params11.get('user') || _params11.get('username') || localStorage.getItem('voland_username') || localStorage.getItem('username') || localStorage.getItem('voland_name') || '';
 const token = localStorage.getItem('voland_token') || localStorage.getItem('token') || '';
@@ -250,6 +249,16 @@ if (!token) {
 function txtRu(ru, en) {
   try { if (typeof volandT === 'function') return volandT(ru, en); } catch (e) {}
   return ru;
+}
+function esc11(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function skillTitle11(key, name, mana, cd, desc, short){
+  var title = (key ? key + ' • ' : '') + (name || '');
+  title += ' • ' + txtRu('Мана: ', 'Mana: ') + (mana || 0);
+  if(cd > 0) title += ' • ' + txtRu('КД: ', 'CD: ') + cd;
+  if(key === 'Y') title += ' • ' + txtRu('НЕ В PVP', 'NOT IN PVP');
+  if(desc) title += ' • ' + desc;
+  else if(short) title += ' • ' + short;
+  return title;
 }
 function getLang() {
   try { if (typeof volandGetLang === 'function') return volandGetLang(); } catch (e) {}
@@ -458,18 +467,20 @@ function renderPvpSkills() {
   const pasEl = document.getElementById('botPassive');
   if(pasEl && passiveObj){ var pasIcon = passiveObj.icon || (passiveObj.icons && passiveObj.icons[0]) || ''; pasEl.innerHTML = (pasIcon ? '<img src="'+pasIcon+'" style="width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px">' : '') + '<b>Пассивка:</b> ' + (passiveObj.name||'') + ' — ' + (passiveObj.desc||''); }
   let html = '';
-  for (let i = 0; i < 5; i++) {
-    const key = ['Q','W','E','R','T'][i];
-    const s = (i===0 ? attackObj : (skills[i-1] || null));
+  const keys11 = ['Q','W','E','R','T','Y','U','I'];
+  for (let i = 0; i < keys11.length; i++) {
+    const key = keys11[i];
+    const s = (i===0 ? attackObj : (skills.find(function(x){ return x.key === key; }) || skills[i-1] || null));
     const isAtk = (i===0);
     const sName = isAtk ? txtRu('АТАКА','ATTACK') : (s ? s.name : ('СКИЛ '+key));
     const cost = isAtk ? 0 : (s ? s.mana||0 : 0);
     const cdLeft = (pp.cooldowns && pp.cooldowns[key]) || 0;
-    const disabled = botBattle.status==='finished' || pp.mana < cost || cdLeft > 0;
+    const disabled = botBattle.status==='finished' || key==='Y' || pp.mana < cost || cdLeft > 0;
     const icon = isAtk ? 'assets/heroes/icon_attack.webp' : ((s && s.icon) ? s.icon : (s && s.icons && s.icons[0]) || '');
-    const imgHtml = icon ? ('<img src="'+icon+'" style="width:44px;height:44px;border-radius:8px;object-fit:cover;'+(isAtk?'transform:scale(1.25);':'')+'" onerror="this.style.display=\'none\'">') : ('<div style="font-size:28px">'+(s&&s.emoji?s.emoji:'⚔')+'</div>');
-    var wrapHtml = '<div style="position:relative;width:44px;height:44px">' + imgHtml + (cdLeft > 0 ? '<div class="cd-overlay">' + cdLeft + '</div>' : '') + '</div>';
-    html += '<div class="skill-btn ' + (disabled ? 'disabled' : '') + '" onclick="usePvpSkill(\'' + key + '\')" style="display:flex;flex-direction:column;align-items:center;gap:4px">' + wrapHtml + '<div class="name">' + sName + '</div><div class="meta">' + cost + ' MANA' + (cdLeft > 0 ? ' • CD ' + cdLeft : '') + '</div></div>';
+    const imgHtml = icon ? ('<img src="'+esc11(icon)+'" alt="" onerror="this.style.display=\'none\'">') : ('<span class="skill-emoji">'+esc11(s&&s.emoji?s.emoji:'⚔')+'</span>');
+    const title11 = skillTitle11(key, sName, cost, cdLeft, isAtk ? ((attackObj && attackObj.desc) || txtRu('Обычная атака','Basic attack')) : (s && s.desc), s && s.short);
+    const click11 = disabled ? '' : ' onclick="usePvpSkill(\'' + key + '\')"';
+    html += '<div class="skill-btn ' + (disabled ? 'disabled' : '') + '" title="' + esc11(title11) + '" role="button" aria-label="' + esc11(title11) + '"' + click11 + (key==='Y' ? ' style="filter:grayscale(1)"' : '') + '>' + imgHtml + (cdLeft > 0 ? '<span class="skill-cd">' + cdLeft + '</span>' : '') + '</div>';
   }
   bar.innerHTML = html;
 }
@@ -748,18 +759,20 @@ function pvpRender(b) {
   if (b.status === 'finished') { if(pasEl) pasEl.innerHTML=''; }
   if (isTurn) {
     var html = '';
-    for (var i = 0; i < 5; i++) {
-      var key = ['Q','W','E','R','T'][i];
-      var sk = mySkills[i] || null;
+    var keys11r = ['Q','W','E','R','T','Y','U','I'];
+    for (var i = 0; i < keys11r.length; i++) {
+      var key = keys11r[i];
+      var sk = mySkills.find(function(x){ return x.key === key; }) || mySkills[i] || null;
       var isAtk = (i===0);
       var sName = isAtk ? txtRu('АТАКА','ATTACK') : (sk ? sk.name : (txtRu('СКИЛ ','SKILL ')+key));
       var sIcon = (!isAtk && sk && sk.icon) ? sk.icon : '';
       var sMana = isAtk ? 0 : (sk ? (sk.mana||0) : 0);
       var sCd = (meF.cooldowns && meF.cooldowns[key]) || 0;
-      var dis = (meF.mana < sMana) || (sCd>0);
-      var imgHtml = isAtk ? ('<img src="assets/heroes/icon_attack.webp?v=2" style="width:44px;height:44px;border-radius:8px;object-fit:cover;transform:scale(1.25)" onerror="this.style.display=\'none\'">') : (sIcon ? ('<img src="'+sIcon+'" style="width:44px;height:44px;border-radius:8px;object-fit:cover" onerror="this.style.display=\'none\'">') : ('<div style="font-size:28px">'+(sk&&sk.emoji?sk.emoji:'⚔')+'</div>'));
-      var realWrap = '<div style="position:relative;width:44px;height:44px">' + imgHtml + (sCd>0 ? '<div class="cd-overlay-real">' + sCd + '</div>' : '') + '</div>';
-      html += '<button onclick="pvpSkill(\'' + b.id + '\',\'' + key + '\')" ' + (dis?'disabled':'') + ' style="flex:1;min-width:140px;padding:10px;background:'+(dis?'#2a3545':'#e6d5a0')+';color:'+(dis?'#8a9aaa':'#121214')+';border:none;border-radius:10px;font-weight:800;cursor:'+(dis?'not-allowed':'pointer')+';display:flex;flex-direction:column;align-items:center;gap:4px;opacity:'+(dis?'.6':'1')+';position:relative">' + realWrap + '<div style="font-size:12px;text-align:center">'+sName+'</div><div style="font-size:10px;opacity:.7">'+sMana+' MANA'+(sCd>0?' • CD '+sCd:'')+'</div></button>';
+      var dis = key==='Y' || (meF.mana < sMana) || (sCd>0);
+      var imgHtml = isAtk ? ('<img src="assets/heroes/icon_attack.webp?v=2" alt="" onerror="this.style.display=\'none\'">') : (sIcon ? ('<img src="'+esc11(sIcon)+'" alt="" onerror="this.style.display=\'none\'">') : ('<span class="skill-emoji">'+esc11(sk&&sk.emoji?sk.emoji:'⚔')+'</span>'));
+      var title11r = skillTitle11(key, sName, sMana, sCd, isAtk ? ((sk && sk.desc) || txtRu('Обычная атака','Basic attack')) : (sk && sk.desc), sk && sk.short);
+      var click11r = dis ? '' : ' onclick="pvpSkill(\'' + b.id + '\',\'' + key + '\')"';
+      html += '<div class="skill-btn ' + (dis ? 'disabled' : '') + '" title="' + esc11(title11r) + '" role="button" aria-label="' + esc11(title11r) + '"' + click11r + (key==='Y' ? ' style="filter:grayscale(1)"' : '') + '>' + imgHtml + (sCd>0 ? '<span class="skill-cd">' + sCd + '</span>' : '') + '</div>';
     }
     bar.innerHTML = html;
   } else {
@@ -815,7 +828,7 @@ function applyPvpStaticLang() {
 }
 document.addEventListener('keydown', function(e){
   if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
-  var map = {KeyQ:'Q', KeyW:'W', KeyE:'E', KeyR:'R', KeyT:'T'};
+  var map = {KeyQ:'Q', KeyW:'W', KeyE:'E', KeyR:'R', KeyT:'T', KeyU:'U', KeyI:'I'};
   var action = map[e.code];
   if(!action) return;
   var real = document.getElementById('pvpRealArea');

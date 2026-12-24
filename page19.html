@@ -941,7 +941,7 @@ function skillsHtml19(){
 }
 async function attackBoss19(key){
   if(!state || !state.myBattle) return;
-  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1) return;
   try{
     var res = await fetch('/api/page19/fight', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:USERNAME, token:TOKEN, stateId: state.myBattle.stateId, skill: key }) });
     var json = await res.json().catch(function(){ return {}; });
@@ -1059,7 +1059,7 @@ function renderPvpBattle(){
   }
 }
 function selectPvpSkill(key){
-  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1) return;
   pvpSelectedSkill = key;
   renderPvpBattle();
 }
@@ -1070,7 +1070,7 @@ function selectPvpTarget(target){
 }
 async function pvpUseSkill(key){
   if(spectateMode || !state || !state.myBattle || state.myBattle.phase !== 'fight' || !state.myBattle.myAlive) return;
-  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1) return;
   pvpSelectedSkill = key;
   var skills = (state.hero && state.hero.skills) || [];
   var sk = null;
@@ -1247,7 +1247,7 @@ async function loadState(){
   }
 }
 async function doAttack(key){
-  if(['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1) return;
+  if(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1) return;
   if(state && state.myBattle && state.myBattle.type==='boss'){ return attackBoss19(key); }
 }
 async function usePotion(potionId){
@@ -1277,7 +1277,8 @@ function onBattleKey19(e){
   var tag = (document.activeElement && document.activeElement.tagName) || '';
   if(tag === 'INPUT' || tag === 'TEXTAREA') return;
   if(e.repeat) return;
-  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T' };
+  var map = { q:'Q', w:'W', e:'E', r:'R', t:'T', 'й':'Q', 'ц':'W', 'у':'E', 'к':'R', 'е':'T', y:'Y', u:'U', i:'I',
+'н':'Y', 'г':'U', 'ш':'I' };
   var key = map[(e.key || '').toLowerCase()];
   if(!key) return;
   var skills = (state.hero && state.hero.skills) || [];
