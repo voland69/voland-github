@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ВОЛАНД - МАГАЗИН</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/nav.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:url("./assets/heroes/bg-battlefield.webp") center/cover no-repeat fixed}
+.bg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.72)}
+.wrap{position:fixed;inset:0;display:flex;z-index:2}
+.left-nav{flex:0 0 auto;align-self:stretch;height:100%}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;background:rgba(16,22,30,.18)}
+.top-bar{height:48px;flex:0 0 48px;background:rgba(18,24,33,.88);border-bottom:1px solid rgba(30,42,50,.5);display:flex;align-items:center;justify-content:space-between;padding:0 118px 0 16px;gap:14px}
+.top-title{font:900 16px 'Cinzel Decorative',serif;letter-spacing:.2em;color:#e6d5a0;white-space:nowrap}
+.top-sub{font:700 9px 'JetBrains Mono',monospace;color:#8a9aaa;letter-spacing:.15em;white-space:nowrap}
+.top-gold{font:700 11px 'JetBrains Mono',monospace;color:#8a9aaa;white-space:nowrap}
+.top-gold span{color:#d0b040}
+.main{flex:1;overflow:auto;padding:18px}
+.shell{width:100%;max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.hero-box{background:linear-gradient(180deg,rgba(30,42,58,.96),rgba(18,26,38,.96));border:1px solid rgba(230,213,160,.25);border-radius:16px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.5);display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
+.hero-title{font:900 28px 'Cinzel Decorative',serif;letter-spacing:.12em;color:#e6d5a0}
+.hero-text{margin-top:8px;max-width:650px;font:400 13px/1.55 Inter,Arial,sans-serif;color:#aab8c8}
+.devnet{display:inline-block;margin-top:10px;padding:5px 9px;border:1px solid rgba(58,208,128,.55);border-radius:999px;color:#3ad080;font:800 9px 'JetBrains Mono',monospace;letter-spacing:.14em}
+.wallet-box{min-width:290px;flex:0 1 360px;background:rgba(10,14,20,.72);border:1px solid #2a3a4a;border-radius:14px;padding:14px}
+.wallet-label{font:800 9px 'JetBrains Mono',monospace;letter-spacing:.16em;color:#8a9aaa}
+.wallet-address{margin-top:7px;font:700 12px 'JetBrains Mono',monospace;color:#fff;word-break:break-all;line-height:1.45}
+.wallet-balances{display:flex;gap:10px;margin-top:12px}
+.balance{flex:1;background:#121a26;border:1px solid #243448;border-radius:10px;padding:9px;text-align:center}
+.balance b{display:block;color:#e6d5a0;font:800 14px 'JetBrains Mono',monospace}
+.balance span{font:700 8px 'JetBrains Mono',monospace;color:#8a9aaa;letter-spacing:.12em}
+.btn{border:none;border-radius:10px;padding:12px 16px;font:800 11px 'JetBrains Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:.15s}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-gold{background:#e6d5a0;color:#0a0e14}
+.btn-gold:hover:not(:disabled){background:#f4e3ae;transform:translateY(-1px)}
+.btn-dark{background:#1a242f;color:#e6d5a0;border:1px solid rgba(230,213,160,.45)}
+.btn-wide{width:100%;margin-top:12px}
+.section-title{font:900 13px 'Cinzel Decorative',serif;letter-spacing:.16em;color:#e6d5a0;text-align:center}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.product{background:linear-gradient(180deg,#1e2a3a,#121a26);border:1px solid rgba(230,213,160,.22);border-radius:16px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;min-height:230px}
+.product:hover{border-color:rgba(230,213,160,.55)}
+.product-icon{font-size:38px;line-height:1}
+.product-title{font:900 15px 'Cinzel Decorative',serif;letter-spacing:.08em;color:#fff}
+.product-desc{font:400 12px/1.5 Inter,Arial,sans-serif;color:#9fb0c2;flex:1}
+.product-price{font:900 20px 'JetBrains Mono',monospace;color:#3ad080}
+.product-price small{font-size:10px;color:#8a9aaa}
+.product.soon{opacity:.62}
+.product.owned{opacity:.78;border-color:rgba(58,208,128,.45)}
+.product.highlight{border-color:#3ad080;box-shadow:0 0 0 2px rgba(58,208,128,.55),0 12px 32px rgba(0,0,0,.45)}
+.status{display:none;border-radius:14px;padding:15px 17px;font:700 12px/1.65 'JetBrains Mono',monospace;white-space:pre-line}
+.status.show{display:block}
+.status.info{background:rgba(20,42,66,.94);border:1px solid #3a6ea5;color:#cfe6ff}
+.status.ok{background:rgba(18,54,38,.94);border:1px solid #3ad080;color:#d8ffe8}
+.status.err{background:rgba(66,24,24,.94);border:1px solid #e05050;color:#ffd7d7}
+.status a{color:#e6d5a0}
+.orders{background:rgba(18,26,38,.92);border:1px solid rgba(230,213,160,.18);border-radius:16px;padding:16px}
+.order-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid rgba(42,58,74,.65);font:700 10px 'JetBrains Mono',monospace;color:#aab8c8}
+.order-row:last-child{border-bottom:none}
+.order-row b{color:#e6d5a0}
+.order-row a{color:#7ab0ff}
+.empty{text-align:center;color:#8a9aaa;font:700 11px 'JetBrains Mono',monospace;padding:12px}
+.note{font:400 11px/1.6 Inter,Arial,sans-serif;color:#8a9aaa;text-align:center;max-width:760px;margin:0 auto}
+@media(max-width:760px){.main{padding:12px}.top-sub{display:none}.top-bar{padding-right:104px}.hero-title{font-size:22px}.wallet-box{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <div class="left-nav" id="voland-nav"></div>
+  <div class="center">
+    <div class="top-bar">
+      <div>
+        <span class="top-title" id="topTitle">МАГАЗИН</span>
+        <span class="top-sub">SOLANA · USDC</span>
+      </div>
+      <div class="top-gold"><span id="goldLabel">ЗОЛОТО:</span> <span id="goldDisplay">0</span></div>
+    </div>
+
+    <div class="main">
+      <div class="shell">
+        <div class="hero-box">
+          <div>
+            <div class="hero-title" id="heroTitle">VOLAND SHOP</div>
+            <div class="hero-text" id="heroText">Покупай золото и ресурсы за USDC. Phantom только подписывает перевод, а товар начисляет сервер после проверки транзакции в Solana.</div>
+            <div class="devnet" id="devnetBadge">DEVNET · ТЕСТОВЫЕ ДЕНЬГИ</div>
+          </div>
+
+          <div class="wallet-box">
+            <div class="wallet-label" id="walletLabel">КОШЕЛЁК ИГРОКА</div>
+            <div class="wallet-address" id="walletAddress">Phantom не подключён</div>
+            <div class="wallet-balances">
+              <div class="balance"><b id="solBalance">—</b><span>DEVNET SOL</span></div>
+              <div class="balance"><b id="usdcBalance">—</b><span>DEVNET USDC</span></div>
+            </div>
+            <button type="button" class="btn btn-gold btn-wide" id="connectBtn" onclick="connectWallet()">ПОДКЛЮЧИТЬ PHANTOM</button>
+            <button type="button" class="btn btn-dark btn-wide" id="disconnectBtn" onclick="disconnectWallet()" style="display:none">ОТКЛЮЧИТЬ</button>
+          </div>
+        </div>
+
+        <div class="status info" id="statusBox"></div>
+
+        <div class="section-title" id="productsTitle">ТОВАРЫ</div>
+        <div class="products" id="products"></div>
+
+        <div class="orders">
+          <div class="section-title" id="ordersTitle">МОИ ЗАКАЗЫ</div>
+          <div id="ordersList"><div class="empty">Загрузка...</div></div>
+        </div>
+
+        <div class="note" id="shopNote">Для оплаты в Phantom включи Settings → Developer Settings → Testnet Mode → Solana Devnet. Кошелёк игрока и кошелёк магазина должны быть разными аккаунтами.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./assets/js/lang.js"></script>
+<script src="./assets/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.4/lib/index.iife.min.js"></script>
+<script>
+// Страница 20, магазин USDC на Solana Devnet, версия 4.
+// Цены и начисление берём только с сервера. Страница собирает перевод,
+// Phantom его подписывает, сервер проверяет подпись транзакции по RPC.
+
+var TOKEN_PROGRAM_ID_TEXT = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+var ATA_PROGRAM_ID_TEXT = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
+var MEMO_PROGRAM_ID_TEXT = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
+
+var shopState = null;
+var walletPublicKey = '';
+var walletSol = null;
+var walletUsdcRaw = null;
+var busy = false;
+
+function txtRu(ru, en) {
+  try { if (typeof volandT === 'function') return volandT(ru, en); } catch (e) {}
+  var lang = '';
+  try { lang = localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru'; } catch (e) {}
+  return String(lang).toLowerCase().indexOf('en') === 0 ? en : ru;
+}
+
+function pickName(value) {
+  if (!value) return '';
+  if (typeof value === 'object') return value.username || value.user || value.name || '';
+  var text = String(value).trim();
+  if (!text) return '';
+  if (text[0] === '{') {
+    try {
+      var obj = JSON.parse(text);
+      return obj.username || obj.user || obj.name || '';
+    } catch (e) { return ''; }
+  }
+  return text;
+}
+
+function getUser() {
+  var params = new URLSearchParams(location.search);
+  var username = params.get('user') || params.get('username') || '';
+  if (!username) {
+    var userKeys = ['voland_active_user', 'voland_username', 'voland_user', 'username', 'voland_current_user', 'current_user'];
+    for (var i = 0; i < userKeys.length; i++) {
+      username = pickName(localStorage.getItem(userKeys[i]));
+      if (username) break;
+    }
+  }
+
+  var token = '';
+  var tokenKeys = ['voland_token', 'token', 'voland_user_token', 'auth_token', 'voland_auth'];
+  for (var j = 0; j < tokenKeys.length; j++) {
+    token = localStorage.getItem(tokenKeys[j]) || '';
+    if (token) break;
+  }
+  if (!token && username) {
+    try {
+      var users = JSON.parse(localStorage.getItem('voland_users') || '{}');
+      if (users[username] && users[username].token) token = String(users[username].token);
+    } catch (e) {}
+  }
+  return { username: username, token: token };
+}
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function shortAddress(address) {
+  if (!address || address.length < 14) return address || '';
+  return address.slice(0, 6) + '…' + address.slice(-6);
+}
+
+function setStatus(text, kind, html) {
+  var box = document.getElementById('statusBox');
+  box.className = 'status show ' + (kind || 'info');
+  if (html) box.innerHTML = html;
+  else box.textContent = text || '';
+}
+
+function clearStatus() {
+  var box = document.getElementById('statusBox');
+  box.className = 'status info';
+  box.textContent = '';
+}
+
+async function api(path, body) {
+  var user = getUser();
+  var payload = Object.assign({}, body || {}, { username: user.username, token: user.token });
+  var response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  var json = await response.json();
+  return json;
+}
+
+function productIcon(product) {
+  if (product.id === 'pass_elite') return '💎';
+  if (product.id === 'pass_premium') return '🎫';
+  if (product.id === 'resource_pack_1') return '🧱';
+  if (product.id === 'gold_5500') return '👑';
+  if (product.id === 'gold_1000') return '💰';
+  return '🪙';
+}
+
+var buyHighlightShown = false;
+function highlightBuyProduct() {
+  if (buyHighlightShown) return;
+  var buyId = '';
+  try { buyId = new URLSearchParams(location.search).get('buy') || ''; } catch (e) {}
+  if (!buyId) return;
+  var el = document.getElementById('product-' + buyId);
+  if (!el) return;
+  buyHighlightShown = true;
+  el.classList.add('highlight');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  var product = (shopState.products || []).find(function(item) { return item.id === buyId; });
+  if (product && !product.disabled) {
+    setStatus(txtRu(
+      'Выбран товар с page13: ' + product.titleRu + '. Подключи Phantom и нажми КУПИТЬ.',
+      'Selected from page13: ' + product.titleEn + '. Connect Phantom and press BUY.'
+    ), 'info');
+  }
+}
+
+function renderProducts() {
+  var wrap = document.getElementById('products');
+  if (!shopState || !shopState.products) {
+    wrap.innerHTML = '<div class="empty">' + escapeHtml(txtRu('Товары не загрузились', 'Products did not load')) + '</div>';
+    return;
+  }
+
+  var html = shopState.products.map(function(product) {
+    var title = txtRu(product.titleRu, product.titleEn);
+    var desc = txtRu(product.descRu, product.descEn);
+    var button = product.disabled
+      ? '<button type="button" class="btn btn-dark" disabled>' + escapeHtml(txtRu('КУПЛЕНО', 'OWNED')) + '</button>'
+      : '<button type="button" class="btn btn-gold buy-btn" data-product="' + escapeHtml(product.id) + '" onclick="buyProduct(\'' + escapeHtml(product.id) + '\')">' +
+          escapeHtml(txtRu('КУПИТЬ', 'BUY')) +
+        '</button>';
+    return '<div class="product' + (product.owned ? ' owned' : '') + '" id="product-' + escapeHtml(product.id) + '">' +
+      '<div class="product-icon">' + productIcon(product) + '</div>' +
+      '<div class="product-title">' + escapeHtml(title) + '</div>' +
+      '<div class="product-desc">' + escapeHtml(desc) + '</div>' +
+      '<div class="product-price">' + escapeHtml(product.priceUsdc) + ' <small>USDC</small></div>' +
+      button +
+    '</div>';
+  }).join('');
+
+  wrap.innerHTML = html;
+  updateButtons();
+  highlightBuyProduct();
+}
+
+function renderOrders() {
+  var wrap = document.getElementById('ordersList');
+  var orders = shopState && shopState.orders ? shopState.orders : [];
+  if (!orders.length) {
+    wrap.innerHTML = '<div class="empty">' + escapeHtml(txtRu('Заказов пока нет', 'No orders yet')) + '</div>';
+    return;
+  }
+  wrap.innerHTML = orders.map(function(order) {
+    var date = order.createdAt ? new Date(order.createdAt).toLocaleString() : '';
+    var link = order.signature
+      ? ' · <a target="_blank" rel="noopener" href="https://explorer.solana.com/tx/' + encodeURIComponent(order.signature) + '?cluster=devnet">Explorer</a>'
+      : '';
+    return '<div class="order-row"><span><b>' + escapeHtml(order.productId) + '</b> · ' + escapeHtml(order.priceUsdc) + ' USDC</span>' +
+      '<span>' + escapeHtml(order.status) + ' · ' + escapeHtml(date) + link + '</span></div>';
+  }).join('');
+}
+
+function renderState() {
+  if (!shopState) return;
+  document.getElementById('goldDisplay').textContent = shopState.gold || 0;
+  renderProducts();
+  renderOrders();
+  if (!shopState.configured) {
+    setStatus(txtRu(
+      'Магазин почти готов, но кошелёк получателя ещё не вписан.\nВ файле server/page20.js замени PASTE_SHOP_WALLET_ADDRESS_HERE на публичный адрес второго аккаунта Phantom и перезапусти сервер.',
+      'The shop is almost ready, but the receiving wallet is not set yet.\nIn server/page20.js replace PASTE_SHOP_WALLET_ADDRESS_HERE with the public address of the second Phantom account and restart the server.'
+    ), 'err');
+  }
+}
+
+async function loadState(showError) {
+  var user = getUser();
+  if (!user.username || !user.token) {
+    setStatus(txtRu('Сначала зайди в игру под своим аккаунтом, потом открой магазин.', 'Log in to the game first, then open the shop.'), 'err');
+    document.getElementById('products').innerHTML = '';
+    document.getElementById('ordersList').innerHTML = '<div class="empty">—</div>';
+    return false;
+  }
+  try {
+    var json = await api('/api/page20/state', {});
+    if (!json.ok) {
+      if (showError !== false) setStatus(json.error || txtRu('Не удалось загрузить магазин', 'Could not load the shop'), 'err');
+      return false;
+    }
+    shopState = json;
+    renderState();
+    return true;
+  } catch (e) {
+    if (showError !== false) {
+      setStatus(txtRu('Сервер магазина не отвечает. Открывай игру через http://localhost:3000, а не файлом с диска.', 'Shop server is not responding. Open the game via http://localhost:3000, not as a file.'), 'err');
+    }
+    return false;
+  }
+}
+
+function getProvider() {
+  if (window.phantom && window.phantom.solana) return window.phantom.solana;
+  if (window.solana) return window.solana;
+  return null;
+}
+
+function updateWalletUi() {
+  var addressEl = document.getElementById('walletAddress');
+  var connectBtn = document.getElementById('connectBtn');
+  var disconnectBtn = document.getElementById('disconnectBtn');
+  if (walletPublicKey) {
+    addressEl.textContent = walletPublicKey;
+    connectBtn.style.display = 'none';
+    disconnectBtn.style.display = '';
+  } else {
+    addressEl.textContent = txtRu('Phantom не подключён', 'Phantom is not connected');
+    connectBtn.style.display = '';
+    disconnectBtn.style.display = 'none';
+    document.getElementById('solBalance').textContent = '—';
+    document.getElementById('usdcBalance').textContent = '—';
+  }
+  updateButtons();
+}
+
+function updateButtons() {
+  var disabled = busy || !shopState || !shopState.configured;
+  document.querySelectorAll('.buy-btn').forEach(function(btn) { btn.disabled = disabled; });
+  document.getElementById('connectBtn').disabled = busy;
+}
+
+async function rpc(method, params) {
+  var url = shopState && shopState.rpcUrl ? shopState.rpcUrl : 'https://api.devnet.solana.com';
+  var response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params })
+  });
+  var json = await response.json();
+  if (json.error) throw new Error(json.error.message || 'Solana RPC error');
+  return json.result;
+}
+
+async function refreshBalances() {
+  if (!walletPublicKey || !shopState) return;
+  try {
+    var balance = await rpc('getBalance', [walletPublicKey, { commitment: 'confirmed' }]);
+    walletSol = (balance.value || 0) / 1000000000;
+    document.getElementById('solBalance').textContent = walletSol.toFixed(4);
+
+    var accounts = await rpc('getTokenAccountsByOwner', [
+      walletPublicKey,
+      { mint: shopState.usdcMint },
+      { encoding: 'jsonParsed', commitment: 'confirmed' }
+    ]);
+    var total = 0n;
+    (accounts.value || []).forEach(function(item) {
+      try {
+        var amount = item.account.data.parsed.info.tokenAmount.amount;
+        total += BigInt(amount || '0');
+      } catch (e) {}
+    });
+    walletUsdcRaw = total;
+    document.getElementById('usdcBalance').textContent = (Number(total) / 1000000).toFixed(2);
+  } catch (e) {
+    document.getElementById('solBalance').textContent = '?';
+    document.getElementById('usdcBalance').textContent = '?';
+  }
+}
+
+async function connectWallet(onlyIfTrusted) {
+  var provider = getProvider();
+  if (!provider) {
+    if (!onlyIfTrusted) {
+      setStatus(txtRu('Phantom не найден в этом браузере. Установи расширение Phantom и обнови страницу.', 'Phantom was not found in this browser. Install the Phantom extension and refresh.'), 'err');
+    }
+    return false;
+  }
+  try {
+    var result = await provider.connect(onlyIfTrusted ? { onlyIfTrusted: true } : undefined);
+    var publicKey = result && result.publicKey ? result.publicKey : provider.publicKey;
+    if (!publicKey) throw new Error('No public key');
+    walletPublicKey = publicKey.toString();
+    updateWalletUi();
+    await refreshBalances();
+    if (!onlyIfTrusted) {
+      setStatus(txtRu('Phantom подключён: ', 'Phantom connected: ') + shortAddress(walletPublicKey), 'ok');
+    }
+    return true;
+  } catch (e) {
+    if (!onlyIfTrusted) {
+      setStatus(txtRu('Подключение отменено или Phantom закрыт.', 'Connection was cancelled or Phantom is locked.'), 'err');
+    }
+    return false;
+  }
+}
+
+async function disconnectWallet() {
+  var provider = getProvider();
+  try { if (provider && provider.disconnect) await provider.disconnect(); } catch (e) {}
+  walletPublicKey = '';
+  walletSol = null;
+  walletUsdcRaw = null;
+  updateWalletUi();
+}
+
+function associatedTokenAddress(owner, mint) {
+  var web3 = window.solanaWeb3;
+  var tokenProgram = new web3.PublicKey(TOKEN_PROGRAM_ID_TEXT);
+  var ataProgram = new web3.PublicKey(ATA_PROGRAM_ID_TEXT);
+  return web3.PublicKey.findProgramAddressSync(
+    [owner.toBuffer(), tokenProgram.toBuffer(), mint.toBuffer()],
+    ataProgram
+  )[0];
+}
+
+function createAtaIdempotentInstruction(payer, ata, owner, mint) {
+  var web3 = window.solanaWeb3;
+  return new web3.TransactionInstruction({
+    programId: new web3.PublicKey(ATA_PROGRAM_ID_TEXT),
+    keys: [
+      { pubkey: payer, isSigner: true, isWritable: true },
+      { pubkey: ata, isSigner: false, isWritable: true },
+      { pubkey: owner, isSigner: false, isWritable: false },
+      { pubkey: mint, isSigner: false, isWritable: false },
+      { pubkey: web3.SystemProgram.programId, isSigner: false, isWritable: false },
+      { pubkey: new web3.PublicKey(TOKEN_PROGRAM_ID_TEXT), isSigner: false, isWritable: false }
+    ],
+    data: new Uint8Array([1])
+  });
+}
+
+function transferCheckedInstruction(source, mint, destination, owner, reference, amountRaw, decimals) {
+  var web3 = window.solanaWeb3;
+  var data = new Uint8Array(10);
+  var view = new DataView(data.buffer);
+  data[0] = 12;
+  view.setBigUint64(1, BigInt(amountRaw), true);
+  data[9] = decimals;
+  return new web3.TransactionInstruction({
+    programId: new web3.PublicKey(TOKEN_PROGRAM_ID_TEXT),
+    keys: [
+      { pubkey: source, isSigner: false, isWritable: true },
+      { pubkey: mint, isSigner: false, isWritable: false },
+      { pubkey: destination, isSigner: false, isWritable: true },
+      { pubkey: owner, isSigner: true, isWritable: false },
+      { pubkey: reference, isSigner: false, isWritable: false }
+    ],
+    data: data
+  });
+}
+
+function memoInstruction(text) {
+  var web3 = window.solanaWeb3;
+  return new web3.TransactionInstruction({
+    programId: new web3.PublicKey(MEMO_PROGRAM_ID_TEXT),
+    keys: [],
+    data: new TextEncoder().encode(text)
+  });
+}
+
+function sleep(ms) { return new Promise(function(resolve) { setTimeout(resolve, ms); }); }
+
+async function pollVerify(orderId, signature) {
+  for (var attempt = 0; attempt < 45; attempt++) {
+    var json = await api('/api/page20/verify', { orderId: orderId, signature: signature });
+    if (json.ok) return json;
+    if (!json.pending) throw new Error(json.error || txtRu('Сервер отклонил оплату', 'Server rejected the payment'));
+    setStatus(
+      txtRu('Оплата отправлена. Сервер проверяет транзакцию в Solana...', 'Payment sent. The server is verifying the transaction on Solana...') +
+      '\n' + signature,
+      'info'
+    );
+    await sleep(2000);
+  }
+  throw new Error(txtRu('Транзакция долго не подтверждается. Не плати второй раз, обнови страницу чуть позже: заказ сохранён.', 'The transaction is taking long to confirm. Do not pay again; refresh later, the order is saved.'));
+}
+
+async function finishPaid(json, signature) {
+  try { localStorage.removeItem('voland_page20_pending'); } catch (e) {}
+  var product = json.product || {};
+  var title = txtRu(product.titleRu || 'Товар', product.titleEn || 'Item');
+  var passHint = product.passTier
+    ? '\n' + escapeHtml(txtRu('Пасс включён на текущий сезон. Награды за открытые уровни уже можно забрать: ', 'Pass is active for the current season. Unlocked level rewards can be claimed now: ')) +
+      '<a href="./page13.html?user=' + encodeURIComponent(getUser().username) + '">' + escapeHtml(txtRu('открыть ПАСС', 'open PASS')) + '</a>'
+    : '';
+  setStatus('', 'ok',
+    escapeHtml(txtRu('Готово. Сервер подтвердил оплату и начислил: ', 'Done. The server confirmed payment and credited: ') + title) +
+    passHint +
+    '\n' + escapeHtml(txtRu('Золото сейчас: ', 'Gold now: ') + (json.gold || 0)) +
+    '\n<a target="_blank" rel="noopener" href="https://explorer.solana.com/tx/' + encodeURIComponent(signature) + '?cluster=devnet">' +
+    escapeHtml(txtRu('Посмотреть транзакцию в Solana Explorer', 'View transaction in Solana Explorer')) + '</a>'
+  );
+  await loadState(false);
+  await refreshBalances();
+}
+
+async function buyProduct(productId) {
+  if (busy) return;
+  if (!shopState || !shopState.configured) {
+    setStatus(txtRu('Сначала впиши кошелёк магазина в server/page20.js.', 'Set the shop wallet in server/page20.js first.'), 'err');
+    return;
+  }
+  if (!window.solanaWeb3) {
+    setStatus(txtRu('Библиотека Solana не загрузилась. Проверь интернет и обнови страницу.', 'Solana library did not load. Check the internet and refresh.'), 'err');
+    return;
+  }
+  if (!walletPublicKey) {
+    var connected = await connectWallet(false);
+    if (!connected) return;
+  }
+  if (walletPublicKey === shopState.shopWallet) {
+    setStatus(txtRu(
+      'Сейчас подключён кошелёк самого магазина. Платить самому себе нельзя.\nПереключись в Phantom на аккаунт игрока, а магазин оставь вторым аккаунтом.',
+      'The shop wallet itself is connected. You cannot pay yourself.\nSwitch Phantom to the player account and keep the shop as the second account.'
+    ), 'err');
+    return;
+  }
+
+  var product = (shopState.products || []).find(function(item) { return item.id === productId; });
+  if (!product) return;
+  if (product.disabled) {
+    setStatus(txtRu('Этот пасс уже куплен на текущий сезон.', 'This pass is already bought for the current season.'), 'info');
+    return;
+  }
+
+  busy = true;
+  updateButtons();
+  var stage = txtRu('подготовка оплаты', 'payment preparation');
+  try {
+    await refreshBalances();
+    if (walletUsdcRaw !== null && walletUsdcRaw < BigInt(product.priceRaw)) {
+      throw new Error(txtRu('Не хватает devnet USDC на кошельке игрока.', 'Not enough devnet USDC in the player wallet.'));
+    }
+    if (walletSol !== null && walletSol < 0.003) {
+      throw new Error(txtRu('Не хватает devnet SOL на комиссию и возможное создание USDC-счёта магазина. Нужно хотя бы 0.003 SOL.', 'Not enough devnet SOL for the fee and possible shop USDC account creation. At least 0.003 SOL is needed.'));
+    }
+
+    stage = txtRu('создание заказа на сервере', 'creating the server order');
+    setStatus(txtRu('Создаю заказ на сервере...', 'Creating the order on the server...'), 'info');
+    var orderJson = await api('/api/page20/order', { productId: productId });
+    if (!orderJson.ok) throw new Error(orderJson.error || txtRu('Не удалось создать заказ', 'Could not create the order'));
+    var order = orderJson.order;
+
+    var web3 = window.solanaWeb3;
+    var payer = new web3.PublicKey(walletPublicKey);
+    var merchant = new web3.PublicKey(orderJson.shopWallet);
+    var mint = new web3.PublicKey(orderJson.usdcMint);
+    var reference = new web3.PublicKey(order.reference);
+    var sourceAta = associatedTokenAddress(payer, mint);
+    var destinationAta = associatedTokenAddress(merchant, mint);
+
+    var connection = new web3.Connection(orderJson.rpcUrl, 'confirmed');
+    try {
+      var sourceBalance = await connection.getTokenAccountBalance(sourceAta, 'confirmed');
+      if (BigInt(sourceBalance.value.amount || '0') < BigInt(order.priceRaw)) {
+        throw new Error(txtRu('Не хватает devnet USDC именно на основном USDC-счёте кошелька.', 'Not enough devnet USDC in the wallet main USDC account.'));
+      }
+    } catch (e) {
+      if (e && e.message && e.message.indexOf('USDC') !== -1) throw e;
+      throw new Error(txtRu('У кошелька игрока нет devnet USDC-счёта. Сначала получи тестовые USDC на этот адрес.', 'The player wallet has no devnet USDC account. Get test USDC to this address first.'));
+    }
+
+    var destinationInfo = await connection.getAccountInfo(destinationAta, 'confirmed');
+
+    var provider = getProvider();
+    if (!provider || !provider.signTransaction) {
+      throw new Error(txtRu('Phantom не дал метод подписи транзакции.', 'Phantom did not provide a transaction signing method.'));
+    }
+
+    var signature = '';
+    var lastSendError = null;
+
+    // Blockhash живёт недолго. Если Phantom подтверждали долго и он протух,
+    // сами берём свежий blockhash и просим подписать ещё раз.
+    for (var attempt = 1; attempt <= 3 && !signature; attempt++) {
+      var latest = await connection.getLatestBlockhash('confirmed');
+      var tx = new web3.Transaction({
+        feePayer: payer,
+        recentBlockhash: latest.blockhash
+      });
+      if (!destinationInfo) {
+        tx.add(createAtaIdempotentInstruction(payer, destinationAta, merchant, mint));
+      }
+      tx.add(transferCheckedInstruction(
+        sourceAta,
+        mint,
+        destinationAta,
+        payer,
+        reference,
+        order.priceRaw,
+        orderJson.usdcDecimals
+      ));
+
+      if (attempt === 1) {
+        stage = txtRu('симуляция транзакции в devnet', 'devnet transaction simulation');
+        setStatus(txtRu('Заказ создан. Проверяю транзакцию симуляцией в Solana Devnet...', 'Order created. Simulating the transaction on Solana Devnet...'), 'info');
+        var simulation = await connection.simulateTransaction(tx);
+        if (simulation && simulation.value && simulation.value.err) {
+          var simLogs = (simulation.value.logs || []).slice(-8).join('\n');
+          throw new Error(
+            txtRu('Симуляция транзакции в devnet не прошла: ', 'Devnet transaction simulation failed: ') +
+            JSON.stringify(simulation.value.err) +
+            (simLogs ? '\n' + simLogs : '')
+          );
+        }
+      }
+
+      // Свежий blockhash берём прямо перед Phantom, чтобы у тебя было максимум времени на подтверждение.
+      var fresh = await connection.getLatestBlockhash('confirmed');
+      tx.recentBlockhash = fresh.blockhash;
+
+      setStatus(
+        txtRu('Симуляция прошла. Подтверди подпись в Phantom быстро, blockhash живёт недолго.\nСумма: ', 'Simulation passed. Confirm in Phantom quickly, the blockhash does not live long.\nAmount: ') +
+        order.priceUsdc + ' USDC' +
+        (attempt > 1 ? txtRu('\nПопытка ', '\nAttempt ') + attempt + '/3' : ''),
+        'info'
+      );
+
+      // Phantom только подписывает. Отправляем сами через devnet RPC.
+      stage = txtRu('подпись в Phantom', 'signing in Phantom');
+      var signedTx = await provider.signTransaction(tx);
+      var signedBlockhash = signedTx.recentBlockhash || (signedTx.message && signedTx.message.recentBlockhash) || '';
+      console.log('[page20] blockhash before sign', fresh.blockhash, 'after sign', signedBlockhash);
+
+      if (signedBlockhash && signedBlockhash !== fresh.blockhash) {
+        throw new Error(txtRu(
+          'Phantom заменил blockhash при подписи. Обычно это значит, что Phantom стоит не в Solana Devnet.\nВключи в Phantom: Settings → Developer Settings → Testnet Mode → Solana Devnet, потом попробуй ещё раз.',
+          'Phantom replaced the blockhash while signing. This usually means Phantom is not on Solana Devnet.\nEnable Phantom Settings → Developer Settings → Testnet Mode → Solana Devnet, then try again.'
+        ));
+      }
+
+      stage = txtRu('отправка транзакции в devnet', 'sending the transaction to devnet');
+      try {
+        signature = await connection.sendRawTransaction(signedTx.serialize(), {
+          preflightCommitment: 'confirmed',
+          maxRetries: 3
+        });
+      } catch (sendError) {
+        lastSendError = sendError;
+        var sendMessage = sendError && sendError.message ? sendError.message : String(sendError);
+        if (/blockhash not found/i.test(sendMessage) && attempt < 3) {
+          setStatus(txtRu(
+            'Blockhash протух или RPC его ещё не увидел. Беру свежий blockhash, подтверди в Phantom ещё раз.',
+            'The blockhash expired or the RPC has not seen it yet. Fetching a fresh blockhash, confirm in Phantom again.'
+          ), 'info');
+          await sleep(700);
+          continue;
+        }
+        throw sendError;
+      }
+    }
+
+    if (!signature) throw lastSendError || new Error(txtRu('Solana RPC не вернул подпись транзакции.', 'Solana RPC did not return a transaction signature.'));
+
+    try {
+      localStorage.setItem('voland_page20_pending', JSON.stringify({
+        username: getUser().username,
+        orderId: order.id,
+        signature: signature
+      }));
+    } catch (e) {}
+
+    stage = txtRu('проверка оплаты сервером', 'server payment verification');
+    var paid = await pollVerify(order.id, signature);
+    await finishPaid(paid, signature);
+  } catch (e) {
+    console.error('[page20] payment error', e);
+    var message = e && e.message ? e.message : String(e);
+    if (typeof stage !== 'undefined' && stage) message = stage + ': ' + message;
+    if (e && e.code && message.indexOf(String(e.code)) === -1) message += ' (code ' + e.code + ')';
+    if (e && e.logs && e.logs.length) message += '\n' + e.logs.slice(-8).join('\n');
+    if (e && (e.code === 4001 || /reject|denied|cancel/i.test(message))) {
+      message = txtRu('Ты отменил оплату в Phantom. Деньги не ушли.', 'You cancelled the payment in Phantom. No money was sent.');
+    } else if (/blockhash not found/i.test(message)) {
+      message += '\n' + txtRu(
+        'Blockhash не найден в devnet. Либо подтверждение в Phantom заняло слишком долго, либо Phantom стоит не в Solana Devnet. Проверь Testnet Mode → Solana Devnet и подтверждай сразу.',
+        'Blockhash was not found on devnet. Either Phantom confirmation took too long or Phantom is not on Solana Devnet. Check Testnet Mode → Solana Devnet and confirm immediately.'
+      );
+    } else if (/unexpected error/i.test(message)) {
+      message += '\n' + txtRu(
+        'Это общая ошибка Phantom. Проверь: в Phantom включён Testnet Mode, выбрана Solana Devnet и выбран именно аккаунт игрока, а не магазина.',
+        'This is a generic Phantom error. Check that Testnet Mode is on, Solana Devnet is selected, and the player account is selected, not the shop account.'
+      );
+    }
+    setStatus(message, 'err');
+    await loadState(false);
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+}
+
+async function resumePending() {
+  var pending = null;
+  try { pending = JSON.parse(localStorage.getItem('voland_page20_pending') || 'null'); } catch (e) {}
+  if (!pending || pending.username !== getUser().username || !pending.orderId || !pending.signature) return;
+  busy = true;
+  updateButtons();
+  try {
+    setStatus(txtRu('Нашёл незавершённую проверку оплаты. Проверяю ещё раз, платить заново не надо.', 'Found an unfinished payment check. Verifying again; do not pay again.'), 'info');
+    var paid = await pollVerify(pending.orderId, pending.signature);
+    await finishPaid(paid, pending.signature);
+  } catch (e) {
+    setStatus(e && e.message ? e.message : String(e), 'err');
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+}
+
+function applyStaticLang() {
+  document.getElementById('topTitle').textContent = txtRu('МАГАЗИН', 'SHOP');
+  document.getElementById('goldLabel').textContent = txtRu('ЗОЛОТО:', 'GOLD:');
+  document.getElementById('heroTitle').textContent = txtRu('VOLAND SHOP', 'VOLAND SHOP');
+  document.getElementById('heroText').textContent = txtRu(
+    'Покупай золото и ресурсы за USDC. Phantom только подписывает перевод, а товар начисляет сервер после проверки транзакции в Solana.',
+    'Buy gold and resources with USDC. Phantom only signs the transfer; the server credits the item after verifying the Solana transaction.'
+  );
+  document.getElementById('devnetBadge').textContent = txtRu('DEVNET · ТЕСТОВЫЕ ДЕНЬГИ', 'DEVNET · TEST MONEY');
+  document.getElementById('walletLabel').textContent = txtRu('КОШЕЛЁК ИГРОКА', 'PLAYER WALLET');
+  document.getElementById('connectBtn').textContent = txtRu('ПОДКЛЮЧИТЬ PHANTOM', 'CONNECT PHANTOM');
+  document.getElementById('disconnectBtn').textContent = txtRu('ОТКЛЮЧИТЬ', 'DISCONNECT');
+  document.getElementById('productsTitle').textContent = txtRu('ТОВАРЫ', 'ITEMS');
+  document.getElementById('ordersTitle').textContent = txtRu('МОИ ЗАКАЗЫ', 'MY ORDERS');
+  document.getElementById('shopNote').textContent = txtRu(
+    'Для оплаты в Phantom включи Settings → Developer Settings → Testnet Mode → Solana Devnet. Кошелёк игрока и кошелёк магазина должны быть разными аккаунтами.',
+    'For payment, enable Phantom Settings → Developer Settings → Testnet Mode → Solana Devnet. The player wallet and shop wallet must be different accounts.'
+  );
+  updateWalletUi();
+}
+
+(function initPage20() {
+  applyStaticLang();
+  var provider = getProvider();
+  if (provider && provider.on) {
+    provider.on('accountChanged', function(publicKey) {
+      walletPublicKey = publicKey ? publicKey.toString() : '';
+      updateWalletUi();
+      refreshBalances();
+    });
+    provider.on('disconnect', function() {
+      walletPublicKey = '';
+      updateWalletUi();
+    });
+  }
+  loadState(true).then(function(ok) {
+    if (!ok) return;
+    connectWallet(true).then(function() { resumePending(); });
+  });
+})();
+</script>
+<script src="./assets/js/nav.js"></script>
+</body>
+</html>

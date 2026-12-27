@@ -57,16 +57,27 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .pass-time{margin-top:10px;font:700 12px 'JetBrains Mono',monospace;color:#e6d5a0}
 .claim-all{font:700 11px 'JetBrains Mono',monospace;padding:12px 18px;border-radius:10px;border:1px solid #3ad080;background:#3ad080;color:#0a0e14;cursor:pointer;white-space:nowrap}
 .claim-all:disabled{opacity:.45;cursor:default}
+.pass-buy-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pass-buy-btn{flex:1;min-width:220px;font:700 11px 'JetBrains Mono',monospace;padding:13px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.pass-buy-btn.premium{border:1px solid #e6d5a0;background:#e6d5a0;color:#0a0e14}
+.pass-buy-btn.elite{border:1px solid #7ad0ff;background:linear-gradient(90deg,#2a6a9a,#7a4ad0);color:#fff}
+.pass-buy-btn:disabled{opacity:.55;cursor:default}
 .pass-scroll{margin-top:16px;overflow-x:auto;padding-bottom:8px}
 .pass-inner{display:flex;flex-direction:column;gap:8px;min-width:calc(50*78px)}
 .pass-row{display:flex;gap:6px}
 .pass-header-cell{width:72px;min-width:72px;text-align:center;font:700 10px 'JetBrains Mono',monospace;color:#8a9aaa;padding:6px 0;background:#121a26;border:1px solid #2a3a4a;border-radius:6px}
 .pass-header-cell.cur{color:#e6d5a0;border-color:#e6d5a0}
 .pass-label{width:92px;min-width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 10px Inter,sans-serif;color:#e6d5a0;background:#121a26;border:1px solid #2a3a4a;border-radius:8px;padding:8px 4px}
+.pass-label small{font:700 9px 'JetBrains Mono',monospace;color:#8a9aaa;margin-top:3px}
 .pass-cell{width:72px;min-width:72px;background:#0a0e14;border:1px solid #2a3a4a;border-radius:8px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;cursor:pointer;min-height:86px}
 .pass-cell.free.unlocked{border-color:rgba(58,208,128,.5)}
 .pass-cell.free.current{border-color:#e6d5a0;box-shadow:0 0 8px rgba(230,213,160,.3)}
 .pass-cell.prem{cursor:default;opacity:.9}
+.pass-cell.elite{cursor:default;opacity:.9}
+.pass-cell.available{cursor:pointer;border-color:rgba(58,208,128,.65);opacity:1}
+.pass-cell.claimed{border-color:rgba(58,208,128,.5);opacity:.75;cursor:default}
+.pass-cell.no-pass{opacity:.72;cursor:pointer}
+.pass-cell.locked{opacity:.55;cursor:default}
 .pass-cell-icon{font-size:20px}
 .pass-cell-label{font:400 8px 'JetBrains Mono',monospace;color:#d8d2b8;line-height:1.3}
 .pass-dot{width:10px;height:10px;border-radius:50%;background:#2a3a4a;margin:2px auto 0 auto}
@@ -94,7 +105,7 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <div class="placeholder-grid" style="grid-template-columns:repeat(3,1fr)">
 <div class="ph-card" onclick="openView('season')" style="cursor:pointer"><div class="ph-icon">⭐</div><div class="ph-name">СЕЗОН</div><div class="ph-desc">Сезон 1 • 1 ноября, 31 декабря<br>Новости и изменения</div><div class="ph-badge" id="seasonBadge">СЕЗОН 1</div></div>
 <div class="ph-card" onclick="openView('rewards')" style="cursor:pointer"><div class="ph-icon">🎁</div><div class="ph-name">НАГРАДЫ</div><div class="ph-desc">Календарь месяца • Ежедневные подарки<br>Пропустил, сгорел</div><div class="ph-badge" id="rewardsBadge">НОЯБРЬ 2026</div></div>
-<div class="ph-card" onclick="openView('pass')" style="cursor:pointer"><div class="ph-icon">🎫</div><div class="ph-name">БОЕВОЙ ПРОПУСК</div><div class="ph-desc">1, 50 • БЕСПЛАТНО / ПРЕМИУМ<br>От общего опыта героя</div><div class="ph-badge" id="passBadge">УР. 1 / 50</div></div>
+<div class="ph-card" onclick="openView('pass')" style="cursor:pointer"><div class="ph-icon">🎫</div><div class="ph-name">БОЕВОЙ ПРОПУСК</div><div class="ph-desc">1, 50 • БЕСПЛАТНО / ПРЕМИУМ / ЭЛИТ<br>От общего опыта героя</div><div class="ph-badge" id="passBadge">УР. 1 / 50</div></div>
 </div>
 </div>
 <div id="seasonView" style="display:none;width:100%;max-width:1100px;margin:28px auto 0 auto">
@@ -140,6 +151,8 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 // Страница 13 тонкий клиент. Вся логика на сервере в page13.js.
 // Страница только показывает готовое и шлет действие.
 // Внешний вид не меняем, меняем только то, кто считает.
+// Пасс: БЕСПЛАТНО x1, ПРЕМИУМ x2 за 5 USDC, ЭЛИТ x3 за 10 USDC, элит включает премиум.
+// Кнопки покупки ведут в магазин page20 к нужному товару, оплата там одна на всех.
 function getUsername(){
   try{
     var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
@@ -205,18 +218,18 @@ async function claimDailyOnServer(day){
   if(json.state) serverState = json.state;
   return { ok: true, gift: json.gift };
 }
-async function claimPassOnServer(lvl){
+async function claimPassOnServer(lvl, tier){
   var res = await fetch('/api/page13/claimPass', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: USERNAME, token: TOKEN, lvl: lvl })
+    body: JSON.stringify({ username: USERNAME, token: TOKEN, lvl: lvl, tier: tier || 'free' })
   });
   var json = await res.json().catch(function(){ return {}; });
   if(!json || !json.ok){
     return { ok: false, error: (json && json.error) || 'Ошибка' };
   }
   if(json.state) serverState = json.state;
-  return { ok: true, prize: json.prize };
+  return { ok: true, prize: json.prize, tier: json.tier };
 }
 async function claimAllPassOnServer(){
   var res = await fetch('/api/page13/claimAllPass', {
@@ -229,7 +242,10 @@ async function claimAllPassOnServer(){
     return { ok: false, error: (json && json.error) || 'Ошибка' };
   }
   if(json.state) serverState = json.state;
-  return { ok: true, claimed: json.claimed };
+  return { ok: true, claimed: json.claimed, claimedCount: json.claimedCount };
+}
+function buyPass(tier){
+  window.location.href = './page20.html?user=' + encodeURIComponent(USERNAME) + '&buy=pass_' + encodeURIComponent(tier);
 }
 function openView(name){
   document.getElementById('mainView').style.display = 'none';
@@ -308,8 +324,8 @@ function renderRewards(){
   var el = document.getElementById('rewardsCard');
   if(el) el.innerHTML = html;
 }
-async function claimPass(lvl){
-  var r = await claimPassOnServer(lvl);
+async function claimPass(lvl, tier){
+  var r = await claimPassOnServer(lvl, tier);
   if(r && r.ok){
     renderPass();
     updateBadges();
@@ -328,25 +344,45 @@ function renderPass(){
   if(!serverState || !serverState.pass) return;
   var p = serverState.pass;
   var isEn = getLang() === 'en';
-  var headerCells = '', freeCells = '', premCells = '';
+  var ownedTier = p.tier || 'free';
+  var headerCells = '', freeCells = '', premCells = '', eliteCells = '';
+  function passCell(item, rowTier, prize, status, rowRu, rowEn){
+    var label = isEn ? ((prize && prize.labelEn) || (prize && prize.labelRu) || '') : ((prize && prize.labelRu) || (prize && prize.labelEn) || '');
+    var dot = '<div class="pass-dot"></div>';
+    if(status === 'claimed') dot = '<div class="pass-dot done"></div>';
+    else if(status === 'available') dot = '<div class="pass-dot avail"></div>';
+    var onclick = '';
+    var hint = '';
+    if(status === 'available'){
+      onclick = ' onclick="claimPass(' + item.lvl + ',\'' + rowTier + '\')"';
+      hint = txtRu(' , нажми чтобы забрать', ' , click to claim');
+    } else if(status === 'no_pass'){
+      onclick = ' onclick="buyPass(\'' + rowTier + '\')"';
+      hint = txtRu(' , нажми чтобы купить пасс', ' , click to buy the pass');
+    }
+    var rowClass = rowTier === 'premium' ? 'prem' : rowTier;
+    return '<div class="pass-cell ' + rowClass + ' ' + status + '"' + onclick + ' title="' + txtRu(rowRu + ' УР. ', rowEn + ' LVL ') + item.lvl + ' , ' + label + hint + '"><div class="pass-cell-icon">' + ((prize && prize.icon) || '') + '</div><div class="pass-cell-label">' + label + '</div>' + dot + '</div>';
+  }
   (p.levels || []).forEach(function(item){
-    var lvl = item.lvl;
-    var isCur = item.isCurrent;
-    headerCells += '<div class="pass-header-cell ' + (isCur ? 'cur' : '') + '">' + lvl + '</div>';
-    var free = item.free || {};
-    var prem = item.premium || {};
-    var freeLabel = isEn ? (free.labelEn || free.labelRu) : (free.labelRu || free.labelEn);
-    var premLabel = isEn ? (prem.labelEn || prem.labelRu) : (prem.labelRu || prem.labelEn);
-    var freeCls = '', freeDot = '<div class="pass-dot"></div>';
-    if(item.status === 'claimed'){ freeCls = 'unlocked'; freeDot = '<div class="pass-dot done"></div>'; }
-    else if(item.status === 'available'){ freeCls = 'current'; freeDot = '<div class="pass-dot avail"></div>'; }
-    freeCells += '<div class="pass-cell free ' + freeCls + '" onclick="claimPass(' + lvl + ')" title="' + txtRu('БЕСПЛАТНО УР. ', 'FREE LVL ') + lvl + ' , ' + freeLabel + txtRu(' , нажми чтобы забрать', ' , click to claim') + '"><div class="pass-cell-icon">' + (free.icon || '') + '</div><div class="pass-cell-label">' + freeLabel + '</div>' + freeDot + '</div>';
-    premCells += '<div class="pass-cell prem" title="' + txtRu('ПРЕМИУМ УР. ', 'PREMIUM LVL ') + lvl + ' , ' + premLabel + txtRu(' , СКОРО', ' , SOON') + '"><div class="pass-cell-icon">' + (prem.icon || '') + '</div><div class="pass-cell-label">' + premLabel + '</div><div class="pass-dot"></div></div>';
+    headerCells += '<div class="pass-header-cell ' + (item.isCurrent ? 'cur' : '') + '">' + item.lvl + '</div>';
+    freeCells += passCell(item, 'free', item.free, item.freeStatus || item.status, 'БЕСПЛАТНО', 'FREE');
+    premCells += passCell(item, 'premium', item.premium, item.premiumStatus || 'locked', 'ПРЕМИУМ', 'PREMIUM');
+    eliteCells += passCell(item, 'elite', item.elite, item.eliteStatus || 'locked', 'ЭЛИТ', 'ELITE');
   });
+  var buyButtons = '';
+  if(ownedTier === 'elite'){
+    buyButtons = '<button class="pass-buy-btn elite" disabled>💎 ' + txtRu('ЭЛИТ КУПЛЕН • ПРЕМИУМ ВКЛЮЧЁН', 'ELITE OWNED • PREMIUM INCLUDED') + '</button>';
+  } else if(ownedTier === 'premium'){
+    buyButtons = '<button class="pass-buy-btn premium" disabled>🎫 ' + txtRu('ПРЕМИУМ КУПЛЕН', 'PREMIUM OWNED') + '</button>'
+      + '<button class="pass-buy-btn elite" onclick="buyPass(\'elite\')">💎 ' + txtRu('АПГРЕЙД ДО ЭЛИТА • 5 USDC', 'UPGRADE TO ELITE • 5 USDC') + '</button>';
+  } else {
+    buyButtons = '<button class="pass-buy-btn premium" onclick="buyPass(\'premium\')">🎫 ' + txtRu('КУПИТЬ ПРЕМИУМ • 5 USDC', 'BUY PREMIUM • 5 USDC') + '</button>'
+      + '<button class="pass-buy-btn elite" onclick="buyPass(\'elite\')">💎 ' + txtRu('КУПИТЬ ЭЛИТ • 10 USDC', 'BUY ELITE • 10 USDC') + '</button>';
+  }
   var el = document.getElementById('passCard');
   if(!el) return;
   el.innerHTML = '<div class="section-title">🎫 ' + txtRu('БОЕВОЙ ПРОПУСК • СЕЗОН ', 'BATTLE PASS • SEASON ') + p.seasonNum + '</div>'
-    + '<div class="section-sub">' + txtRu('1 , 50 • От общего опыта героя • БЕСПЛАТНО , забрать можно • ПРЕМИУМ , СКОРО', '1 , 50 • From total hero XP • FREE , can claim • PREMIUM , SOON') + '</div>'
+    + '<div class="section-sub">' + txtRu('1 , 50 • От общего опыта героя • БЕСПЛАТНО x1 • ПРЕМИУМ x2 • ЭЛИТ x3 • Элит включает премиум', '1 , 50 • From total hero XP • FREE x1 • PREMIUM x2 • ELITE x3 • Elite includes premium') + '</div>'
     + '<div class="pass-top"><div class="pass-circle"><div class="pass-circle-lvl">' + txtRu('УРОВЕНЬ', 'LEVEL') + '</div><div class="pass-circle-num">' + p.curLvl + '</div><div class="pass-circle-max">/ 50</div></div>'
     + '<div class="pass-top-info"><div style="font:700 12px JetBrains Mono,monospace;color:#e6d5a0;letter-spacing:.15em">' + txtRu('СЕЗОН ', 'SEASON ') + p.seasonNum + ' • ' + txtRu('ПРОГРЕСС СЕЗОНА', 'SEASON PROGRESS') + '</div>'
     + '<div class="pass-xp">' + p.inLvl + ' / <span>' + p.needForCur + ' XP</span></div>'
@@ -354,10 +390,12 @@ function renderPass(){
     + '<div style="margin-top:6px;font:400 10px JetBrains Mono,monospace;color:#8a9aaa">🏆 ' + txtRu('Ур.', 'Lvl.') + ' ' + p.curLvl + '/50 • ' + txtRu('Следующий: ', 'Next: ') + txtRu('Ур.', 'Lvl.') + ' ' + (p.curLvl >= 50 ? txtRu('МАКС','MAX') : p.curLvl + 1) + ' • ' + txtRu('До следующего: ', 'To next: ') + p.toNext + ' XP • ' + txtRu('Всего опыта: ', 'Total XP: ') + p.totalXp + '</div>'
     + '<div class="pass-time">⏳ ' + txtRu('СЕЗОН ЗАКАНЧИВАЕТСЯ ЧЕРЕЗ , ', 'SEASON ENDS IN , ') + p.daysLeft + txtRu('Д ', 'D ') + p.hoursLeft + txtRu('Ч', 'H') + '</div></div>'
     + '<button class="claim-all" onclick="claimAllPass()" ' + (p.avail === 0 ? 'disabled' : '') + '>🎁 ' + txtRu('ЗАБРАТЬ ВСЕ', 'CLAIM ALL') + ' • ' + p.avail + '</button></div>'
+    + '<div class="pass-buy-row">' + buyButtons + '</div>'
     + '<div class="pass-scroll"><div class="pass-inner"><div class="pass-row"><div class="pass-label">' + txtRu('УРОВЕНЬ','LEVEL') + '</div>' + headerCells + '</div>'
-    + '<div class="pass-row"><div class="pass-label">🎁<br>' + txtRu('БЕСПЛАТНО', 'FREE') + '</div>' + freeCells + '</div>'
-    + '<div class="pass-row"><div class="pass-label">👑<br>' + txtRu('ПРЕМИУМ', 'PREMIUM') + '</div>' + premCells + '</div></div></div>'
-    + '<div style="margin-top:10px;font:400 9px JetBrains Mono,monospace;color:#8a9aaa;text-align:center">' + txtRu('Нажми на окошко БЕСПЛАТНО, забрать по отдельности. Кнопка ЗАБРАТЬ ВСЕ, забрать все активное сразу. ПРЕМИУМ, видно, но забрать нельзя.', 'Click FREE cell, claim one by one. CLAIM ALL button, claim all active at once. PREMIUM, visible but cannot claim.') + '</div>';
+    + '<div class="pass-row"><div class="pass-label">🎁<br>' + txtRu('БЕСПЛАТНО', 'FREE') + '<small>x1</small></div>' + freeCells + '</div>'
+    + '<div class="pass-row"><div class="pass-label">🎫<br>' + txtRu('ПРЕМИУМ', 'PREMIUM') + '<small>x2</small></div>' + premCells + '</div>'
+    + '<div class="pass-row"><div class="pass-label">💎<br>' + txtRu('ЭЛИТ', 'ELITE') + '<small>x3</small></div>' + eliteCells + '</div></div></div>'
+    + '<div style="margin-top:10px;font:400 9px JetBrains Mono,monospace;color:#8a9aaa;text-align:center">' + txtRu('Нажми на доступное окошко, забрать по отдельности. Кнопка ЗАБРАТЬ ВСЕ, забрать все доступные ряды сразу. Если пасс не куплен, клик по премиум или элит окошку ведёт в магазин.', 'Click an available cell to claim it. CLAIM ALL claims all available rows at once. If the pass is not bought, clicking a premium or elite cell opens the shop.') + '</div>';
 }
 function updateBadges(){
   try{

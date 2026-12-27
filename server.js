@@ -37,6 +37,7 @@ const page16 = require('./server/page16.js');
 const page17 = require('./server/page17.js');
 const page18 = require('./server/page18.js');
 const page19 = require('./server/page19.js');
+const page20 = require('./server/page20.js');
 const censor = require('./server/censor.js');
 const progress = require('./server/progress.js');
 
@@ -386,6 +387,7 @@ page16(app, pageHelpers);
 page17(app, pageHelpers);
 page18(app, pageHelpers);
 page19(app, pageHelpers);
+page20(app, pageHelpers);
 
 const battles = new Map();
 const pvpPending = [];

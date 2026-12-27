@@ -3,6 +3,15 @@
 // Сезон, подарки, уровень пасса и призы считает только сервер.
 // Опыт, уровень и очки считает только центр. Страница 13 сама опыт не прибавляет.
 // Внешний вид не меняем, меняем только то, кто считает.
+//
+// Пасс, три ряда:
+// БЕСПЛАТНО x1 для всех, ПРЕМИУМ x2 за 5 USDC, ЭЛИТ x3 за 10 USDC.
+// Элит включает премиум, поэтому платные ряды элита вместе дают x2 + x3 = x5.
+// Апгрейд Premium -> Elite в магазине стоит доплату 5 USDC, это считает page20.
+// Ранг хранится в сейве по сезонам: active.passTierBySeason[сезон] = 'premium' | 'elite'.
+// Зелья не умножаются по количеству, меняется размер: бесплатно XS, премиум M, элит L.
+// Уже забранные бесплатные награды лежат как раньше в active.passClaimed[сезон],
+// премиум и элит забранное лежит отдельно, поэтому покупка задним числом работает.
 const progress = require('./progress.js');
 
 const RES_CYCLE = ['quartz', 'wood', 'diamond', 'water', 'stone', 'bone'];
@@ -10,8 +19,8 @@ const RES_RU = { quartz: 'Кварц', wood: 'Дерево', diamond: 'Алма�
 const RES_EN = { quartz: 'Quartz', wood: 'Wood', diamond: 'Diamond', water: 'Water', stone: 'Stone', bone: 'Bone' };
 const RES_ICON = { quartz: '💎', wood: '🪵', diamond: '💠', water: '💧', stone: '🪨', bone: '🦴' };
 const POT_CYCLE = ['potion-hp-xs', 'potion-mana-xs', 'potion-stam-xs'];
-const POT_RU = { 'potion-hp-xs': 'Зелье HP XS', 'potion-mana-xs': 'Зелье Mana XS', 'potion-stam-xs': 'Зелье Stam XS', 'potion-hp-s': 'Зелье HP S', 'potion-hp-xl': 'Зелье HP XL', 'potion-mana-xl': 'Зелье Mana XL', 'potion-stam-xl': 'Зелье Stam XL' };
-const POT_EN = { 'potion-hp-xs': 'Potion HP XS', 'potion-mana-xs': 'Potion Mana XS', 'potion-stam-xs': 'Potion Stam XS', 'potion-hp-s': 'Potion HP S', 'potion-hp-xl': 'Potion HP XL', 'potion-mana-xl': 'Potion Mana XL', 'potion-stam-xl': 'Potion Stam XL' };
+const POT_RU = { 'potion-hp-xs': 'Зелье HP XS', 'potion-mana-xs': 'Зелье Mana XS', 'potion-stam-xs': 'Зелье Stam XS', 'potion-hp-m': 'Зелье HP M', 'potion-mana-m': 'Зелье Mana M', 'potion-stam-m': 'Зелье Stam M', 'potion-hp-l': 'Зелье HP L', 'potion-mana-l': 'Зелье Mana L', 'potion-stam-l': 'Зелье Stam L', 'potion-hp-s': 'Зелье HP S', 'potion-hp-xl': 'Зелье HP XL', 'potion-mana-xl': 'Зелье Mana XL', 'potion-stam-xl': 'Зелье Stam XL' };
+const POT_EN = { 'potion-hp-xs': 'Potion HP XS', 'potion-mana-xs': 'Potion Mana XS', 'potion-stam-xs': 'Potion Stam XS', 'potion-hp-m': 'Potion HP M', 'potion-mana-m': 'Potion Mana M', 'potion-stam-m': 'Potion Stam M', 'potion-hp-l': 'Potion HP L', 'potion-mana-l': 'Potion Mana L', 'potion-stam-l': 'Potion Stam L', 'potion-hp-s': 'Potion HP S', 'potion-hp-xl': 'Potion HP XL', 'potion-mana-xl': 'Potion Mana XL', 'potion-stam-xl': 'Potion Stam XL' };
 const MONTH_RU_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const MONTH_EN_GEN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MONTH_RU_UP = ['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
@@ -71,7 +80,7 @@ function getDailyGift(day, totalDays) {
     if (day === 7) return { icon: '🧪', labelRu: 'Зелье HP XS + 200G', labelEn: 'Potion HP XS + 200G', type: 'potion_gold', potionId: 'potion-hp-xs', gold: 200 };
     if (day === 14) return { icon: '🧪', labelRu: 'Зелье Mana XS + 200G', labelEn: 'Potion Mana XS + 200G', type: 'potion_gold', potionId: 'potion-mana-xs', gold: 200 };
     if (day === 21) return { icon: '🧪', labelRu: 'Зелье Stam XS + 200G', labelEn: 'Potion Stam XS + 200G', type: 'potion_gold', potionId: 'potion-stam-xs', gold: 200 };
-    if (day === 28) return { icon: '🧪', labelRu: 'Зелье HP S + 300G', labelEn: 'Potion HP S + 300G', type: 'potion_gold', potionId: 'potion-hp-s', gold: 300 };
+    if (day === 28) return { icon: '🧪', labelRu: 'Зелье HP XS + 300G', labelEn: 'Potion HP XS + 300G', type: 'potion_gold', potionId: 'potion-hp-xs', gold: 300 };
     return { icon: '🧪', labelRu: 'Зелье + 200G', labelEn: 'Potion + 200G', type: 'potion_gold', potionId: 'potion-hp-xs', gold: 200 };
   }
   const mod = day % 4;
@@ -112,26 +121,65 @@ function getFreePrize(lvl) {
   if (mod === 1) { const amt = 100 + (lvl - 1) * 10; return { labelRu: amt + 'G', labelEn: amt + 'G', icon: '💰', type: 'gold', gold: amt }; }
   if (mod === 2) { const amt = 100 + (lvl - 2) * 10; return { labelRu: amt + ' XP', labelEn: amt + ' XP', icon: '⭐', type: 'xp', xp: amt }; }
   if (mod === 3) { const pid = POT_CYCLE[Math.floor(lvl / 5) % 3]; return { labelRu: POT_RU[pid], labelEn: POT_EN[pid], icon: '🧪', type: 'potion', potionId: pid }; }
-  if (mod === 4) { const rid = RES_CYCLE[Math.floor(lvl / 5) % RES_CYCLE.length]; return { labelRu: '1 ' + RES_RU[rid], labelEn: '1 ' + RES_EN[rid], icon: '💎', type: 'resource', resourceId: rid, amount: 1 }; }
-  if (lvl % 10 === 0) { return { labelRu: 'Зелье S + 200G', labelEn: 'Potion S + 200G', icon: '🧪', type: 'potion_gold', potionId: 'potion-hp-s', gold: 200 }; }
-  return { labelRu: '200G + 100 XP', labelEn: '200G + 100 XP', icon: '🎁', type: 'gold_xp', gold: 200, xp: 100 };
+  if (mod === 4) { const rid = RES_CYCLE[Math.floor(lvl / 5) % RES_CYCLE.length]; return { labelRu: '1 ' + RES_RU[rid], labelEn: '1 ' + RES_EN[rid], icon: RES_ICON[rid] || '💎', type: 'resource', resourceId: rid, amount: 1 }; }
+  if (lvl % 10 === 0) { return { labelRu: POT_RU['potion-hp-xs'] + ' + 200G', labelEn: POT_EN['potion-hp-xs'] + ' + 200G', icon: '🧪', type: 'potion_gold', potionId: 'potion-hp-xs', gold: 200 }; }
+  // Особые уровни 5, 15, 25, 35, 45: 100/100, 200/200, 300/300, 400/400, 500/500.
+  const amt = 100 + ((lvl - 5) / 10) * 100;
+  return { labelRu: amt + 'G + ' + amt + ' XP', labelEn: amt + 'G + ' + amt + ' XP', icon: '🎁', type: 'gold_xp', gold: amt, xp: amt };
 }
 
-function getPremiumPrize(lvl) {
+function potionWithSize(potionId, size) {
+  return String(potionId || '').replace(/-(xs|s|m|l|xl)$/, '-' + size);
+}
+
+// Приз ряда из бесплатного приза: количество умножаем, у зелий меняем размер.
+function getTierPrize(lvl, tier) {
   const free = getFreePrize(lvl);
-  if (free.type === 'gold_xp') return { labelRu: '2000G + 1000 XP', labelEn: '2000G + 1000 XP', icon: '🔮', type: 'gold_xp', gold: 2000, xp: 1000 };
-  if (free.type === 'potion_gold') return { labelRu: 'Зелье HP XL + 2000G', labelEn: 'Potion HP XL + 2000G', icon: '🔮', type: 'potion_gold', potionId: 'potion-hp-xl', gold: 2000 };
-  if (free.type === 'potion') {
-    let xl = free.potionId;
-    if (xl === 'potion-hp-xs') xl = 'potion-hp-xl';
-    if (xl === 'potion-mana-xs') xl = 'potion-mana-xl';
-    if (xl === 'potion-stam-xs') xl = 'potion-stam-xl';
-    return { labelRu: POT_RU[xl] || xl, labelEn: POT_EN[xl] || xl, icon: '🔮', type: 'potion', potionId: xl };
+  if (tier === 'free') return free;
+  const mult = tier === 'elite' ? 3 : 2;
+  const size = tier === 'elite' ? 'l' : 'm';
+  if (free.type === 'gold_xp') {
+    const gold = free.gold * mult, xp = free.xp * mult;
+    return { labelRu: gold + 'G + ' + xp + ' XP', labelEn: gold + 'G + ' + xp + ' XP', icon: '🎁', type: 'gold_xp', gold: gold, xp: xp };
   }
-  if (free.type === 'gold') return { labelRu: (free.gold * 10) + 'G', labelEn: (free.gold * 10) + 'G', icon: '💰', type: 'gold', gold: free.gold * 10 };
-  if (free.type === 'xp') return { labelRu: (free.xp * 10) + ' XP', labelEn: (free.xp * 10) + ' XP', icon: '⭐', type: 'xp', xp: free.xp * 10 };
-  if (free.type === 'resource') return { labelRu: '10 ' + RES_RU[free.resourceId], labelEn: '10 ' + RES_EN[free.resourceId], icon: '🔮', type: 'resource', resourceId: free.resourceId, amount: 10 };
-  return { labelRu: free.labelRu, labelEn: free.labelEn, icon: '🔮', type: free.type };
+  if (free.type === 'potion_gold') {
+    const pid = potionWithSize(free.potionId, size);
+    const gold = free.gold * mult;
+    return { labelRu: (POT_RU[pid] || pid) + ' + ' + gold + 'G', labelEn: (POT_EN[pid] || pid) + ' + ' + gold + 'G', icon: '🧪', type: 'potion_gold', potionId: pid, gold: gold };
+  }
+  if (free.type === 'potion') {
+    const pid = potionWithSize(free.potionId, size);
+    return { labelRu: POT_RU[pid] || pid, labelEn: POT_EN[pid] || pid, icon: '🧪', type: 'potion', potionId: pid };
+  }
+  if (free.type === 'gold') {
+    const gold = free.gold * mult;
+    return { labelRu: gold + 'G', labelEn: gold + 'G', icon: '💰', type: 'gold', gold: gold };
+  }
+  if (free.type === 'xp') {
+    const xp = free.xp * mult;
+    return { labelRu: xp + ' XP', labelEn: xp + ' XP', icon: '⭐', type: 'xp', xp: xp };
+  }
+  if (free.type === 'resource') {
+    const amount = (free.amount || 1) * mult;
+    return { labelRu: amount + ' ' + RES_RU[free.resourceId], labelEn: amount + ' ' + RES_EN[free.resourceId], icon: RES_ICON[free.resourceId] || '💎', type: 'resource', resourceId: free.resourceId, amount: amount };
+  }
+  return free;
+}
+
+function getPremiumPrize(lvl) { return getTierPrize(lvl, 'premium'); }
+function getElitePrize(lvl) { return getTierPrize(lvl, 'elite'); }
+
+function getPassTier(active, seasonNum) {
+  const map = active && active.passTierBySeason;
+  const tier = map && map[String(seasonNum)];
+  return (tier === 'premium' || tier === 'elite') ? tier : 'free';
+}
+
+function canClaimTier(ownedTier, tier) {
+  if (tier === 'free') return true;
+  if (tier === 'premium') return ownedTier === 'premium' || ownedTier === 'elite';
+  if (tier === 'elite') return ownedTier === 'elite';
+  return false;
 }
 
 function getPassClaimed(active, seasonNum) {
@@ -141,6 +189,29 @@ function getPassClaimed(active, seasonNum) {
     if (Array.isArray(arr)) return arr.slice();
   }
   return [];
+}
+
+function getPassClaimedTier(active, seasonNum, tier) {
+  if (tier === 'free') return getPassClaimed(active, seasonNum);
+  if (!active) return [];
+  const field = tier === 'elite' ? 'passClaimedElite' : 'passClaimedPremium';
+  if (active[field]) {
+    const arr = active[field][String(seasonNum)];
+    if (Array.isArray(arr)) return arr.slice();
+  }
+  return [];
+}
+
+function addPassClaimed(active, seasonNum, tier, levels) {
+  const field = tier === 'elite' ? 'passClaimedElite' : (tier === 'premium' ? 'passClaimedPremium' : 'passClaimed');
+  if (!active[field] || typeof active[field] !== 'object') active[field] = {};
+  const key = String(seasonNum);
+  const nextArr = (active[field][key] || []).slice();
+  (levels || []).forEach(function(lvl) {
+    if (nextArr.indexOf(lvl) === -1) nextArr.push(lvl);
+  });
+  active[field][key] = nextArr;
+  return nextArr;
 }
 
 function applyPrize(active, prize) {
@@ -195,18 +266,38 @@ function buildState(username, userData, active, helpers) {
   const toNext = curLvl >= 50 ? 0 : needForCur - inLvl;
   let pct = needForCur > 0 ? Math.floor(inLvl / needForCur * 100) : 100;
   if (pct > 100) pct = 100;
-  const passClaimed = getPassClaimed(active, season.num);
+  const ownedTier = getPassTier(active, season.num);
+  const claimedByTier = {
+    free: getPassClaimedTier(active, season.num, 'free'),
+    premium: getPassClaimedTier(active, season.num, 'premium'),
+    elite: getPassClaimedTier(active, season.num, 'elite')
+  };
+  function statusFor(tier, lvl) {
+    if (claimedByTier[tier].indexOf(lvl) !== -1) return 'claimed';
+    if (lvl > curLvl) return 'locked';
+    if (!canClaimTier(ownedTier, tier)) return 'no_pass';
+    return 'available';
+  }
   let avail = 0;
-  for (let lvl = 1; lvl <= curLvl; lvl++) { if (passClaimed.indexOf(lvl) === -1) avail++; }
+  ['free', 'premium', 'elite'].forEach(function(tier) {
+    if (!canClaimTier(ownedTier, tier)) return;
+    for (let lvl = 1; lvl <= curLvl; lvl++) {
+      if (claimedByTier[tier].indexOf(lvl) === -1) avail++;
+    }
+  });
   const levels = [];
   for (let lvl = 1; lvl <= 50; lvl++) {
-    const free = getFreePrize(lvl);
-    const prem = getPremiumPrize(lvl);
-    let status = 'locked';
-    if (passClaimed.indexOf(lvl) !== -1) status = 'claimed';
-    else if (lvl <= curLvl) status = 'available';
-    else status = 'locked';
-    levels.push({ lvl: lvl, free: free, premium: prem, status: status, isCurrent: lvl === curLvl });
+    levels.push({
+      lvl: lvl,
+      free: getTierPrize(lvl, 'free'),
+      premium: getTierPrize(lvl, 'premium'),
+      elite: getTierPrize(lvl, 'elite'),
+      status: statusFor('free', lvl),
+      freeStatus: statusFor('free', lvl),
+      premiumStatus: statusFor('premium', lvl),
+      eliteStatus: statusFor('elite', lvl),
+      isCurrent: lvl === curLvl
+    });
   }
   return {
     ok: true,
@@ -242,7 +333,11 @@ function buildState(username, userData, active, helpers) {
       toNext: toNext,
       pct: pct,
       seasonNum: season.num,
-      claimed: passClaimed,
+      tier: ownedTier,
+      prices: { premium: 5, elite: 10, eliteUpgrade: 5 },
+      claimed: claimedByTier.free,
+      claimedPremium: claimedByTier.premium,
+      claimedElite: claimedByTier.elite,
       avail: avail,
       levels: levels,
       daysLeft: season.daysLeft,
@@ -310,22 +405,24 @@ module.exports = function registerPage13(app, helpers) {
     const active = helpers.battleGetActiveSave(userData);
     if (!active) return res.json({ ok: false, error: 'Нет активного сейва' });
     const lvl = parseInt(body.lvl || body.level) || 0;
+    const tier = ['free', 'premium', 'elite'].indexOf(body.tier) !== -1 ? body.tier : 'free';
+    if (lvl < 1 || lvl > 50) return res.json({ ok: false, error: 'Нет такого уровня пасса' });
     const totalXp = parseInt(active.xp || active.totalXp || 0) || 0;
     const curLvl = getPassLevel(totalXp);
     if (lvl > curLvl) return res.json({ ok: false, error: 'Уровень еще не открыт' });
     const season = getSeasonInfo(new Date());
-    const claimed = getPassClaimed(active, season.num);
+    const ownedTier = getPassTier(active, season.num);
+    if (!canClaimTier(ownedTier, tier)) {
+      return res.json({ ok: false, error: tier === 'elite' ? 'Сначала купи Элит-пасс' : 'Сначала купи Премиум-пасс' });
+    }
+    const claimed = getPassClaimedTier(active, season.num, tier);
     if (claimed.indexOf(lvl) !== -1) return res.json({ ok: false, error: 'Уже забрано' });
-    const prize = getFreePrize(lvl);
+    const prize = getTierPrize(lvl, tier);
     const applyRes = applyPrize(active, prize);
-    if (!active.passClaimed) active.passClaimed = {};
-    const key = String(season.num);
-    const nextArr = (active.passClaimed[key] || []).slice();
-    nextArr.push(lvl);
-    active.passClaimed[key] = nextArr;
+    addPassClaimed(active, season.num, tier, [lvl]);
     if (helpers.battleSaveUserData) helpers.battleSaveUserData(username, userData);
     const state = buildState(username, userData, active, helpers);
-    return res.json({ ok: true, prize: prize, extraGold: applyRes.extraGold || 0, state: state });
+    return res.json({ ok: true, tier: tier, prize: prize, extraGold: applyRes.extraGold || 0, state: state });
   });
 
   app.post('/api/page13/claimAllPass', (req, res) => {
@@ -340,23 +437,38 @@ module.exports = function registerPage13(app, helpers) {
     const totalXp = parseInt(active.xp || active.totalXp || 0) || 0;
     const curLvl = getPassLevel(totalXp);
     const season = getSeasonInfo(new Date());
-    const claimed = getPassClaimed(active, season.num);
+    const ownedTier = getPassTier(active, season.num);
     const toClaim = [];
-    for (let lvl = 1; lvl <= curLvl; lvl++) { if (claimed.indexOf(lvl) === -1) toClaim.push(lvl); }
+    ['free', 'premium', 'elite'].forEach(function(tier) {
+      if (!canClaimTier(ownedTier, tier)) return;
+      const claimed = getPassClaimedTier(active, season.num, tier);
+      for (let lvl = 1; lvl <= curLvl; lvl++) {
+        if (claimed.indexOf(lvl) === -1) toClaim.push({ lvl: lvl, tier: tier });
+      }
+    });
     if (toClaim.length === 0) return res.json({ ok: false, error: 'Нет доступных призов' });
     let extraGold = 0;
-    toClaim.forEach(function(lvl) {
-      const prize = getFreePrize(lvl);
+    toClaim.forEach(function(item) {
+      const prize = getTierPrize(item.lvl, item.tier);
       const r = applyPrize(active, prize);
       if (r && r.extraGold) extraGold += r.extraGold;
     });
-    if (!active.passClaimed) active.passClaimed = {};
-    const key = String(season.num);
-    const nextArr = (active.passClaimed[key] || []).slice();
-    toClaim.forEach(function(lvl) { nextArr.push(lvl); });
-    active.passClaimed[key] = nextArr;
+    ['free', 'premium', 'elite'].forEach(function(tier) {
+      const levels = toClaim.filter(function(item) { return item.tier === tier; }).map(function(item) { return item.lvl; });
+      if (levels.length) addPassClaimed(active, season.num, tier, levels);
+    });
     if (helpers.battleSaveUserData) helpers.battleSaveUserData(username, userData);
     const state = buildState(username, userData, active, helpers);
-    return res.json({ ok: true, claimed: toClaim, extraGold: extraGold, state: state });
+    return res.json({ ok: true, claimed: toClaim, claimedCount: toClaim.length, extraGold: extraGold, state: state });
   });
+};
+
+module.exports._test = {
+  getFreePrize: getFreePrize,
+  getPremiumPrize: getPremiumPrize,
+  getElitePrize: getElitePrize,
+  getTierPrize: getTierPrize,
+  getPassTier: getPassTier,
+  getDailyGift: getDailyGift,
+  buildState: buildState
 };
