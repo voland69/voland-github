@@ -1,3 +1,5 @@
+<!-- Версия 4: возвращён переключатель RU/EN через assets/js/lang.js, как на page12. Жёлтые титулы теперь жёлтые, а не бледные. -->
+<!-- Версия 3: под названием миссии мелким шрифтом следующая миссия цепочки, у последней галочка. Под титулом показан его бонус. -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -44,7 +46,7 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 .claim-overlay.show{display:flex}
 .claim-box{background:rgba(20,26,34,.98);border:1px solid #e6d5a0;border-radius:14px;padding:24px 28px;max-width:340px;width:90%;text-align:center;box-shadow:0 0 30px rgba(230,213,160,.35)}
 .claim-box h2{font:900 18px 'Cinzel Decorative',serif;color:#e6d5a0;margin-bottom:10px}
-.claim-box p{font-size:12px;color:#d8d2b8;line-height:1.5;margin-bottom:16px}
+.claim-box p{font-size:12px;color:#d8d2b8;line-height:1.5;margin-bottom:16px;white-space:pre-line}
 .claim-ok{width:100%;height:36px;background:linear-gradient(180deg,#e6d5a0,#c9b86e);border:1px solid #e6d5a0;border-radius:8px;color:#0a0e14;font:800 12px 'JetBrains Mono',monospace;cursor:pointer}
 .sys-msg{background:#1a242f;border-left:2px solid #d0b040;padding:8px;font-size:9px;color:#9a9a7a;line-height:1.3;border-radius:0 6px 6px 0}
 </style>
@@ -64,13 +66,14 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 </div>
 </div>
 <div class="claim-overlay" id="claimOverlay"><div class="claim-box"><h2 id="claimTitle">НАГРАДА</h2><p id="claimText"></p><button class="claim-ok" onclick="closeClaimModal()">OK</button></div></div>
+<script src="./assets/js/lang.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const username = params.get('user') || params.get('username') || localStorage.getItem('voland_username') || localStorage.getItem('name') || '';
 if(!username) window.location.href = './index.html';
 const token = localStorage.getItem('voland_token') || localStorage.getItem('token') || '';
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function getLang(){ return localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru'; }
+function getLang(){ try{ if(typeof volandGetLang === 'function') return volandGetLang(); }catch(e){} return localStorage.getItem('voland_lang') || localStorage.getItem('language') || 'ru'; }
 function renderMissions(missions){
   const g = document.getElementById('missGrid');
   if(!g) return;
@@ -84,12 +87,16 @@ function renderMissions(missions){
     else c.className = 'miss-card progress';
     let titleHtml = '';
     if(m.reward && m.reward.title){
-      const tc = m.reward.titleColor || 'green';
-      const col = tc === 'green' ? '#3ad080' : tc === 'blue' ? '#6ab0ff' : tc === 'red' ? '#e05050' : '#e6d5a0';
+      const tc = m.reward.titleColor || '';
+      const col = tc === 'green' ? '#3ad080' : tc === 'blue' ? '#6ab0ff' : tc === 'red' ? '#e05050' : tc === 'yellow' ? '#ffd94a' : '#e6d5a0';
       titleHtml = '<div style="color:' + col + ';font-size:10px;margin-top:4px;text-shadow:0 0 8px ' + col + '">👑 ' + (lang === 'en' ? 'TITLE' : 'ТИТУЛ') + ': ' + esc(m.reward.title) + '</div>';
+      if(m.titleBonusText) titleHtml += '<div style="color:' + col + ';font-size:9px;margin-top:2px;opacity:.85">' + esc(m.titleBonusText) + '</div>';
     }
     const name = lang === 'en' ? (m.eng || m.name) : m.name;
-    let html = '<div class="miss-top"><div class="miss-icon">' + esc(m.icon || '⭐') + '</div><div class="miss-title">' + esc(name) + '</div></div><div class="miss-desc">' + esc(m.desc) + '</div><div class="miss-reward">💰 ' + (m.reward ? m.reward.gold : 0) + ' • XP ' + (m.reward ? m.reward.xp : 0) + '</div>' + titleHtml;
+    const nextName = lang === 'en' ? (m.nextEng || m.nextName) : m.nextName;
+    const nextHtml = nextName ? '<div style="color:#8a7a5a;font-size:9px;margin-top:2px">(' + (lang === 'en' ? 'next: ' : 'следующий: ') + esc(nextName) + ')</div>' : '';
+    const lastMark = m.isLast ? ' <span style="color:#3ad080;font-size:11px">✓</span>' : '';
+    let html = '<div class="miss-top"><div class="miss-icon">' + esc(m.icon || '⭐') + '</div><div class="miss-title">' + esc(name) + lastMark + nextHtml + '</div></div><div class="miss-desc">' + esc(m.desc) + '</div><div class="miss-reward">💰 ' + (m.reward ? m.reward.gold : 0) + ' • XP ' + (m.reward ? m.reward.xp : 0) + '</div>' + titleHtml;
     if(!m.done){
       html += '<div class="miss-progress"><div class="miss-progress-fill" style="width:' + (m.pct||0) + '%"></div></div><div class="miss-progress-text">' + m.prog + '/' + m.target + ' (' + (m.pct||0) + '%)</div>';
     }
@@ -98,7 +105,7 @@ function renderMissions(missions){
     } else if(m.locked){
       html += '<div style="color:#666;font-size:10px;margin-top:6px">🔒 LOCKED, нужен ' + (m.prev || 'prev') + '</div>';
     } else if(m.ready){
-      html += '<button class="claim-btn" onclick="claim(' + m.id + ')">CLAIM</button>';
+      html += '<button class="claim-btn" data-claim="1" onclick="claim(' + m.id + ', this)">CLAIM</button>';
     } else {
       html += '<button class="claim-btn" disabled>' + m.prog + '/' + m.target + '</button>';
     }
@@ -118,14 +125,34 @@ function closeClaimModal(){
   const o = document.getElementById('claimOverlay');
   if(o) o.classList.remove('show');
 }
-async function claim(id){
+let claimInFlight = false;
+async function claim(id, btn){
+  if(claimInFlight) return;
+  claimInFlight = true;
+  const claimBtns = Array.prototype.slice.call(document.querySelectorAll('[data-claim]'));
+  claimBtns.forEach(function(b){ b.disabled = true; });
+  if(btn) btn.textContent = '...';
   try{
     const res = await fetch('/api/page9/claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: username, token: token, missionId: id }) });
     const data = await res.json();
     if(!data.ok){ showClaimModal('ОШИБКА', data.error || 'Не удалось забрать'); return; }
     renderMissions(data.missions);
-    if(data.gained) showClaimModal('НАГРАДА ПОЛУЧЕНА', '+' + data.gained.gold + ' gold, +' + data.gained.xp + ' XP');
+    if(data.gained){
+      const lines = ['+' + data.gained.gold + ' gold, +' + data.gained.xp + ' XP'];
+      if(data.gained.levelUp) lines.push('⬆ НОВЫЙ УРОВЕНЬ: ' + data.gained.level);
+      if(data.gained.title) lines.push('👑 ТИТУЛ: ' + data.gained.title + (data.gained.titleBonusText ? ' (' + data.gained.titleBonusText + ')' : ''));
+      showClaimModal('НАГРАДА ПОЛУЧЕНА', lines.join('\n'));
+    }
   }catch(e){ showClaimModal('ОШИБКА', 'Ошибка сервера'); }
+  finally{
+    claimInFlight = false;
+    claimBtns.forEach(function(b){
+      if(document.body && document.body.contains(b)){
+        b.disabled = false;
+        b.textContent = 'CLAIM';
+      }
+    });
+  }
 }
 async function initPage(){
   try{

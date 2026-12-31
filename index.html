@@ -100,14 +100,37 @@ function volandAuthMsg(txt, ok){
   if(el){ el.textContent = txt || ''; el.className = 'auth-msg' + (ok ? ' ok' : (txt ? ' err' : '')); }
 }
 
-// Обновление формы входа по токену
-function volandUpdateAuthUI(){
+// Фейковые значения из старого бага не считаем входом
+function volandBadAuthValue(v){
+  return !v || v === 'undefined' || v === 'null';
+}
+function volandClearAuth(){
+  try{
+    localStorage.removeItem('voland_token');
+    localStorage.removeItem('voland_username');
+  }catch(e){}
+}
+function volandStoredAuth(){
   var token = localStorage.getItem('voland_token');
   var name = localStorage.getItem('voland_username');
+  if(volandBadAuthValue(token) || volandBadAuthValue(name)){
+    volandClearAuth();
+    return null;
+  }
+  return { token: token, username: name };
+}
+function volandValidAuthResponse(d){
+  return !!(d && d.ok === true && !volandBadAuthValue(d.token) && !volandBadAuthValue(d.username));
+}
+
+// Обновление формы входа по токену
+function volandUpdateAuthUI(){
+  var auth = volandStoredAuth();
+  var name = auth ? auth.username : '';
   var form = document.getElementById('authForm');
   var logged = document.getElementById('authLogged');
   var who = document.getElementById('authWho');
-  if(token && name){
+  if(auth){
     if(form) form.style.display = 'none';
     if(logged) logged.style.display = 'block';
     if(who) who.textContent = volandText('Ты вошел как: ') + name;
@@ -127,19 +150,20 @@ function volandClearOldLocalSaves(){
 
 // Загрузка героя с сервера, единственный источник правды
 async function volandLoadHeroFromServer(){
-  var token = localStorage.getItem('voland_token');
-  if(!token) return [];
+  var auth = volandStoredAuth();
+  if(!auth) return 'НЕТ_ДОСТУПА';
   try{
-    var r = await fetch('/api/load', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username: localStorage.getItem('voland_username') || '', token: token }) });
-    if(!r.ok){
-      if(r.status === 401){
-        localStorage.removeItem('voland_token');
-        localStorage.removeItem('voland_username');
-        volandUpdateAuthUI();
-      }
-      return [];
+    var r = await fetch('/api/load', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username: auth.username, token: auth.token }) });
+    var d = null;
+    try{ d = await r.json(); }catch(e){}
+    if(r.status === 401 || r.status === 403){
+      volandClearAuth();
+      volandUpdateAuthUI();
+      return 'НЕТ_ДОСТУПА';
     }
-    var d = await r.json();
+    if(!r.ok || !d || d.ok !== true){
+      return 'ОШИБКА_СЕТИ';
+    }
     var data = d.data || {};
     var arr = [];
     if(Array.isArray(data.saves)) arr = data.saves; else { var text = data.voland_saves || '[]'; try{ arr = JSON.parse(text); }catch(e){ arr = []; } }
@@ -152,13 +176,18 @@ async function volandLoadHeroFromServer(){
 
 // Сохранение пустого списка героев на сервере, для удаления героя
 async function volandSaveEmpty(){
-  var token = localStorage.getItem('voland_token');
-  var username = localStorage.getItem('voland_username') || '';
-  if(!token) return false;
+  var auth = volandStoredAuth();
+  if(!auth) return false;
   try{
-    var r = await fetch('/api/save', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username: username, token: token, data:{ saves: [], activeSaveIndex: 0 } }) });
-    var d = await r.json();
-    return !!d.ok;
+    var r = await fetch('/api/save', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username: auth.username, token: auth.token, data:{ saves: [], activeSaveIndex: 0 } }) });
+    var d = null;
+    try{ d = await r.json(); }catch(e){}
+    if(r.status === 401 || r.status === 403){
+      volandClearAuth();
+      volandUpdateAuthUI();
+      return false;
+    }
+    return !!(r.ok && d && d.ok === true);
   }catch(e){ return false; }
 }
 
@@ -166,10 +195,11 @@ async function volandSaveEmpty(){
 async function volandDeleteHero(){
   try{
     var saves = await volandLoadHeroFromServer();
-    if(!saves || saves.length === 0) return;
+    if(!Array.isArray(saves) || saves.length === 0) return;
     var name = saves[0].name || '';
     if(!confirm(volandText('Удалить героя ') + name + '?')) return;
-    await volandSaveEmpty();
+    var deleted = await volandSaveEmpty();
+    if(!deleted){ alert(volandText('Не удалось удалить героя. Войди заново и попробуй еще раз.')); }
     await render();
   }catch(e){ console.error(e); }
 }
@@ -178,7 +208,8 @@ async function volandDeleteHero(){
 async function volandWipeAll(){
   try{
     if(!confirm(volandText('Точно стереть героя?'))) return;
-    await volandSaveEmpty();
+    var wiped = await volandSaveEmpty();
+    if(!wiped){ alert(volandText('Не удалось стереть героя. Войди заново и попробуй еще раз.')); }
     await render();
   }catch(e){}
 }
@@ -193,8 +224,9 @@ async function volandRegister(){
   volandAuthMsg(volandText('Регистрируем...'), true);
   try{
     var r = await fetch('/api/register', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username:u, password:p }) });
-    var d = await r.json();
-    if(!r.ok){ volandAuthMsg(d.error || 'Ошибка'); return; }
+    var d = null;
+    try{ d = await r.json(); }catch(e){}
+    if(!r.ok || !volandValidAuthResponse(d)){ volandAuthMsg((d && d.error) || 'Ошибка регистрации'); return; }
     volandClearOldLocalSaves();
     localStorage.setItem('voland_token', d.token);
     localStorage.setItem('voland_username', d.username);
@@ -214,8 +246,9 @@ async function volandLogin(){
   volandAuthMsg(volandText('Входим...'), true);
   try{
     var r = await fetch('/api/login', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username:u, password:p }) });
-    var d = await r.json();
-    if(!r.ok){ volandAuthMsg(d.error || 'Ошибка'); return; }
+    var d = null;
+    try{ d = await r.json(); }catch(e){}
+    if(!r.ok || !volandValidAuthResponse(d)){ volandAuthMsg((d && d.error) || 'Ошибка входа'); return; }
     volandClearOldLocalSaves();
     localStorage.setItem('voland_token', d.token);
     localStorage.setItem('voland_username', d.username);
@@ -227,8 +260,7 @@ async function volandLogin(){
 
 // Выход, в браузере удаляются только токен и имя, язык остается
 function volandLogout(){
-  localStorage.removeItem('voland_token');
-  localStorage.removeItem('voland_username');
+  volandClearAuth();
   volandUpdateAuthUI();
   try{ render(); }catch(e){}
 }
@@ -237,13 +269,18 @@ function volandLogout(){
 async function render(){
   var c = document.getElementById('content');
   if(!c) return;
-  var token = localStorage.getItem('voland_token');
-  if(!token){
+  var auth = volandStoredAuth();
+  if(!auth){
     c.innerHTML = '<div style="margin-top:30px;text-align:center;max-width:500px;margin-left:auto;margin-right:auto;background:rgba(20,28,36,.6);border:1px solid #2a3a4a;border-radius:12px;padding:24px"><div style="font-size:11px;color:#9a9a7a;line-height:1.7;font-family:\'JetBrains Mono\',monospace">' + volandText('Игра только онлайн. Войди или зарегистрируйся выше, чтобы играть.') + '</div></div>';
     return;
   }
   c.innerHTML = '<div style="margin-top:30px;text-align:center;color:#9a9a7a;font-size:11px;font-family:\'JetBrains Mono\',monospace">' + volandText('Загружаю героя с сервера...') + '</div>';
   var saves = await volandLoadHeroFromServer();
+  if(saves === 'НЕТ_ДОСТУПА'){
+    volandUpdateAuthUI();
+    c.innerHTML = '<div style="margin-top:30px;text-align:center;max-width:500px;margin-left:auto;margin-right:auto;background:rgba(20,28,36,.6);border:1px solid #2a3a4a;border-radius:12px;padding:24px"><div style="font-size:11px;color:#9a9a7a;line-height:1.7;font-family:\'JetBrains Mono\',monospace">' + volandText('Игра только онлайн. Войди или зарегистрируйся выше, чтобы играть.') + '</div></div>';
+    return;
+  }
   if(saves === 'ОШИБКА_СЕТИ'){
     c.innerHTML = '<div style="margin-top:30px;text-align:center;max-width:500px;margin-left:auto;margin-right:auto;background:rgba(20,28,36,.6);border:1px solid #2a3a4a;border-radius:12px;padding:24px"><div style="font-size:11px;color:#e05050;line-height:1.7;font-family:\'JetBrains Mono\',monospace">' + volandText('Нет связи с сервером. Попробуй еще раз.') + '</div></div><div style="display:flex;justify-content:center;margin-top:20px"><div class="btn primary" style="max-width:280px" onclick="render()">' + volandText('ПОПРОБОВАТЬ СНОВА') + '</div></div>';
     return;

@@ -82,25 +82,36 @@ html,body{height:100%;background:#0a0e14;color:#d8d2b8;font-family:Inter,Arial,s
 <script src="./assets/js/lang.js"></script>
 <script src="./assets/js/config.js"></script>
 <script>
-// Страница 15, версия 6.
+// Страница 15, версия 7.
 // Только показывает готовое от сервера и шлет номер события.
 // Настоящий общий чат, без заглушки. Чат берёт сообщения с главного сервера и шлет туда же.
 // Кнопка языка всей игры в навигации, страница слушает язык через общий файл языка.
 // Башня — страница 16. Башня гильдии — страница 17.
 // Мировой босс будет страницей 18, карта мира — страницей 19.
-// Имя только из адреса страницы, местное хранилище не используется.
+// Имя и токен берутся из входа в браузере. В адрес страницы токен не кладём, там только запасной вариант для старых переходов.
 // Отсчёт показывает готовую строку от сервера, в браузере отсчёт не считается.
+function isBadAuthValue(v){
+  return !v || v === 'undefined' || v === 'null';
+}
 function getUsername(){
   try{
+    var saved = localStorage.getItem('voland_username') || '';
+    if(!isBadAuthValue(saved)) return saved;
+  }catch(e){}
+  try{
     var u = new URLSearchParams(window.location.search).get('user') || new URLSearchParams(window.location.search).get('username') || '';
-    if(u) return u;
+    if(!isBadAuthValue(u)) return u;
   }catch(e){}
   return '';
 }
 function getToken(){
   try{
+    var saved = localStorage.getItem('voland_token') || '';
+    if(!isBadAuthValue(saved)) return saved;
+  }catch(e){}
+  try{
     var t = new URLSearchParams(window.location.search).get('token') || '';
-    if(t) return t;
+    if(!isBadAuthValue(t)) return t;
   }catch(e){}
   return '';
 }

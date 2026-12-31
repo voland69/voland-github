@@ -1,3 +1,13 @@
+// Версия 30: бонус HP Аватара и Волка отдельным временным пулом через движок battle.js версии 24. В сохранение пишется только настоящее HP без остатка бонуса, сброс боя бонус не превращает в HP, зелье в бою с боссом лечит настоящее HP и пул не восстанавливает. Остальное как раньше.
+// Версия 29: щит пассивки воина-мужчины отдельным пулом через движок battle.js версии 23: в карточке бойца щиты суммируются, сброс боя чистит пассивку, журнал понимает строку щита пассивки. Остальное как раньше.
+// Версия 28: лимит масс-PvP 2 воина-мужчины в команде, с учётом идущих. Третий не войдёт в набор, в попапе сразу видна причина; автозащитники сверх лимита остаются защитниками штата, но в команду боя не попадают. Бастион союзников работает через движок battle.js версии 22. Остальное как раньше.
+// Версия 27: Костяной Щит в PvP взрывается по всей вражеской команде владельца через движок battle.js версии 21. Страница даёт движку обе команды: battle.allies и battle.enemies в начале хода и в каждом действии, чтобы взрыв правильно уходил при обычном ударе, контратаке и эффектах начала хода. Остальные скиллы как раньше.
+// Версия 26: Зов Стаи и Буря Стрел в PvP одним кастом через движок battle.js версии 20. Страница один раз вызывает executeSkill и даёт battle.enemies всех живых врагов; Зову Стаи список даётся танками вперёд для поиска первого попадания, Буря цель не выбирает и стреляет случайно. Флаг АОЕ для интерфейса добавлен по именам Судному Дню, Зову Стаи, Буре и Аватару, чтобы клиент не просил цель. Тюрьма, Извержение, Метеор, Судный День, Лавина и Аватар как раньше, остальные АОЕ по-прежнему циклом по целям.
+// Версия 25: Лавина и Аватар Империи в PvP одним кастом через движок battle.js версии 19, страница один раз вызывает executeSkill и даёт battle.enemies всех живых врагов. Призрачная Стрела цель по-прежнему выбирает как обычный скилл с правилом танка, но страница даёт движку список врагов, чтобы стрела пронзила до 3 целей. Тюрьма, Извержение, Метеор и Судный День как раньше, остальные АОЕ по-прежнему циклом по целям.
+// Версия 24: Судный День в PvP одним кастом через движок battle.js версии 17: страница один раз вызывает executeSkill и даёт battle.enemies всех живых врагов, первый метеор 200% по всем, дальше метеоры начала хода по всем живым, суперметеор 400% и лава по всем выжившим, мана/КД/счётчик заклинаний/пассивка один раз. Тюрьма, Извержение и Метеор как раньше, остальные АОЕ по-прежнему циклом по целям.
+// Версия 23: Метеор в PvP одним кастом через движок battle.js версии 16: страница один раз вызывает executeSkill и даёт battle.enemies всех живых врагов, 500% по всем, мана/КД/счётчик заклинаний/пассивка один раз, ударная волна следующего раунда 300% по всем живым врагам. Тюрьма и Извержение как раньше, Судный День и остальные АОЕ по-прежнему циклом по целям.
+// Версия 22: Извержение в PvP одним кастом через движок battle.js версии 15: страница один раз вызывает executeSkill и даёт battle.enemies всех живых врагов, взрыв 200% по всем, потом лава 50% по всем выжившим, мана/КД/счётчик заклинаний один раз. Огненному Шару маг-женщины страница тоже даёт список врагов, чтобы пассивка Сердце Калдеры била по всем, как в описании. Тюрьма как в версии 21, остальные АОЕ по-прежнему циклом по целям.
+// Версия 21: Аметистовая Тюрьма в PvP одним кастом через движок battle.js версии 14: страница один раз вызывает executeSkill и даёт battle.enemies всех живых врагов, взрыв 300% по всем, стан только попавшим и выжившим, мана/КД/счётчик заклинаний/дух один раз. Остальные АОЕ по-прежнему циклом по целям, как было.
 // Версия 20: физическое присутствие. В захваченном штате 1-5 защитников, они автоматически команда защиты. Свободный игрок без штата входит в бой сразу, защитник соседнего штата атакует/идёт к боссу сразу и покидает свой штат, защитник дальнего штата записывается только в наборе, резервирует место, 5 минут в переходе и присоединяется в конец очереди текущего раунда. После начала PvP набор закрыт. Нет присутствующих защитников к концу набора - штат переходит без босса; нет присутствующих атакующих - атака отменяется. Последний защитник ушёл вне боя - штат дикий. Смерть и уход - переход 5 минут. Босс: участники покидают свои штаты, дальний защитник может дойти через 5 минут, защитниками становятся 5 живых победителей с наибольшим личным уроном. Присутствие сохраняется в data/page19_states.json.
 // Версия 19: PvP начинается с теми HP и маной, что были в наборе, без полного восстановления; после боя итоговые HP и мана всех участников сохраняются, мёртвым пишется 1 HP. В журнал PvP попадают весь урон и причины нулевого урона: саммоны, отражение, поглощение щитом, парирование, уклонение, блок, неуязвимость и инвиз; дубль строки каста перед результатом убран, цель указана в строке урона. Законченный бой хранится 35 секунд, чтобы клиент успел показать финал полные 30 секунд.
 // Версия 18: карта сохраняется в data/page19_states.json и переживает рестарт. Ивент суббота и воскресенье по Лиссабону, сброс в субботу в 00:00, золото 100 за штат каждому члену гильдии с понедельника по пятницу в 01:00 по Лиссабону. Отрезанные земли: гильдия сохраняет самую большую часть, при равенстве самую старую, остальные штаты дикие, набор в отрезанном штате отменяется, идущий бой доигрывается. Мёртвые в PvP остаются в командах, бой после конца живёт ещё 20 секунд для финальной надписи и зрителей. Журнал карты по порядку сверху вниз.
@@ -5,7 +15,7 @@
 // Версия 16: статы, боец, скиллы и реген считает только центр в server.js. Страница берёт готовое из helpers.
 
 // Сервер страницы 19, версия 15. Если в начале хода участника PvP ударная волна, поджог, яд или другой эффект начала хода убивает противника, ход на этом заканчивается: выбранный скилл не кастуется, мана и КД не тратятся, перехода на другую цель нет. Цель в PvP выбирается один раз в виде и не слетает, дальше нажимаются только скиллы.
-// Версия 14. Действия только буквами Q, W, E, R, T, цифры и поиск скила по названию убраны. КД бойца объектом по буквам. Бой с боссом как 17-я v18 и 18-я v2: перед действием героя beginFighterTurn, ударная волна Метеора в следующем раунде при ходе героя, взрыв Аннигиляции после двух раундов при ходе героя, Тюрьма, Сфера и поджоги в конце раунда через tickRoundTimers, босс бьёт буквой Q и стан не получает. PvP 5 на 5 в режиме mass-pvp движка: beginFighterTurn в начале хода участника, поэтому Сфера после первого тика при касте, духи, легион, ударная волна и поджоги от источника бьют при ходе владельца, а Тюрьма в масс-режиме взрывается сразу при касте по движку, а в конце раунда, когда все живые сходили по разу, один раз тикают только таймеры и КД через tickRoundTimersMass. Нужен battle.js версии 6.
+// Версия 14. Действия только буквами Q, W, E, R, T, цифры и поиск скила по названию убраны. КД бойца объектом по буквам. Бой с боссом как 17-я v18 и 18-я v2: перед действием героя beginFighterTurn, ударная волна Метеора в следующем раунде при ходе героя, взрыв Аннигиляции после двух раундов при ходе героя, Тюрьма, Сфера и поджоги в конце раунда через tickRoundTimers, босс бьёт буквой Q и стан не получает. PvP 5 на 5 в режиме mass-pvp движка: beginFighterTurn в начале хода участника, поэтому Сфера после первого тика при касте, духи, легион, ударная волна и поджоги от источника бьют при ходе владельца, а Тюрьма в масс-режиме взрывается сразу при касте по движку, а в конце раунда, когда все живые сходили по разу, один раз тикают только таймеры и КД через tickRoundTimersMass. Нужен battle.js версии 15 для Тюрьмы и Извержения одним кастом (см. версии 21 и 22).
 // Версия 12. PvP 5 на 5 на движке battle.js: боец из calcStats + makeFighter движка, скиллы героя из getSkillInfo, удар через executeSkill. АоЕ-скилл бьёт по всей вражеской команде, скилл танка прикрывает союзников щитом движка. Правило танка: одиночный удар только по живому танку, пока он есть. Очередь ходов защитник, атакующий по очереди.
 // Бой с боссом копия механики 17-й: боец из движка, настоящие статы и скилы героя, журнал одна строка на удар, флоаты только по боссу. 1 этаж, смерть босса = территория гильдии с большим уроном. Смерть в бою с боссом выход, можно вернуться неограниченно.
 // Тест: босс HP 500, DEF 100, DMG 100. Потом переделаем.
@@ -402,6 +412,8 @@ function skillText(info){
 }
 function isAoeSkill(info){
   if(!info) return false;
+  // Эти скиллы сервер уже кастует по всем, но в описании нет фраз-триггеров ниже.
+  if(info.name === 'Судный День' || info.name === 'Зов Стаи' || info.name === 'Буря Стрел' || info.name === 'Аватар Империи') return true;
   if(info.aoe === true || info.isAoe === true || info.targetAll === true || info.multi === true || info.type === 'aoe' || info.target === 'all' || info.target === 'enemies') return true;
   var t = skillText(info);
   if(t.indexOf('леч') !== -1 || t.indexOf('восстанавливает') !== -1 || t.indexOf('heal') !== -1) return false;
@@ -425,7 +437,7 @@ function isProtectSkill(info){
 
 function parseSkillKey(body){
   var key = body.skill !== undefined ? body.skill : body.action;
-  return ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].indexOf(key) === -1 ? null : key;
+  return ['Q', 'W', 'E', 'R', 'T'].indexOf(key) === -1 ? null : key;
 }
 function cleanPvpLabel(label){
   return String(label || '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s+\)/g, ')').replace(/\s+/g, ' ').trim();
@@ -458,22 +470,22 @@ function parsePvpEngineLog(txt){
     return { message: label2 + ' -> ' + m[2].trim() + ' - ' + m[3] + (m[4] ? ' КРИТ' : '') + ' - ' + m[5] + '/' + m[6], kind: pvpLogKind(raw, label2, !!m[4]), isResult: true };
   }
   // Отражение, частично или полностью поглощённое щитом. Проверяется раньше обычного щита.
-  m = raw.match(/^(.+?) (\d+) -> (.+?): щит поглотил (\d+) \[осталось (\d+)\]$/);
+  m = raw.match(/^(.+?) (\d+) -> (.+?): (щит(?: пассивки)?) поглотил (\d+) \[осталось (\d+)\]$/);
   if(m){
     var label3 = cleanPvpLabel(m[1]);
-    return { message: label3 + ' -> ' + m[3].trim() + ': щит поглотил ' + m[4] + ', осталось ' + m[5], kind: pvpLogKind(raw, label3, false), isResult: true };
+    return { message: label3 + ' -> ' + m[3].trim() + ': ' + m[4] + ' поглотил ' + m[5] + ', осталось ' + m[6], kind: pvpLogKind(raw, label3, false), isResult: true };
   }
   // Щит поглотил обычный удар.
-  m = raw.match(/^(.+?) использовал (.+?) -> (.+?): щит поглотил (\d+) \[осталось (\d+)\]$/);
+  m = raw.match(/^(.+?) использовал (.+?) -> (.+?): (щит(?: пассивки)?) поглотил (\d+) \[осталось (\d+)\]$/);
   if(m){
     var skill4 = cleanPvpLabel(m[2]);
-    return { message: m[1].trim() + ' - ' + skill4 + ' -> ' + m[3].trim() + ': щит поглотил ' + m[4] + ', осталось ' + m[5], kind: pvpLogKind(raw, skill4, false), isResult: true };
+    return { message: m[1].trim() + ' - ' + skill4 + ' -> ' + m[3].trim() + ': ' + m[4] + ' поглотил ' + m[5] + ', осталось ' + m[6], kind: pvpLogKind(raw, skill4, false), isResult: true };
   }
   // Щит поглотил урон саммона или эффекта.
-  m = raw.match(/^(.+?) -> (.+?): щит поглотил (\d+) \[осталось (\d+)\]$/);
+  m = raw.match(/^(.+?) -> (.+?): (щит(?: пассивки)?) поглотил (\d+) \[осталось (\d+)\]$/);
   if(m){
     var label5 = cleanPvpLabel(m[1]);
-    return { message: label5 + ' -> ' + m[2].trim() + ': щит поглотил ' + m[3] + ', осталось ' + m[4], kind: pvpLogKind(raw, label5, false), isResult: true };
+    return { message: label5 + ' -> ' + m[2].trim() + ': ' + m[3] + ' поглотил ' + m[4] + ', осталось ' + m[5], kind: pvpLogKind(raw, label5, false), isResult: true };
   }
   // Отражение по HP: бастион, линк, взрыв щита и подобные строки движка.
   m = raw.match(/^(.+?) (\d+) -> (.+?) \[HP (\d+)\/(\d+)\]$/);
@@ -570,32 +582,48 @@ function appendPvpLog(battle, engineLog){
 function pvpRowView(row){
   if(!row) return null;
   var f = row.fighter || {};
-  return { username: row.username, heroName: row.heroName || row.username, heroId: row.heroId || '', img: row.img || '', guildKey: row.guildKey || '', guildName: row.guildName || '', guildColor: row.guildColor || '', guildPattern: row.guildPattern || null, guildColor1: row.guildColor1 || null, guildColor2: row.guildColor2 || null, hp: f.hp || 0, maxHp: f.maxHp || 0, mana: f.mana || 0, maxMana: f.maxMana || 0, alive: !!(!row.pending && f.hp > 0), pending: !!row.pending, arrivesAt: row.arrivesAt || null, travelLeftMs: row.pending && row.arrivesAt ? Math.max(0, row.arrivesAt - Date.now()) : 0, deadAt: row.deadAt || null, isTank: !!row.isTank, className: row.className || '', stunned: (f.stunTurns || 0) > 0, shield: f.shield || 0 };
+  return { username: row.username, heroName: row.heroName || row.username, heroId: row.heroId || '', img: row.img || '', guildKey: row.guildKey || '', guildName: row.guildName || '', guildColor: row.guildColor || '', guildPattern: row.guildPattern || null, guildColor1: row.guildColor1 || null, guildColor2: row.guildColor2 || null, hp: f.hp || 0, maxHp: f.maxHp || 0, mana: f.mana || 0, maxMana: f.maxMana || 0, alive: !!(!row.pending && f.hp > 0), pending: !!row.pending, arrivesAt: row.arrivesAt || null, travelLeftMs: row.pending && row.arrivesAt ? Math.max(0, row.arrivesAt - Date.now()) : 0, deadAt: row.deadAt || null, isTank: !!row.isTank, className: row.className || '', stunned: (f.stunTurns || 0) > 0, shield: (f.shield || 0) + (f.passiveShield || 0) };
+}
+function bonusHpLeft(f){
+  if(!f) return 0;
+  return Math.max(0, (f.avatarBonusHpRemaining || 0) + (f.wolfBonusHpRemaining || 0));
+}
+function realHpLeft(f){
+  if(!f) return 0;
+  return Math.max(0, (f.hp || 0) - bonusHpLeft(f));
+}
+function healCapHp(f){
+  if(!f) return 0;
+  var base = f.baseMaxHp || ((f.maxHp || 0) - (f.avatarBonusHp || 0) - (f.wolfBonusHp || 0));
+  return base + bonusHpLeft(f);
 }
 function resetPvpFighter(row){
   if(!row || !row.fighter) return;
   var f = row.fighter;
-  if(!f.baseMaxHp) f.baseMaxHp = f.maxHp;
+  if(!f.baseMaxHp) f.baseMaxHp = (f.maxHp || 0) - (f.avatarBonusHp || 0) - (f.wolfBonusHp || 0);
+  var startHp = parseInt(realHpLeft(f), 10);
   f.maxHp = f.baseMaxHp;
   f.avatarBonusHp = 0;
+  f.avatarBonusHpRemaining = 0;
   f.wolfBonusHp = 0;
+  f.wolfBonusHpRemaining = 0;
   f.avatarTurns = 0;
   f.wolfTurns = 0;
   f.invulnTurns = 0;
-  var startHp = parseInt(f.hp, 10);
   if(isNaN(startHp)) startHp = f.maxHp;
   var startMana = parseInt(f.mana, 10);
   if(isNaN(startMana)) startMana = f.maxMana;
   f.hp = Math.max(1, Math.min(f.maxHp, startHp));
   f.mana = Math.max(0, Math.min(f.maxMana || 0, startMana));
-  f.cd = { Q:0, W:0, E:0, R:0, T:0, Y:0, U:0, I:0 };
+  f.cd = { Q:0, W:0, E:0, R:0, T:0 };
   f.turnBegun = false;
   f.meteorTurns = 0; f.meteorMult = 0; f.doomsdayTurns = 0; f.doomsdayCount = 0;
   f.prisonTurns = 0; f.sphereTurns = 0; f.stormTurns = 0;
   f.spirits = 0; f.skeletons = 0; f.skeletonsArmy = 0; f.skeletonsArmyTurns = 0; f.skeletonsBomber = [];
   f.fearTurns = 0; f.markTurns = 0; f.blockTurns = 0; f.bastionTurns = 0; f.invisTurns = 0; f.hawkEyeTurns = 0;
   f.linkTurns = 0; f.defDown = 0; f.dmgDown = 0; f.summonBonusTurns = 0; f.spellCount = 0;
-  f.shield = 0;
+  f.shield = 0; f.shieldExplodeMult = 0; f.shieldExplodeDone = false;
+  f.passiveShield = 0; f.passiveShieldTurns = 0; f.passiveShieldUsed = false;
   f.stunTurns = 0; f.stunSkipped = false;
   f.poisonTurns = 0;
   f.poisonSource = null;
@@ -621,7 +649,7 @@ function savePvpFighterState(row, helpers){
     if(!row || !row.fighter || !helpers) return;
     var loaded = loadActive19(row.username, helpers);
     if(loaded && !loaded.error && loaded.active){
-      loaded.active.hp_current = row.fighter.hp > 0 ? Math.floor(row.fighter.hp) : 1;
+      loaded.active.hp_current = row.fighter.hp > 0 ? Math.max(1, Math.floor(realHpLeft(row.fighter))) : 1;
       loaded.active.mana_current = Math.max(0, Math.floor(row.fighter.mana || 0));
       loaded.active.lastHPUpdate = Date.now();
       loaded.active.lastMANAUpdate = Date.now();
@@ -982,7 +1010,7 @@ function makeFighterForUsername(username, helpers){
   var loaded = loadActive19(username, helpers);
   if(loaded && loaded.active) return makeFighter(username, helpers, loaded.active, loaded.userData);
   var pr = presenceOf(username);
-  var fighter = { hero:'unknown', name:pr.heroName || username, hp:1, maxHp:1, baseMaxHp:1, mana:0, maxMana:0, baseDmg:1, baseDef:0, cd:{ Q:0, W:0, E:0, R:0, T:0, Y:0, U:0, I:0 }, turnBegun:false, shield:0, stunTurns:0, poisonTurns:0, bleedTurns:0, burnList:[], lavaList:[] };
+  var fighter = { hero:'unknown', name:pr.heroName || username, hp:1, maxHp:1, baseMaxHp:1, mana:0, maxMana:0, baseDmg:1, baseDef:0, cd:{ Q:0, W:0, E:0, R:0, T:0 }, turnBegun:false, shield:0, stunTurns:0, poisonTurns:0, bleedTurns:0, burnList:[], lavaList:[] };
   return { username:username, heroName:pr.heroName || username, heroId:'', img:'', guildKey:pr.guildKey || '', guildName:'', guildColor:'', guildPattern:null, guildColor1:null, guildColor2:null, fighter:fighter, skillInfos:null, hp:1, maxHp:1, mana:0, maxMana:0, className:'', isTank:false, alive:true };
 }
 function rowForTeam(username, helpers, pending, arrivesAt){
@@ -991,6 +1019,23 @@ function rowForTeam(username, helpers, pending, arrivesAt){
   row.arrivesAt = pending ? arrivesAt : null;
   row.joinedAt = Date.now();
   return row;
+}
+function heroIdForUsername(username, helpers){
+  try{
+    var loaded = loadActive19(username, helpers);
+    if(loaded && loaded.active) return loaded.active.hero || loaded.active.heroId || '';
+  }catch(e){}
+  return '';
+}
+function isWarriorMRow(row){
+  return !!(row && (row.heroId === 'warrior-m' || (row.fighter && row.fighter.hero === 'warrior-m')));
+}
+function warriorMCount(team){
+  return (team || []).filter(isWarriorMRow).length;
+}
+function warriorMLimitError(team, heroId){
+  if(heroId === 'warrior-m' && warriorMCount(team) >= 2) return 'В команде уже 2 воина-мужчины: лимит 2 в масс-PvP.';
+  return '';
 }
 function findTeamRow(b, username){
   if(!b) return null;
@@ -1073,9 +1118,14 @@ function processPresence(helpers){
         var b = battles[dest];
         if(b && b.type === 'pvp' && b.phase === 'countdown' && b.defenderGuildKey === guildKey && !findTeamRow(b, username) && b.defenders.length < 5){
           var row = rowForTeam(username, helpers, false, null);
+          if(warriorMLimitError(b.defenders, row.heroId || (row.fighter && row.fighter.hero))){
+            appendBattleSystem(b, heroName + ' прибыл в ' + STATES_DEF[dest-1].name + ', но в команду не попал: уже 2 воина-мужчины.');
+            addMapLog(heroName + ' прибыл в ' + STATES_DEF[dest-1].name + ' и стал защитником, но в команду боя не попал из-за лимита воинов.');
+          } else {
           b.defenders.push(row);
           appendBattleSystem(b, heroName + ' прибыл и встал в защиту ' + STATES_DEF[dest-1].name + '.');
           addMapLog(heroName + ' прибыл в ' + STATES_DEF[dest-1].name + ' и встал в защиту.');
+          }
         } else {
           addMapLog(heroName + ' прибыл в ' + STATES_DEF[dest-1].name + ' и стал защитником.');
         }
@@ -1704,6 +1754,7 @@ function battleView(b, username, helpers){
       var team = side === 'attacker' ? (b.attackers || []) : (b.defenders || []);
       var elig = joinEligibility(username, b.stateId, side);
       if(team.length >= 5) joinError = 'Команда полна (5).';
+      else if(warriorMLimitError(team, heroIdForUsername(username, helpers))) joinError = warriorMLimitError(team, heroIdForUsername(username, helpers));
       else if(side === 'defender' && stateReservedCount(b.stateId) >= 5) joinError = 'В штате уже 5 защитников с учётом идущих.';
       else if(!elig.ok) joinError = elig.error;
       else { canJoin = true; joinPending = !!elig.pending; }
@@ -2036,10 +2087,13 @@ function registerPage19(app, helpers){
         var attElig = joinEligibility(a.username, stateId, 'attacker');
         if(!attElig.ok) return res.json({ ok:false, error:attElig.error });
         var fa = rowForTeam(a.username, helpers, attElig.pending, attElig.arrivesAt);
-        var defenders = guardUsernames(stateId).slice(0,5).map(function(un){
+        var defenders = [];
+        guardUsernames(stateId).forEach(function(un){
+          if(defenders.length >= 5) return;
           var row = rowForTeam(un, helpers, false, null);
+          if(warriorMLimitError(defenders, row.heroId || (row.fighter && row.fighter.hero))) return;
           row.autoDefender = true;
-          return row;
+          defenders.push(row);
         });
         battles[stateId] = {
           stateId: stateId, type: 'pvp', phase: 'countdown', endsAt: Date.now() + COUNTDOWN_MS,
@@ -2087,6 +2141,8 @@ function registerPage19(app, helpers){
         var elig = joinEligibility(a.username, stateId, side);
         if(!elig.ok) return res.json({ ok:false, error:elig.error });
         var newRow = rowForTeam(a.username, helpers, elig.pending, elig.arrivesAt);
+        var warriorErr = warriorMLimitError(team, newRow.heroId || (newRow.fighter && newRow.fighter.hero));
+        if(warriorErr) return res.json({ ok:false, error:warriorErr });
         team.push(newRow);
         applyJoinPresence(a.username, stateId, side, elig, myKey, heroName);
         appendBattleSystem(battle, heroName + ' вошёл в команду ' + (side === 'defender' ? 'защитников' : 'атакующих') + (elig.pending ? ', в пути 5 минут.' : ' сразу.'));
@@ -2292,7 +2348,7 @@ function registerPage19(app, helpers){
         if(newGuards.length && prevOwnerKey && prevOwnerKey !== bestKey) enforceCutLands(prevOwnerKey);
         if(newGuards.length) recheckCutPending(bestKey);
         if(mapLog.length>100) mapLog = mapLog.slice(-100);
-        a.active.hp_current = Math.max(1, fighter.hp);
+        a.active.hp_current = Math.max(1, realHpLeft(fighter));
         a.active.mana_current = Math.max(0, fighter.mana);
         a.active.lastHPUpdate = Date.now(); a.active.lastMANAUpdate = Date.now();
         fighter.turnBegun = false;
@@ -2315,7 +2371,7 @@ function registerPage19(app, helpers){
       if(!resHero || !resHero.ok){
         appendBossLog(battle, battleLog.log, bossFighter.name);
         battle.floats = allFloats.slice();
-        a.active.hp_current = Math.max(0, fighter.hp);
+        a.active.hp_current = Math.max(0, realHpLeft(fighter));
         a.active.mana_current = Math.max(0, fighter.mana);
         a.active.lastHPUpdate = Date.now(); a.active.lastMANAUpdate = Date.now();
         saveUser19(a.username, helpers, a.userData);
@@ -2366,7 +2422,7 @@ function registerPage19(app, helpers){
         outDie.ok = true; outDie.floats = allFloats;
         return res.json(outDie);
       }
-      a.active.hp_current = Math.max(0, fighter.hp);
+      a.active.hp_current = Math.max(0, realHpLeft(fighter));
       a.active.mana_current = Math.max(0, fighter.mana);
       a.active.lastHPUpdate = Date.now(); a.active.lastMANAUpdate = Date.now();
       appendBossLog(battle, battleLog.log, bossFighter.name);
@@ -2399,6 +2455,9 @@ function registerPage19(app, helpers){
       function aliveEnemyRows(){
         return enemies.filter(function(p){ return p.fighter && p.fighter.hp > 0; });
       }
+      function aliveAllyFighters(){
+        return allies.filter(function(p){ return p.fighter && p.fighter.hp > 0; }).map(function(p){ return p.fighter; });
+      }
       function orderedEnemyFighters(){
         var alive = aliveEnemyRows();
         var tanks = alive.filter(function(p){ return p.isTank; });
@@ -2411,7 +2470,7 @@ function registerPage19(app, helpers){
       if(me.fighter.stunTurns > 0){
         var stunLog = [];
         var stunEnemies = orderedEnemyFighters();
-        battleEngine.beginFighterTurn({ mode:'mass-pvp', player: me.fighter, enemy: stunEnemies[0] || null, turn: battle.round || 1, log: stunLog, isOver: false }, me.fighter, stunEnemies);
+        battleEngine.beginFighterTurn({ mode:'mass-pvp', player: me.fighter, enemy: stunEnemies[0] || null, allies: aliveAllyFighters(), enemies: stunEnemies, turn: battle.round || 1, log: stunLog, isOver: false }, me.fighter, stunEnemies);
         appendPvpLog(battle, stunLog);
         appendBattleSystem(battle, (me.heroName||a.username) + ' оглушён и пропускает ход.');
         battleEngine.consumeStunSkip(me.fighter);
@@ -2437,6 +2496,16 @@ function registerPage19(app, helpers){
       if(!aliveEnemies.length) return res.json({ ok:false, error:'Врагов не осталось' });
       var aoe = isAoeSkill(info);
       var buff = isBuffSkill(info);
+      var isPrisonSkill = (me.fighter && me.fighter.hero === 'necro-f' && key === 'E') || (info && info.name === 'Аметистовая Тюрьма');
+      var isEruptionSkill = (me.fighter && me.fighter.hero === 'mage-f' && key === 'E') || (info && info.name === 'Извержение');
+      var isMeteorSkill = (me.fighter && me.fighter.hero === 'mage-f' && key === 'R') || (info && info.name === 'Метеор');
+      var isDoomsdaySkill = (me.fighter && me.fighter.hero === 'mage-f' && key === 'T') || (info && info.name === 'Судный День');
+      var isAvalancheSkill = (me.fighter && me.fighter.hero === 'mage-m' && key === 'R') || (info && info.name === 'Лавина');
+      var isAvatarSkill = (me.fighter && me.fighter.hero === 'warrior-m' && key === 'T') || (info && info.name === 'Аватар Империи');
+      var isGhostSkill = (me.fighter && me.fighter.hero === 'archer-m' && key === 'R') || (info && info.name === 'Призрачная Стрела');
+      var isCallSkill = (me.fighter && me.fighter.hero === 'warrior-f' && key === 'R') || (info && info.name === 'Зов Стаи');
+      var isStormSkill = (me.fighter && me.fighter.hero === 'archer-f' && key === 'T') || (info && info.name === 'Буря Стрел');
+      if(isPrisonSkill || isEruptionSkill || isMeteorSkill || isDoomsdaySkill || isAvalancheSkill || isAvatarSkill || isCallSkill || isStormSkill){ aoe = true; buff = false; }
       var target = null;
       if(!aoe && !buff){
         var targetName = body.target || body.targetUsername || '';
@@ -2457,7 +2526,7 @@ function registerPage19(app, helpers){
       for(var bi=0;bi<enemies.length;bi++){
         if(enemies[bi].fighter && enemies[bi].fighter.hp > 0) aliveBeforeBegin[enemies[bi].username] = true;
       }
-      battleEngine.beginFighterTurn({ mode:'mass-pvp', player: me.fighter, enemy: beginEnemies[0] || primary.fighter, turn: battle.round || 1, log: engineLog, isOver: false }, me.fighter, beginEnemies);
+      battleEngine.beginFighterTurn({ mode:'mass-pvp', player: me.fighter, enemy: beginEnemies[0] || primary.fighter, allies: aliveAllyFighters(), enemies: beginEnemies, turn: battle.round || 1, log: engineLog, isOver: false }, me.fighter, beginEnemies);
       var killedAtBegin = false;
       for(var bj=0;bj<enemies.length;bj++){
         if(aliveBeforeBegin[enemies[bj].username] && (!enemies[bj].fighter || enemies[bj].fighter.hp <= 0)) killedAtBegin = true;
@@ -2471,8 +2540,9 @@ function registerPage19(app, helpers){
       }
       aliveEnemies = aliveEnemyRows();
       if(!target) primary = aliveEnemies[0];
-      function runEngineSkill(att, defF){
-        var bl = { mode:'mass-pvp', player: att, enemy: defF, turn: battle.round || 1, log: engineLog, isOver: false };
+      function runEngineSkill(att, defF, enemyFighters){
+        var bl = { mode:'mass-pvp', player: att, enemy: defF, allies: aliveAllyFighters(), turn: battle.round || 1, log: engineLog, isOver: false };
+        bl.enemies = (enemyFighters && enemyFighters.length) ? enemyFighters : aliveEnemies.map(function(row){ return row.fighter; });
         var r = null;
         try{
           r = battleEngine.executeSkill(bl, att, defF, key, infos);
@@ -2480,7 +2550,12 @@ function registerPage19(app, helpers){
         return r;
       }
       var resSkill = null;
-      if(aoe){
+      if(isPrisonSkill || isEruptionSkill || isMeteorSkill || isDoomsdaySkill || isAvalancheSkill || isAvatarSkill || isCallSkill || isStormSkill){
+        // Один каст движка по всем живым врагам, без цикла по целям.
+        // Зову Стаи список танками вперёд, остальным в порядке команды.
+        var castEnemies = isCallSkill ? orderedEnemyFighters() : aliveEnemies.map(function(row){ return row.fighter; });
+        resSkill = runEngineSkill(me.fighter, primary.fighter, castEnemies);
+      } else if(aoe){
         var targets = aliveEnemies.slice();
         var aoeOk = true;
         for(var ei=0; ei<targets.length; ei++){
@@ -2493,7 +2568,10 @@ function registerPage19(app, helpers){
         if(aoeOk){ me.fighter.mana = Math.max(0, manaBefore - cost); }
         else { me.fighter.mana = manaBefore; }
       } else {
-        resSkill = runEngineSkill(me.fighter, primary.fighter);
+        // Маг-женщине даём список врагов для пассивки Сердце Калдеры,
+        // Призрачной Стреле для пронзания до 3 целей.
+        var engineEnemies = ((me.fighter && me.fighter.hero === 'mage-f') || isGhostSkill) ? aliveEnemies.map(function(row){ return row.fighter; }) : null;
+        resSkill = runEngineSkill(me.fighter, primary.fighter, engineEnemies);
       }
       if(!resSkill || !resSkill.ok){
         appendPvpLog(battle, engineLog);
@@ -2541,9 +2619,9 @@ function registerPage19(app, helpers){
       a.active.inventory = inv;
       if(myB && myB.type==='boss' && myB.players && myB.players[a.username] && !myB.players[a.username].pending && myB.players[a.username].fighter){
         var fighter = myB.players[a.username].fighter;
-        if(pdef.potionType === 'hp'){ fighter.hp = Math.min(fighter.maxHp, fighter.hp + pdef.amount); }
+        if(pdef.potionType === 'hp'){ fighter.hp = Math.min(healCapHp(fighter), fighter.hp + pdef.amount); }
         else if(pdef.potionType === 'mana'){ fighter.mana = Math.min(fighter.maxMana, fighter.mana + pdef.amount); }
-        a.active.hp_current = Math.max(0, fighter.hp);
+        a.active.hp_current = Math.max(0, realHpLeft(fighter));
         a.active.mana_current = Math.max(0, fighter.mana);
       } else {
         var calc0 = calcForActive(a.active, helpers, a.username);

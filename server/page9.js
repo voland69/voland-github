@@ -2,6 +2,8 @@
 // Опыт, уровень и очки считает только центр. Страница 9 сама опыт не считает.
 // День входа тоже отмечает центр. Страница 9 только просит центр отметить день.
 // Внешний вид не меняем, меняем только то, кто считает.
+// Версия 4: все титулы хранятся отдельно и восстанавливаются по забранным миссиям через центр progress. Сервер отдаёт имя следующей миссии цепочки или признак последней, текст бонуса титула и настоящий цвет титула без зелёного по умолчанию. XP миссии считается центром: гильдия и Ветеран складываются, а опыт самой миссии Ветеран бонусом Ветерана не увеличивается, потому что титул ещё не получен.
+// Версия 3, пакет 2 плюс часть пакета 3: миссии сбора считают сумку и надетое в equip, а ответ клейма дополнительно возвращает уровень, флаг повышения уровня и полученный титул для показа на странице. Остальная механика без изменений.
 const fs = require('fs');
 const path = require('path');
 const { VOLAND_ITEMS } = require('./items.js');
@@ -64,16 +66,22 @@ function getProgress(m, active){
   }
   if(m.type==='collect_green'||m.type==='collect_blue'||m.type==='collect_red'||m.type==='collect_gold'){
     const want = m.type==='collect_green'?'green':m.type==='collect_blue'?'blue':m.type==='collect_red'?'red':'gold';
-    const inv = active.inventory || [];
+    const inv = Array.isArray(active.inventory) ? active.inventory : [];
+    const equip = (active.equip && typeof active.equip==='object') ? active.equip : {};
     const byId = new Map(VOLAND_ITEMS.map(it=>[String(it.id), it]));
     let cnt = 0;
-    for(const entry of inv){
+    const countEntry = function(entry){
+      if(!entry) return;
       const id = (typeof entry==='string') ? entry : (entry.id || entry.itemId || '');
       let item = null;
-      if(entry && typeof entry==='object' && entry.tier) item = entry;
+      if(entry && typeof entry==='object' && itemTierKey(entry)) item = entry;
       else item = byId.get(String(id));
       if(item && itemTierKey(item)===want) cnt++;
-    }
+    };
+    // Сумка и надетое хранятся отдельно, поэтому считаем и то, и другое.
+    // Одинаковые id не схлопываем: два одинаковых кольца это два предмета.
+    inv.forEach(countEntry);
+    Object.keys(equip).forEach(function(slot){ countEntry(equip[slot]); });
     return cnt;
   }
   if(m.type==='ult') return parseInt(ms.ult_uses||0)||0;
@@ -85,7 +93,9 @@ function buildVisible(active, guild){
   [active.missionsDone, active.missions_done, active.doneMissions].forEach(function(arr){ if(Array.isArray(arr)) arr.forEach(function(x){ _doneSet.add(parseInt(x)); }); });
   const done = Array.from(_doneSet);
   const hasGuild = !!guild;
-  const mult = hasGuild ? {gold:1.1, xp:1.1} : {gold:1, xp:1};
+  const guildGoldMult = hasGuild ? 1.1 : 1;
+  const guildXpPct = hasGuild ? 10 : 0;
+  const titleXpPct = progress.getTitleBonuses ? (progress.getTitleBonuses(active).xp||0) : 0;
   const byChain = {};
   const order = [];
   all.forEach(function(m){
@@ -106,9 +116,12 @@ function buildVisible(active, guild){
     const prog = getProgress(m, active);
     const target = m.target||1;
     const pct = Math.min(100, Math.floor(prog/target*100));
-    const goldVal = Math.round((m.reward.gold||0)*mult.gold);
-    const xpVal = Math.round((m.reward.xp||0)*mult.xp);
-    return { id:m.id, name:m.name, eng:m.eng||m.name, icon:m.icon||'⭐', desc:m.desc||'', chain:m.chain||'', prev:m.prev||null, type:m.type||'', loc:m.loc||null, target:target, prog:prog, pct:pct, done:isDone, locked:locked, ready:!isDone && !locked && prog>=target, reward:{gold:goldVal, xp:xpVal, title:m.reward&&m.reward.title?m.reward.title:'', titleColor:(m.reward&&m.reward.titleColor)||'green'} };
+    const goldVal = Math.round((m.reward.gold||0)*guildGoldMult);
+    const xpVal = Math.round((m.reward.xp||0)*(1+(guildXpPct+titleXpPct)/100));
+    const chainList = (byChain[m.chain || ('single_'+m.id)] || []).slice().sort((a,b)=>a.id-b.id);
+    const chainIdx = chainList.findIndex(x=>parseInt(x.id)===parseInt(m.id));
+    const nextMission = chainIdx>=0 && chainIdx+1<chainList.length ? chainList[chainIdx+1] : null;
+    return { id:m.id, name:m.name, eng:m.eng||m.name, icon:m.icon||'⭐', desc:m.desc||'', chain:m.chain||'', prev:m.prev||null, type:m.type||'', loc:m.loc||null, target:target, prog:prog, pct:pct, done:isDone, locked:locked, ready:!isDone && !locked && prog>=target, nextName:nextMission?nextMission.name:'', nextEng:nextMission?(nextMission.eng||nextMission.name):'', isLast:!nextMission, titleBonusText:(progress.getTitleBonusText ? progress.getTitleBonusText(m) : ''), reward:{gold:goldVal, xp:xpVal, title:m.reward&&m.reward.title?m.reward.title:'', titleColor:(m.reward&&m.reward.titleColor)||''} };
   });
 }
 module.exports = function registerPage9(app, helpers){
@@ -131,6 +144,10 @@ module.exports = function registerPage9(app, helpers){
       }
     }catch(e){}
     const guild = helpers.battleGetGuildForUser ? helpers.battleGetGuildForUser(username) : loadGuildForUser(username);
+    try{
+      const sync = progress.syncTitlesFromMissions ? progress.syncTitlesFromMissions(active, loadMissions()) : null;
+      if(sync && sync.changed) helpers.battleSaveUserData(username, userData);
+    }catch(e){}
     const missions = buildVisible(active, guild);
     return res.json({ ok:true, missions: missions });
   });
@@ -156,23 +173,26 @@ module.exports = function registerPage9(app, helpers){
     const prog = getProgress(m, active);
     if(prog < (m.target||1)) return res.json({ ok:false, error:'Не готово' });
     const guild = helpers.battleGetGuildForUser ? helpers.battleGetGuildForUser(username) : loadGuildForUser(username);
-    const mult = guild ? 1.1 : 1;
-    const goldAdd = Math.round((m.reward.gold||0)*mult);
-    const xpAdd = Math.round((m.reward.xp||0)*mult);
+    const goldAdd = Math.round((m.reward.gold||0)*(guild ? 1.1 : 1));
+    const levelBefore = parseInt(active.level||1)||1;
+    // Опыт считаем до отметки миссии выполненной: титул этой миссии ещё не получен,
+    // поэтому Ветеран не увеличивает опыт собственной миссии, а только следующий опыт.
+    const xpRes = progress.addExperience(active, m.reward.xp||0, {guildXpPct: guild ? 10 : 0});
+    const xpAdd = parseInt((xpRes && xpRes.xpAdded) || 0) || 0;
+    const levelAfter = parseInt((xpRes && xpRes.level) || active.level || levelBefore)||levelBefore;
     const newDone = done.concat([parseInt(m.id)]);
     active.missionsDone = newDone;
     active.missions_done = newDone;
     active.doneMissions = newDone;
     active.gold = (parseInt(active.gold||0)||0) + goldAdd;
-    // Опыт, уровень, очки и золото за вехи считает только центр. Страница 9 сама опыт не прибавляет.
-    const xpRes = progress.addExperience(active, xpAdd);
     if(m.reward && m.reward.title){
       active.title = m.reward.title;
-      active.titleColor = m.reward.titleColor || 'green';
+      active.titleColor = m.reward.titleColor || '';
     }
+    try{ if(progress.syncTitlesFromMissions) progress.syncTitlesFromMissions(active, all); }catch(e){}
     helpers.battleSaveUserData(username, userData);
     const missions = buildVisible(active, guild);
     const gainedGold = goldAdd + (xpRes && xpRes.extraGold ? xpRes.extraGold : 0);
-    return res.json({ ok:true, missions: missions, gained:{gold:gainedGold, xp:xpAdd} });
+    return res.json({ ok:true, missions: missions, gained:{gold:gainedGold, xp:xpAdd, level:levelAfter, levelBefore:levelBefore, levelUp:levelAfter>levelBefore, title:(m.reward&&m.reward.title)?m.reward.title:'', titleColor:(m.reward&&m.reward.titleColor)||'', titleBonusText:(progress.getTitleBonusText ? progress.getTitleBonusText(m) : '')} });
   });
 };

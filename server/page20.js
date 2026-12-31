@@ -1,4 +1,4 @@
-// ВОЛАНД - СТРАНИЦА 20. МАГАЗИН USDC, SOLANA DEVNET. Версия 2.
+// ВОЛАНД - СТРАНИЦА 20. МАГАЗИН USDC, SOLANA DEVNET. Версия 3.
 // Страница только показывает товары и просит Phantom подписать перевод.
 // Цены, заказы, проверка транзакции и начисление золота - только здесь, на сервере.
 // Клиент не может сам себе начислить золото: сервер сам спрашивает Solana RPC,
@@ -254,32 +254,24 @@ function saveOrders(data) {
   writeJsonAtomic(ORDERS_FILE, data);
 }
 
-// Магазин проверяет токен строго сам, даже если остальные страницы пока в тестовом режиме.
+// Магазин проверяет токен строго через центр.
+// В users.json теперь лежит только tokenHash, открытого токена там нет,
+// поэтому магазин не сравнивает токен сам, а спрашивает helpers.checkToken.
 // Иначе любой мог бы создать заказ от чужого имени.
-function tokenMatches(expectedToken, token) {
-  if (!expectedToken || !token) return false;
-  const expected = Buffer.from(String(expectedToken));
-  const given = Buffer.from(String(token));
-  if (expected.length !== given.length) return false;
-  return crypto.timingSafeEqual(expected, given);
-}
-
-function checkShopToken(username, token) {
+function checkShopToken(username, token, helpers) {
   if (!username || !token) return false;
-  const users = readJson(USERS_FILE, {});
-  const user = users[username];
-  return !!user && tokenMatches(user.token, token);
+  return !!(helpers && helpers.checkToken && helpers.checkToken(username, token));
 }
 
 // На старых страницах в user иногда лежит имя героя, а не логин.
-// Токен всё равно проверяем строго: по нему находим настоящий аккаунт,
+// Токен всё равно проверяем строго через центр: по нему находим настоящий аккаунт,
 // а переданное имя должно совпасть с логином или именем героя этого аккаунта.
 function resolveShopUser(username, token, helpers) {
   if (!username || !token) return '';
-  if (checkShopToken(username, token)) return username;
+  if (checkShopToken(username, token, helpers)) return username;
   const users = readJson(USERS_FILE, {});
   for (const login of Object.keys(users)) {
-    if (!tokenMatches(users[login] && users[login].token, token)) continue;
+    if (!checkShopToken(login, token, helpers)) continue;
     try {
       const userData = helpers.battleGetUserData(login);
       const holder = userData && (userData.data || userData);

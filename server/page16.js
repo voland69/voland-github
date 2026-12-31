@@ -1,3 +1,4 @@
+// Версия 9: босс башни помечен isBoss, поэтому Убийца Титанов даёт по нему +10% DMG. Остальная механика без изменений.
 // Версия 8: действия Q, W, E, R, T, Y, U, I. Аптечка Y один раз за вход в башню, использованная аптечка переносится на следующие этажи и не обновляется.
 // Версия 7: вход в башню только в понедельник, среду и пятницу по Лиссабону. Уже начатый поход сервер по времени не режет: после полуночи можно бить, пить зелья, идти на следующие этажи и выйти с наградой. Новый вход после смерти или выхода возможен только в следующий день башни. Награда пишется за день входа.
 // Версия 6: башня только в понедельник, среду и пятницу по Лиссабону. Вне этих дней вестибюль и рейтинг видны, старт закрыт. Награда пишется за день входа.
@@ -277,7 +278,7 @@ function makeBattleObject(username, active, helpers, heroHp, heroMana, floor){
   var heroId = active.hero || active.heroId || '';
   var boss = bossForFloor(floor);
   var player = helpers.battleMakePlayerFighter(username, active, { hp:heroHp, mana:heroMana, applyRegen:false });
-  var mob = helpers.battleMakeMobFighter({ hero:'mob', name:boss.name, dmg:boss.dmg, def:boss.def, hp:boss.maxHp });
+  var mob = helpers.battleMakeMobFighter({ hero:'mob', isBoss:true, name:boss.name, dmg:boss.dmg, def:boss.def, hp:boss.maxHp });
   var skillInfos = helpers.battleGetSkillInfos(heroId);
   var battleObj = { username:username, mode:'tower', player:player, enemy:mob, turn:1, isOver:false, log:[], skillInfos:skillInfos };
   return { battleObj:battleObj, boss:boss };

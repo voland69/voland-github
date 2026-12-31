@@ -53,6 +53,18 @@ function loadGuildForUser(username){
   }catch(e){}
   return null;
 }
+function loadPvpWins(username, active){
+  try{
+    const p = path.join(__dirname, '..', 'data', 'pvp_ratings.json');
+    if(fs.existsSync(p)){
+      const raw = fs.readFileSync(p, 'utf8');
+      const ratings = raw ? JSON.parse(raw) : {};
+      const r = ratings ? ratings[username] : null;
+      if(r && typeof r.wins === 'number') return r.wins;
+    }
+  }catch(e){}
+  return typeof active.pvp === 'number' ? active.pvp : 0;
+}
 function buildPage3(username, userData, active, helpers){
   const heroId = active.hero || active.heroId || '';
   const hero = getHero(heroId);
@@ -157,7 +169,7 @@ function buildPage3(username, userData, active, helpers){
   const missionsDone = _doneSet.size;
   const missionsTotal = 51;
   const kills = typeof active.kills === 'number' ? active.kills : 0;
-  const pvp = typeof active.pvp === 'number' ? active.pvp : 0;
+  const pvp = loadPvpWins(username, active);
   // Время в игре: добавляем время с прошлого захода на страницу 3
   let playMins = typeof active.playMinutes === 'number' ? active.playMinutes : 0;
   try{
@@ -211,7 +223,8 @@ function buildPage3(username, userData, active, helpers){
   ];
   return {
     ok: true,
-    hero: { img: hero.img, name: String(profileName).toUpperCase(), title: hero.name + ' • ' + hero.role },
+    hero: { img: hero.img, name: String(profileName).toUpperCase(), title: hero.role },
+    guildName: guild && guild.name ? String(guild.name) : '',
     level: { lvl: lvlInfo.lvl, cur: lvlInfo.cur, need: lvlInfo.need, pct: lvlInfo.pct },
     stats, bars, extra,
     points: { remaining, alloc, rows, autoLabel: hero.autoLabel }
@@ -221,6 +234,8 @@ module.exports = function registerPage3(app, helpers){
   app.get('/api/page3', (req, res) => {
     const username = req.query.user || req.query.username || '';
     if(!username) return res.json({ ok:false, error:'Нет имени' });
+    const token = req.query.token || '';
+    if(token && helpers.checkToken && !helpers.checkToken(username, token)) return res.json({ ok:false, error:'Нет доступа' });
     const userData = helpers.battleGetUserData(username);
     if(!userData) return res.json({ ok:false, error:'Нет сейва' });
     const active = helpers.battleGetActiveSave(userData);
@@ -232,6 +247,7 @@ module.exports = function registerPage3(app, helpers){
     const body = req.body || {};
     const username = body.user || body.username || '';
     if(!username) return res.json({ ok:false, error:'Нет имени' });
+    if(!helpers.checkToken || !helpers.checkToken(username, body.token)) return res.json({ ok:false, error:'Нет доступа' });
     const userData = helpers.battleGetUserData(username);
     if(!userData) return res.json({ ok:false, error:'Нет сейва' });
     const active = helpers.battleGetActiveSave(userData);

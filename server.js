@@ -11,6 +11,9 @@
 // Страница 16 башня тоже на сервере, страница только показывает вестибюль и бой и шлет действие.
 // Страница 19 карта мира тоже на сервере. Список всех гильдий для выплат золота за штаты даёт только центр, хелпер battleGetGuilds.
 // Внешний вид не меняем, меняем только то, кто считает.
+// Безопасность: пароли только scrypt-хэшем с солью, токены только хэшем, папка data наружу не раздаётся.
+// Версия 9: центр передаёт бойцу бонусы титулов из progress, поэтому Убийца Титанов и Архимаг работают у боссов, в башне и в масс-PvP, а локационный титул только в обычном PvE своей локации. Остальная механика без изменений.
+// Версия 8, пакет 3: день входа при сохранении отмечается только активному сохранению, а не всем героям аккаунта. Дата нового героя берется у центра по игровому дню Europe/Lisbon. Остальная механика без изменений.
 
 const express = require('express');
 const cors = require('cors');
@@ -42,8 +45,31 @@ const censor = require('./server/censor.js');
 const progress = require('./server/progress.js');
 
 const app = express();
-app.use(cors());
-app.use(express.json({limit: '10mb'}));
+app.disable('x-powered-by');
+const VOLAND_ALLOWED_ORIGINS = new Set([
+  'https://voland.online',
+  'https://www.voland.online',
+  'http://voland.online',
+  'http://www.voland.online'
+]);
+app.use(cors({
+  origin: function(origin, callback){
+    if(!origin) return callback(null, true);
+    if(VOLAND_ALLOWED_ORIGINS.has(origin)) return callback(null, true);
+    try{
+      const u = new URL(origin);
+      if(u.hostname === 'localhost' || u.hostname === '127.0.0.1') return callback(null, true);
+    }catch(e){}
+    return callback(null, false);
+  }
+}));
+app.use((req, res, next)=>{
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+app.use(express.json({limit: '2mb'}));
 
 function isHeroNameTaken(wanted, excludeUsername){
   try{
@@ -105,8 +131,9 @@ function battleGetUserData(username){
     return JSON.parse(raw);
   }catch(e){ return null; }
 }
-// Отметка дня входа через центр для всех сохранений в файле пользователя.
+// Отметка дня входа через центр только для активного сохранения.
 // Вызывается при каждом сохранении, поэтому любое действие на любой странице проверяет день.
+// Неактивные герои день не получают, пока ими не играют.
 // Если сегодня уже есть в списке, центр ничего не добавляет, плюс 0.
 // Если сегодня нет в списке, центр добавляет его, плюс 1 день.
 function noteDayForUserData(userData){
@@ -115,9 +142,11 @@ function noteDayForUserData(userData){
     const holder = userData.data || userData;
     if(!holder || typeof holder !== 'object') return;
     if(Array.isArray(holder.saves)){
-      for(const s of holder.saves){
-        if(s && typeof s === 'object') progress.noteLoginDay(s);
-      }
+      if(holder.saves.length === 0) return;
+      let idx = parseInt(holder.activeSaveIndex || 0) || 0;
+      if(idx < 0 || idx >= holder.saves.length) idx = 0;
+      const active = holder.saves[idx];
+      if(active && typeof active === 'object') progress.noteLoginDay(active);
       return;
     }
     if(holder.hero || holder.name){
@@ -127,7 +156,7 @@ function noteDayForUserData(userData){
 }
 function battleSaveUserData(username, data){
   try{
-    // Перед записью файла центр проверяет день входа для всех сохранений.
+    // Перед записью файла центр проверяет день входа активного сохранения.
     noteDayForUserData(data);
     fs.writeFileSync(userDataPath(username), JSON.stringify(data));
     return true;
@@ -168,12 +197,301 @@ function battleGetGuildForUser(username){
 function battleGetGuilds(){
   return loadGuilds();
 }
+// ---------- БЕЗОПАСНОСТЬ: ПАРОЛИ, ТОКЕНЫ, ТЕСТОВАЯ ЧИСТКА ----------
+// Пароль в users.json не хранится. Хранится только scrypt-хэш с отдельной солью каждого игрока.
+// Токен входа игроку отдаётся один раз при входе, а в users.json лежит только его SHA-256 отпечаток.
+// При первом запуске этой версии остаются только 4 тестовых игрока из списка ниже, остальные аккаунты удаляются один раз.
+// Если хоть один из четырёх не найден однозначно, чистка не выполняется и никто не удаляется.
+const SECURITY_STATE_FILE = path.join(DATA_DIR, '.voland_security_state.json');
+const TEST_KEEP_USERS = ['voin-m', 'luk-f', 'mag-f', 'nekro-f'];
+const PASSWORD_SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64 };
+const loginFailures = new Map();
+const registerAttempts = new Map();
+
+function hashToken(token){
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+function safeEqualString(a, b){
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+function hashPasswordSync(password){
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, PASSWORD_SCRYPT.keylen, {
+    N: PASSWORD_SCRYPT.N, r: PASSWORD_SCRYPT.r, p: PASSWORD_SCRYPT.p, maxmem: 64 * 1024 * 1024
+  }).toString('hex');
+  return { algo: 'scrypt', N: PASSWORD_SCRYPT.N, r: PASSWORD_SCRYPT.r, p: PASSWORD_SCRYPT.p, keylen: PASSWORD_SCRYPT.keylen, salt: salt, hash: hash };
+}
+function hashPassword(password){
+  return new Promise((resolve, reject)=>{
+    const salt = crypto.randomBytes(16).toString('hex');
+    crypto.scrypt(String(password), salt, PASSWORD_SCRYPT.keylen, {
+      N: PASSWORD_SCRYPT.N, r: PASSWORD_SCRYPT.r, p: PASSWORD_SCRYPT.p, maxmem: 64 * 1024 * 1024
+    }, (err, derived)=>{
+      if(err) return reject(err);
+      resolve({ algo: 'scrypt', N: PASSWORD_SCRYPT.N, r: PASSWORD_SCRYPT.r, p: PASSWORD_SCRYPT.p, keylen: PASSWORD_SCRYPT.keylen, salt: salt, hash: derived.toString('hex') });
+    });
+  });
+}
+function verifyPassword(password, user){
+  return new Promise((resolve)=>{
+    try{
+      if(!user || typeof user !== 'object') return resolve(false);
+      const ph = user.passwordHash;
+      if(ph && ph.algo === 'scrypt' && ph.salt && ph.hash){
+        const keylen = parseInt(ph.keylen) || PASSWORD_SCRYPT.keylen;
+        crypto.scrypt(String(password), String(ph.salt), keylen, {
+          N: parseInt(ph.N) || PASSWORD_SCRYPT.N,
+          r: parseInt(ph.r) || PASSWORD_SCRYPT.r,
+          p: parseInt(ph.p) || PASSWORD_SCRYPT.p,
+          maxmem: 64 * 1024 * 1024
+        }, (err, derived)=>{
+          if(err) return resolve(false);
+          try{
+            const expected = Buffer.from(String(ph.hash), 'hex');
+            if(expected.length !== derived.length) return resolve(false);
+            return resolve(crypto.timingSafeEqual(expected, derived));
+          }catch(e){ return resolve(false); }
+        });
+        return;
+      }
+      if(user.password !== undefined){
+        return resolve(safeEqualString(String(user.password), String(password)));
+      }
+      return resolve(false);
+    }catch(e){ return resolve(false); }
+  });
+}
+function findUsernameKey(users, username){
+  const wanted = String(username || '').trim().toLowerCase();
+  if(!wanted) return null;
+  for(const key of Object.keys(users || {})){
+    if(String(key).toLowerCase() === wanted) return key;
+  }
+  return null;
+}
 function checkToken(username, token){
-  if(!username) return false;
-  return true;
+  if(!username || !token) return false;
+  const name = String(username);
+  const tok = String(token);
+  if(name === 'undefined' || name === 'null' || tok === 'undefined' || tok === 'null') return false;
+  try{
+    const users = loadUsers();
+    const u = users[name];
+    if(!u || !u.tokenHash) return false;
+    const expected = Buffer.from(String(u.tokenHash), 'hex');
+    const actual = Buffer.from(hashToken(tok), 'hex');
+    if(expected.length !== actual.length) return false;
+    return crypto.timingSafeEqual(expected, actual);
+  }catch(e){ return false; }
 }
 function makeToken(){
-  return crypto.randomBytes(16).toString('hex');
+  return crypto.randomBytes(32).toString('hex');
+}
+function clientIp(req){
+  try{ return String(req.ip || (req.socket && req.socket.remoteAddress) || 'unknown'); }catch(e){ return 'unknown'; }
+}
+function pruneAttempts(map, key, windowMs){
+  const now = Date.now();
+  let arr = map.get(key) || [];
+  arr = arr.filter(ts => now - ts < windowMs);
+  if(arr.length) map.set(key, arr); else map.delete(key);
+  if(map.size > 10000) map.clear();
+  return arr;
+}
+function loginRateKey(req, username){
+  return clientIp(req) + ':' + String(username || '').trim().toLowerCase();
+}
+function isLoginRateLimited(req, username){
+  return pruneAttempts(loginFailures, loginRateKey(req, username), 15 * 60 * 1000).length >= 10;
+}
+function noteLoginFailure(req, username){
+  const key = loginRateKey(req, username);
+  const arr = pruneAttempts(loginFailures, key, 15 * 60 * 1000);
+  arr.push(Date.now());
+  loginFailures.set(key, arr);
+}
+function clearLoginFailures(req, username){
+  loginFailures.delete(loginRateKey(req, username));
+}
+function isRegisterRateLimited(req){
+  const key = clientIp(req);
+  const arr = pruneAttempts(registerAttempts, key, 60 * 60 * 1000);
+  if(arr.length >= 30) return true;
+  arr.push(Date.now());
+  registerAttempts.set(key, arr);
+  return false;
+}
+function normalizeKeepName(v){
+  return String(v || '').trim().toLowerCase();
+}
+function getSaveNamesForUser(username){
+  const out = new Set();
+  try{
+    const ud = battleGetUserData(username);
+    if(!ud) return out;
+    const holder = ud.data || ud;
+    const saves = [];
+    if(holder && Array.isArray(holder.saves)) saves.push(...holder.saves);
+    else if(holder && (holder.name || holder.hero || holder.heroId)) saves.push(holder);
+    for(const save of saves){
+      if(!save || typeof save !== 'object') continue;
+      if(save.name) out.add(normalizeKeepName(save.name));
+      if(save.hero) out.add(normalizeKeepName(save.hero));
+      if(save.heroId) out.add(normalizeKeepName(save.heroId));
+    }
+  }catch(e){}
+  return out;
+}
+function planTestCleanup(users){
+  const keep = [];
+  const keepSet = new Set();
+  const missing = [];
+  const ambiguous = [];
+  for(const wanted of TEST_KEEP_USERS){
+    const actual = findUsernameKey(users, wanted);
+    if(actual){
+      if(!keepSet.has(actual)){ keep.push(actual); keepSet.add(actual); }
+      continue;
+    }
+    const matches = [];
+    for(const username of Object.keys(users || {})){
+      if(keepSet.has(username)) continue;
+      if(getSaveNamesForUser(username).has(wanted)) matches.push(username);
+    }
+    if(matches.length === 1){
+      keep.push(matches[0]);
+      keepSet.add(matches[0]);
+    }else if(matches.length > 1){
+      ambiguous.push(wanted);
+    }else{
+      missing.push(wanted);
+    }
+  }
+  return { ok: missing.length === 0 && ambiguous.length === 0 && keep.length === TEST_KEEP_USERS.length, keep: keep, missing: missing, ambiguous: ambiguous };
+}
+function cleanupGuildsAfterUserDelete(deletedSet){
+  try{
+    const guilds = loadGuilds();
+    let changed = false;
+    for(const id of Object.keys(guilds)){
+      const g = guilds[id];
+      if(!g || typeof g !== 'object') continue;
+      if(Array.isArray(g.members)){
+        const before = g.members.length;
+        g.members = g.members.filter(m=>{
+          const name = (typeof m === 'string') ? m : (m && m.username);
+          return name && !deletedSet.has(name);
+        });
+        if(g.members.length !== before) changed = true;
+        if(g.members.length === 0){
+          delete guilds[id];
+          changed = true;
+          continue;
+        }
+        if(g.leader && deletedSet.has(g.leader)){
+          const first = g.members[0];
+          g.leader = (typeof first === 'string') ? first : first.username;
+          changed = true;
+        }
+      }else if(g.members && typeof g.members === 'object'){
+        for(const name of Object.keys(g.members)){
+          if(deletedSet.has(name)){ delete g.members[name]; changed = true; }
+        }
+        if(Object.keys(g.members).length === 0){
+          delete guilds[id];
+          changed = true;
+          continue;
+        }
+        if(g.leader && deletedSet.has(g.leader)){
+          g.leader = Object.keys(g.members)[0];
+          changed = true;
+        }
+      }else if(g.leader && deletedSet.has(g.leader)){
+        delete guilds[id];
+        changed = true;
+      }
+    }
+    if(changed) saveGuilds(guilds);
+  }catch(e){ console.error('[VOLAND SECURITY] Ошибка чистки гильдий', e); }
+}
+function deleteUserSaveFile(username){
+  try{
+    const p = userDataPath(username);
+    if(fs.existsSync(p)) fs.unlinkSync(p);
+  }catch(e){ console.error('[VOLAND SECURITY] Не удалось удалить сейв', username, e); }
+}
+function runSecurityMigration(){
+  const state = readJson(SECURITY_STATE_FILE, {}) || {};
+  const cleanupAlreadyDone = !!state.testCleanupV1Done;
+  const passwordsAlreadyDone = !!state.passwordsV1Done;
+  const users = loadUsers();
+  let changed = false;
+  let cleanupDone = cleanupAlreadyDone;
+  let deletedUsernames = [];
+  let keepUsernames = [];
+  if(!cleanupAlreadyDone){
+    const plan = planTestCleanup(users);
+    if(plan.ok){
+      keepUsernames = plan.keep;
+      const keepSet = new Set(plan.keep);
+      deletedUsernames = Object.keys(users).filter(name => !keepSet.has(name));
+      for(const name of deletedUsernames){
+        delete users[name];
+        changed = true;
+      }
+      cleanupDone = true;
+    }else{
+      const problems = [...plan.missing, ...plan.ambiguous];
+      console.warn('[VOLAND SECURITY] Тестовая чистка НЕ выполнена: не найдены или неоднозначны: ' + problems.join(', ') + '. Никого не удалил.');
+    }
+  }
+  let hashedPasswords = 0;
+  let resetSessions = 0;
+  for(const user of Object.values(users)){
+    if(!user || typeof user !== 'object') continue;
+    if(user.password !== undefined){
+      user.passwordHash = hashPasswordSync(String(user.password));
+      delete user.password;
+      hashedPasswords++;
+      changed = true;
+    }
+    if(user.token !== undefined){
+      delete user.token;
+      if(user.tokenHash) delete user.tokenHash;
+      resetSessions++;
+      changed = true;
+    }else if(!passwordsAlreadyDone && user.tokenHash){
+      delete user.tokenHash;
+      resetSessions++;
+      changed = true;
+    }
+  }
+  if(changed){
+    const saved = saveUsers(users);
+    if(!saved){
+      console.error('[VOLAND SECURITY] Не удалось сохранить users.json, миграция остановлена, сейвы не удалял.');
+      return;
+    }
+  }
+  if(!cleanupAlreadyDone && cleanupDone){
+    const deletedSet = new Set(deletedUsernames);
+    for(const name of deletedUsernames) deleteUserSaveFile(name);
+    for(const fakeName of ['undefined', 'null']){
+      if(!keepUsernames.includes(fakeName)) deleteUserSaveFile(fakeName);
+    }
+    cleanupGuildsAfterUserDelete(deletedSet);
+    console.log('[VOLAND SECURITY] Тестовая чистка выполнена. Оставлено: ' + keepUsernames.join(', ') + '. Удалено аккаунтов: ' + deletedUsernames.length + '.');
+  }
+  state.passwordsV1Done = true;
+  state.testCleanupV1Done = cleanupDone;
+  state.updatedAt = new Date().toISOString();
+  if(deletedUsernames.length) state.testCleanupDeleted = deletedUsernames.length;
+  writeJson(SECURITY_STATE_FILE, state);
+  if(hashedPasswords || resetSessions){
+    console.log('[VOLAND SECURITY] Паролей переведено на хэш: ' + hashedPasswords + '. Старых сессий сброшено: ' + resetSessions + '. Игрокам надо войти заново.');
+  }
 }
 
 // ---------- ЦЕНТР: СТАТЫ, БОЕЦ, СКИЛЛЫ, РЕГЕН ----------
@@ -227,7 +545,7 @@ function battleEnsureCd(fighter){
   }
   return fighter.cd;
 }
-// Готовый список Q, W, E, R, T для вида. Без бойца это список вестибюля, КД 0, всё доступно.
+// Готовый список Q, W, E, R, T, Y, U, I для вида. Без бойца это список вестибюля, КД 0, всё доступно.
 // С бойцом центр сам считает КД и canUse по мане, HP и стану. opts.disabled - всё выключено, КД 0.
 function battleGetHeroSkills(heroId, fighter, opts){
   opts = opts || {};
@@ -235,14 +553,16 @@ function battleGetHeroSkills(heroId, fighter, opts){
   if(fighter) battleEnsureCd(fighter);
   const out = [];
   const qCd = (fighter && !opts.disabled) ? (fighter.cd.Q || 0) : 0;
-  out.push({ key:'Q', id:'attack', name:'АТАКА', icon:'./assets/heroes/icon_attack.webp', emoji:'⚔', mana:0, cd:qCd, canUse: !opts.disabled && qCd === 0 && (!fighter || (fighter.hp > 0 && !opts.stunned)), desc:'Обычная атака', short:'', isUlt:false });
+  out.push({ key:'Q', id:'attack', name:'АТАКА', icon:'./assets/heroes/icon_attack.webp', emoji:'⚔', mana:0, cd:qCd, canUse: !opts.disabled && qCd === 0 && (!fighter || (fighter.hp > 0 && !opts.stunned)), desc:'Обычная атака', short:'', isUlt:false, targetType:'single', aoe:false, buff:false, self:false, randomTargets:false });
   const keys = ['W', 'E', 'R', 'T', 'Y', 'U', 'I'];
   for(const key of keys){
     const si = infos[key];
     if(!si) continue;
     const cd = (fighter && !opts.disabled) ? (fighter.cd[key] || 0) : 0;
-    const canUse = !opts.disabled && cd === 0 && (!fighter || (si.mana !== null && fighter.mana >= si.mana && fighter.hp > 0 && !opts.stunned));
-    out.push({ key:key, id:key, name:si.name, icon:(si.icons && si.icons[0]) || '', emoji:si.emoji || '✨', mana:si.mana, cd:cd, canUse:canUse, desc:si.desc || '', short:si.short || '', isUlt:(key === 'T') });
+    let canUse = !opts.disabled && cd === 0 && (!fighter || (si.mana !== null && fighter.mana >= si.mana && fighter.hp > 0 && !opts.stunned));
+    if(fighter && key === 'Y' && fighter.medkitUsed) canUse = false;
+    if(fighter && heroId === 'necro-f' && key === 'I' && !(fighter.spirits > 0)) canUse = false;
+    out.push({ key:key, id:key, name:si.name, icon:(si.icons && si.icons[0]) || '', emoji:si.emoji || '✨', mana:si.mana, cd:cd, canUse:canUse, desc:si.desc || '', short:si.short || '', isUlt:(key === 'T'), targetType:si.targetType || 'single', aoe:!!si.aoe, buff:!!si.buff, self:!!si.self, randomTargets:!!si.randomTargets, pvpBlocked:!!si.pvpBlocked, oncePerBattle:!!si.oncePerBattle });
   }
   return out;
 }
@@ -322,7 +642,9 @@ function battleMakePlayerFighter(username, active, opts){
     hero: pack.heroId, name: active.name || pack.heroData.n || username,
     baseDmg: calc.cur.DMG, baseDef: calc.cur.DEF, baseCrit: calc.cur.CRIT,
     baseDodge: calc.cur.DODGE, baseParry: calc.cur.PARRY,
-    maxHp: maxHp, hp: curHp, maxMana: maxMana, mana: curMana
+    maxHp: maxHp, hp: curHp, maxMana: maxMana, mana: curMana,
+    titleBonuses: (progress.getTitleBonuses ? progress.getTitleBonuses(active) : null),
+    titleLoc: opts.titleLoc || null
   });
   battleEnsureCd(fighter);
   return fighter;
@@ -331,7 +653,7 @@ function battleMakePlayerFighter(username, active, opts){
 function battleMakeMobFighter(opts){
   opts = opts || {};
   const fighter = battleEngine.makeFighter({
-    hero: opts.hero || 'mob', isMob: true, name: opts.name || '',
+    hero: opts.hero || 'mob', isMob: true, isBoss: !!(opts.isBoss || opts.boss), name: opts.name || '',
     baseDmg: opts.dmg || 0, baseDef: opts.def || 0,
     baseCrit: opts.crit || 0, baseDodge: opts.dodge || 0, baseParry: opts.parry || 0,
     maxHp: opts.hp, hp: opts.hp, maxMana: 0, mana: 0
@@ -394,31 +716,48 @@ const pvpPending = [];
 const pvpMatches = new Map();
 
 // ---------- АВТОРИЗАЦИЯ ----------
-app.post('/api/register', (req, res)=>{
+app.post('/api/register', async (req, res)=>{
   try{
-    const {username, password} = req.body || {};
-    if(!username || !password) return res.json({ok:false, error:'Нет имени или пароля'});
+    const username = String((req.body || {}).username || '').trim();
+    const password = String((req.body || {}).password || '');
+    if(!username || !password) return res.status(400).json({ok:false, error:'Нет имени или пароля'});
+    if(isRegisterRateLimited(req)) return res.status(429).json({ok:false, error:'Слишком много регистраций, попробуй позже'});
+    if(!/^[A-Za-z0-9_-]{3,20}$/.test(username)) return res.status(400).json({ok:false, error:'Имя: 3-20 символов, латиница, цифры, _ и -'});
+    if(password.length < 8 || password.length > 64) return res.status(400).json({ok:false, error:'Пароль: от 8 до 64 символов'});
     const users = loadUsers();
-    if(users[username]) return res.json({ok:false, error:'Имя уже занято'});
+    if(findUsernameKey(users, username)) return res.status(409).json({ok:false, error:'Имя уже занято'});
+    const passwordHash = await hashPassword(password);
     const token = makeToken();
-    users[username] = {password: String(password), token: token};
-    saveUsers(users);
+    users[username] = {passwordHash: passwordHash, tokenHash: hashToken(token), createdAt: Date.now()};
+    if(!saveUsers(users)) return res.status(500).json({ok:false, error:'Ошибка сервера'});
     return res.json({ok:true, username, token});
-  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+  }catch(e){ return res.status(500).json({ok:false, error:'Ошибка сервера'}); }
 });
-app.post('/api/login', (req, res)=>{
+app.post('/api/login', async (req, res)=>{
   try{
-    const {username, password} = req.body || {};
-    if(!username || !password) return res.json({ok:false, error:'Нет имени или пароля'});
+    const username = String((req.body || {}).username || '').trim();
+    const password = String((req.body || {}).password || '');
+    if(!username || !password) return res.status(400).json({ok:false, error:'Нет имени или пароля'});
+    if(isLoginRateLimited(req, username)) return res.status(429).json({ok:false, error:'Слишком много попыток входа, подожди 15 минут'});
     const users = loadUsers();
-    const u = users[username];
-    if(!u) return res.json({ok:false, error:'Нет такого игрока'});
-    if(String(u.password) !== String(password)) return res.json({ok:false, error:'Неверный пароль'});
+    const actualUsername = findUsernameKey(users, username);
+    const u = actualUsername ? users[actualUsername] : null;
+    const passwordOk = !!u && password.length <= 128 && await verifyPassword(password, u);
+    if(!passwordOk){
+      noteLoginFailure(req, username);
+      return res.status(401).json({ok:false, error:'Неверное имя или пароль'});
+    }
+    clearLoginFailures(req, username);
+    if(u.password !== undefined){
+      u.passwordHash = await hashPassword(password);
+      delete u.password;
+    }
     const token = makeToken();
-    u.token = token;
-    saveUsers(users);
-    return res.json({ok:true, username, token});
-  }catch(e){ return res.json({ok:false, error:'Ошибка сервера: ' + e.message}); }
+    u.tokenHash = hashToken(token);
+    delete u.token;
+    if(!saveUsers(users)) return res.status(500).json({ok:false, error:'Ошибка сервера'});
+    return res.json({ok:true, username: actualUsername, token});
+  }catch(e){ return res.status(500).json({ok:false, error:'Ошибка сервера'}); }
 });
 
 // ---------- ГЕРОИ ДЛЯ СТРАНИЦЫ 2 ----------
@@ -432,8 +771,8 @@ app.get('/api/heroes', (req, res)=>{
 app.post('/api/load', (req, res)=>{
   try{
     const {username, token} = req.body || {};
-    if(!username) return res.json({ok:false, error:'Нет имени'});
-    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    if(!username) return res.status(400).json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.status(401).json({ok:false, error:'Нет доступа'});
     const data = battleGetUserData(username);
     if(!data) return res.json({ok:true, data:null});
     // При загрузке тоже отмечаем день через центр, чтобы вход засчитался даже без действия.
@@ -453,22 +792,22 @@ app.post('/api/load', (req, res)=>{
 app.post('/api/save', (req, res)=>{
   try{
     const {username, token, data, hero, heroName} = req.body || {};
-    if(!username) return res.json({ok:false, error:'Нет имени'});
-    if(!checkToken(username, token)) return res.json({ok:false, error:'Нет доступа'});
+    if(!username) return res.status(400).json({ok:false, error:'Нет имени'});
+    if(!checkToken(username, token)) return res.status(401).json({ok:false, error:'Нет доступа'});
     if(hero && !data){
       const heroData = heroesModule.getHero(hero);
-      if(!heroData) return res.json({ok:false, error:'Нет такого героя'});
+      if(!heroData) return res.status(400).json({ok:false, error:'Нет такого героя'});
       const now = Date.now();
-      const today = new Date().toISOString().slice(0,10);
+      const today = progress.gameToday ? progress.gameToday() : new Date().toISOString().slice(0,10);
       const wantedName = (heroName || req.body.name || username);
-      if(censor.containsForbidden(wantedName, true)) return res.json({ok:false, error:'Имя запрещено, возьми другое'});
-      if(isHeroNameTaken(wantedName, username)) return res.json({ok:false, error:'Имя занято, возьми другое'});
+      if(censor.containsForbidden(wantedName, true)) return res.status(400).json({ok:false, error:'Имя запрещено, возьми другое'});
+      if(isHeroNameTaken(wantedName, username)) return res.status(409).json({ok:false, error:'Имя занято, возьми другое'});
       const newSave = { hero: hero, name: wantedName, equip: {}, inventory: [], created: now, kills: 0, quests: 0, quests_total: 40, pvp: 0, xp: 0, gold: 0, stat_points: 0, stat_alloc: {HP:0,DEF:0,DMG:0,MANA:0,CRIT:0,DODGE:0,PARRY:0}, resources: {}, stamina: 100, lastStaminaUpdate: now, hp_current: heroData.stats.HP, lastHPUpdate: now, mana_current: heroData.stats.MANA, lastMANAUpdate: now, boss_kills_data: {date: today, kills: {}}, mission_stats: {kill_loc: {1:0,2:0,3:0}, kill_boss: 0, kill_boss_diff: [], login_days: [today], ult_uses: 0, win_streak: 0, max_win_streak: 0, collect_green: 0, collect_blue: 0, collect_legend: 0, equip_dmg_max: 0}, missions_done: [] };
       const toSave = {username, data: {saves: [newSave], activeSaveIndex: 0}, updatedAt: now};
       battleSaveUserData(username, toSave);
       return res.json({ok:true});
     }
-    if(!data) return res.json({ok:false, error:'Нет данных'});
+    if(!data) return res.status(400).json({ok:false, error:'Нет данных'});
     const toSave = {username, data, updatedAt: Date.now()};
     // День входа отметит центр внутри сохранения, при любом действии на любой странице.
     battleSaveUserData(username, toSave);
@@ -733,8 +1072,27 @@ app.get('/api/battle/state', (req, res)=>{
 });
 
 // ---------- СТАТИКА И ЗАПУСК ----------
+// Служебные папки и файлы наружу не отдаём: data с пользователями и сейвами, server с кодом, настройки и пакеты.
+app.use((req, res, next)=>{
+  let p = String(req.path || '/');
+  try{ p = decodeURIComponent(p); }catch(e){}
+  p = p.replace(/\\/g, '/').toLowerCase();
+  const blocked =
+    p === '/data' || p.startsWith('/data/') ||
+    p === '/server' || p.startsWith('/server/') ||
+    p === '/node_modules' || p.startsWith('/node_modules/') ||
+    p === '/.git' || p.startsWith('/.git/') ||
+    p === '/server.js' ||
+    p === '/package.json' || p === '/package-lock.json' ||
+    p === '/.env' || p.startsWith('/.env.') ||
+    /^\/[^/]+\.json$/.test(p);
+  if(blocked) return res.status(404).json({ok:false, error:'Не найдено'});
+  return next();
+});
 app.use(express.static(path.join(__dirname)));
 app.get('/', (req, res)=>{ res.sendFile(path.join(__dirname, 'index.html')); });
+
+try{ runSecurityMigration(); }catch(e){ console.error('[VOLAND SECURITY] Ошибка миграции безопасности', e); }
 
 app.listen(PORT, ()=>{
   console.log('ВОЛАНД сервер запущен на порту ' + PORT);

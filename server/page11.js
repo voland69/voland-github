@@ -1,11 +1,14 @@
+// Версия 3: Архимаг даёт бонус урона ульты и в PvP, бонусы титулов берутся из центра progress и переносятся в движок боя. Локационный титул и Убийца Титанов в PvP не действуют. Остальная механика без изменений.
 // Страница 11 на сервере. Реальный ПВП: вызовы, бой по ходам, рейтинг, стамина. Бот на сервере, через тот же движок.
 // Действия только буквами Q, W, E, R, T, U, I. Y Аптечка видна на клиенте, но в PvP не принимается. Цифр-действий нет.
 // Стан здесь не снимается при пропуске хода: только consumeStunSkip из движка, снятие в конце раунда. Иначе оглушённый парировал/уклонялся в том же раунде после пропуска.
+// Мана бота в PvP с ботом x2: бот не экономит ману и без этого быстро остаётся только с обычной атакой. Игрока, реальный PvP и другие режимы это не касается.
 const fs = require('fs');
 const path = require('path');
 const { getHero, HEROES } = require('./heroes.js');
 const { VOLAND_ITEMS } = require('./items.js');
 const battle = require('./battle.js');
+const progress = require('./progress.js');
 function parseSkillMult(desc, fallback){ try{ var m = String(desc||'').match(/(\d+)\s*%/); if(m) return parseInt(m[1],10)/100; }catch(e){} return fallback; }
 function getRealSkills(heroId){ return battle.getHeroBattleSkills(heroId); }
 // ==== ОДНА БАЗА ДЛЯ ОБОИХ РЕЖИМОВ ====
@@ -18,7 +21,7 @@ function pushRoundHeader(b){ if(!b) return; var h='--- РАУНД '+(b.round||1)
 function pushTimeoutLog(b, fromUsername, toUsername){ pushBattleLog(b, 'Время вышло, ход переходит от '+heroNameOf(b, fromUsername)+' к '+heroNameOf(b, toUsername), 'hit'); }
 function toEngineUnified(f){
   try{
-    var eng=(battle.makeFighter ? battle.makeFighter({hero:f.hero, name:f.heroName||f.username, baseDmg:(f.stats&&f.stats.DMG)||20, baseDef:(f.stats&&f.stats.DEF)||10, baseCrit:(f.stats&&f.stats.CRIT)||5, baseDodge:(f.stats&&f.stats.DODGE)||0, baseParry:(f.stats&&f.stats.PARRY)||0, maxHp:f.maxHp||1000, hp:f.hp, maxMana:f.maxMana||100, mana:f.mana}) : null);
+    var eng=(battle.makeFighter ? battle.makeFighter({hero:f.hero, name:f.heroName||f.username, baseDmg:(f.stats&&f.stats.DMG)||20, baseDef:(f.stats&&f.stats.DEF)||10, baseCrit:(f.stats&&f.stats.CRIT)||5, baseDodge:(f.stats&&f.stats.DODGE)||0, baseParry:(f.stats&&f.stats.PARRY)||0, maxHp:f.maxHp||1000, hp:f.hp, maxMana:f.maxMana||100, mana:f.mana, titleBonuses:f.titleBonuses||null, titleLoc:null}) : null);
     if(!eng) return null;
     eng.hp=f.hp; eng.maxHp=f.maxHp; eng.mana=f.mana; eng.maxMana=f.maxMana;
     eng.cd={Q:0,W:0,E:0,R:0,T:0,Y:0,U:0,I:0};
@@ -36,7 +39,7 @@ function fromEngineUnified(f, eng){
     f.maxHp=eng.maxHp;
     f.cooldowns={}; for(var key in eng.cd){ if(eng.cd[key]>0) f.cooldowns[key]=eng.cd[key]; }
     var keep={};
-    ['baseMaxHp','avatarBonusHp','wolfBonusHp','shield','shieldExplodeMult','shieldExplodeDone','blockTurns','bastionTurns','invulnTurns','invisTurns','fearTurns','dmgDown','defDown','stunTurns','stunSkipped','poisonTurns','poisonPct','poisonSource','bleedTurns','bleedPct','bleedSource','burnTurns','burnPct','burnList','lavaTurns','lavaPct','lavaList','markTurns','hawkEyeTurns','wolfTurns','avatarTurns','linkTurns','spirits','skeletons','skeletonsArmy','skeletonsArmyTurns','skeletonsBomber','sphereTurns','spherePerHit','stormTurns','stormPerHit','meteorTurns','meteorMult','doomsdayTurns','doomsdayCount','prisonTurns','prisonMult','summonBonusTurns','summonBonusPct','passiveShieldUsed','timeWarpStacks','spellCount','attackCount','nextCrit','dmgBonus','defBonus','critBonus','dodgeBonus','parryBonus','medkitUsed','furiaTurns','pantsirTurns','graveChillTurns','lionRoarTurns','deathMarkTurns','timeLoopTurns','ashTurns','wolfLungeParryTurns','turnBegun'].forEach(function(k){ keep[k]=eng[k]; });
+    ['baseMaxHp','avatarBonusHp','wolfBonusHp','shield','shieldExplodeMult','shieldExplodeDone','blockTurns','bastionTurns','invulnTurns','invisTurns','fearTurns','dmgDown','defDown','stunTurns','stunSkipped','poisonTurns','poisonPct','poisonSource','bleedTurns','bleedPct','bleedSource','burnTurns','burnPct','burnList','lavaTurns','lavaPct','lavaList','markTurns','hawkEyeTurns','wolfTurns','avatarTurns','linkTurns','spirits','skeletons','skeletonsArmy','skeletonsArmyTurns','skeletonsBomber','sphereTurns','spherePerHit','stormTurns','stormPerHit','meteorTurns','meteorMult','doomsdayTurns','doomsdayCount','prisonTurns','prisonMult','summonBonusTurns','summonBonusPct','passiveShieldUsed','timeWarpStacks','spellCount','attackCount','nextCrit','dmgBonus','defBonus','critBonus','dodgeBonus','parryBonus','medkitUsed','furiaTurns','pantsirTurns','graveChillTurns','lionRoarTurns','deathMarkTurns','timeLoopTurns','ashTurns','wolfLungeParryTurns','turnBegun','titleBonuses','titleLoc','isBoss','stormUlt','doomsdayUlt','meteorUlt','skeletonsArmyUlt','poisonUlt','bleedUlt'].forEach(function(k){ keep[k]=eng[k]; });
     f.engine=keep;
   }catch(e){}
 }
@@ -137,6 +140,7 @@ function buildFighter(username, heroId, helpers){
     mana: maxMana, maxMana: maxMana,
     stats: {HP: cur.HP, DEF: cur.DEF, DMG: cur.DMG, MANA: cur.MANA, CRIT: cur.CRIT, DODGE: cur.DODGE, PARRY: cur.PARRY},
     cooldowns: {},
+    titleBonuses: (progress.getTitleBonuses ? progress.getTitleBonuses(active) : null),
     skills: getRealSkills(hid)
   };
 }
@@ -218,7 +222,7 @@ module.exports = function registerPage11(app, helpers){
         return _origHandle(req, res, out);
       };
     }
-    // Fallback для POST с username в body — если запрос дошёл до нашего middleware
+    // Запасной вариант для POST с username в body: если запрос дошёл до нашего промежуточного обработчика
     try{
       app.use(function(req, res, next){
         try{
@@ -316,7 +320,7 @@ module.exports = function registerPage11(app, helpers){
     saveOnline(on);
     return res.json({ok:true});
   });
-  // Heartbeat с page11 остаётся как раньше, но онлайн больше от него не зависит.
+  // Запрос пульса с page11 остаётся как раньше, но онлайн больше от него не зависит.
   app.post('/api/heartbeat', (req, res) => {
     try{
       var body = req.body || {};
@@ -412,7 +416,7 @@ module.exports = function registerPage11(app, helpers){
     var pStats = playerF.stats || {};
     var botTank = !!(hero.role && hero.role.indexOf('TANK')!==-1);
     var maxHp = Math.round((playerF.maxHp || 1000) * m);
-    var maxMana = Math.round((playerF.maxMana || 100) * m);
+    var maxMana = Math.round((playerF.maxMana || 100) * m * 2); // только бот: мана x2
     return {
       username: 'bot',
       hero: botHeroId,
@@ -424,7 +428,7 @@ module.exports = function registerPage11(app, helpers){
         HP: Math.round((pStats.HP || 500) * m),
         DEF: Math.round((pStats.DEF || 10) * m),
         DMG: Math.round((pStats.DMG || 20) * m),
-        MANA: Math.round((pStats.MANA || 100) * m),
+        MANA: Math.round((pStats.MANA || 100) * m * 2), // только бот: мана x2
         CRIT: pStats.CRIT || 5,
         DODGE: botTank ? 0 : (pStats.DODGE || 0),
         PARRY: botTank ? (pStats.PARRY || 0) : 0
@@ -447,7 +451,7 @@ module.exports = function registerPage11(app, helpers){
         }
       }
       dot('poisonTurns','poisonPct','Яд'); dot('bleedTurns','bleedPct','Кровотечение');
-      // Podzhogi po spiskam - kajdyy istochnik otdelno
+      // Поджоги по спискам: каждый источник отдельно
       if(Array.isArray(e2.burnList) && e2.burnList.length>0){
         e2.burnList.forEach(function(d0){ if(d0 && d0.turns>0 && f.hp>0 && e2.invulnTurns<=0){ var dd = Math.max(1, Math.round(((f.stats&&f.stats.DMG)||20) * ((d0.pct||20)/100))); f.hp = Math.max(0, f.hp - dd); pushBattleLog(b, 'Поджог ('+(d0.source||'Огненный Шар')+') '+dd+' на '+f.heroName, 'hit'); } });
       } else dot('burnTurns','burnPct','Поджог');
@@ -615,7 +619,7 @@ app.post('/api/pvp/leave', function(req,res){
     if(b.p1.username===from) b.p1.hp=0; else b.p2.hp=0;
     finishBattle(pvp, b, winner, false, helpers);
     return res.json({ok:true, battle: publicBattle(b)});
-  }catch(e){ console.log('leave err', e.message); return res.json({ok:false, error:e.message}); }
+  }catch(e){ console.log('ошибка выхода из боя', e.message); return res.json({ok:false, error:e.message}); }
 });
 app.post('/api/pvp/skill', (req, res) => {
     const body = req.body || {};
